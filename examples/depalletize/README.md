@@ -1,6 +1,6 @@
 # De-palletize
 
-A UR5e on a 400 mm pedestal unloads twelve 1 kg cartons, two layers of 3 x 2 on a pallet, onto a conveyor. It is
+A UR5e on a 400 mm pedestal unloads twelve 0.3 kg cartons (160 x 60 x 100 mm), two layers of 3 x 2 on a pallet, onto a conveyor. It is
 the Isaac counterpart of the MuJoCo [depalletize](https://github.com/viam-labs/viam-mujoco-sim/tree/main/examples/depalletize)
 cell.
 
@@ -42,7 +42,7 @@ brown, leaving the pallet one by one, landing on the conveyor and lining up past
 ## Verified runs
 
 12 of 12 cartons upright on the conveyor in two runs back to back on one boot
-([run 1](../../docs/runs/depalletize-1.log), [run 2](../../docs/runs/depalletize-2.log), 275 s). Isaac after
+([run 1](../../docs/runs/depalletize-1.log), [run 2](../../docs/runs/depalletize-2.log)). The `wall time 275 s` line at the end of run 2's log is the measured wall time, appended by hand (run 1's was not recorded). Isaac after
 run 2, with the cartons lined up past the conveyor's end, and the Viam 3D scene at the same time (the arm as its
 planning capsules, the gripper's jaw box in blue, the pedestal, pallet and conveyor as grey obstacles):
 

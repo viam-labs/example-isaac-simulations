@@ -8,16 +8,18 @@ of the MuJoCo [gantry-sort](https://github.com/viam-labs/viam-mujoco-sim/tree/ma
 
 ## Before you paste the config
 
-`gantry-sort.json` names the gantry's URDF as a package in the Education organization
-(`e497f37c-0f94-45d3-9ed8-abee2497fc07/isaac-example-gantry`), which other organizations cannot read. Upload your own
-copy once, then put your organization's ID in the config's `packages[0].package`:
+`gantry-sort.json` names the gantry's URDF as version 0.0.3 of a package in the Education organization
+(`e497f37c-0f94-45d3-9ed8-abee2497fc07/isaac-example-gantry`), which other organizations cannot read. Outside
+that organization: upload, regenerate with the env var, paste. The exact commands are in the main README's
+[Robot files (assets)](../../README.md#robot-files-assets) section:
 
 ```sh
-tar czf gantry.tar.gz -C assets/gantry gantry.urdf
-viam packages upload --org-id <your org id> --name isaac-example-gantry --version 0.0.3 --type archive --path gantry.tar.gz
+uv run python scripts/upload_assets.py gantry 0.0.3 --org-id <your org id>
+ISAAC_EXAMPLES_ASSET_ORG=<your org id> uv run python scripts/build_configs.py
 ```
 
-Then follow the [Quick start](../../README.md#quick-start).
+Paste the regenerated `examples/gantry-sort/gantry-sort.json`, then follow the [Quick start](../../README.md#quick-start).
+If you skip the upload the gantry cannot be built.
 
 ## How this cell differs from MuJoCo's
 

@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -300,7 +301,10 @@ def vision_pick() -> dict:
 # from assets/<name>/ as archive packages. Every config names them through asset() and asset_path(), so moving
 # them to another delivery (for example a public file registry item) is a change here only.
 # scripts/upload_assets.py uploads a new version: bump it here after uploading.
-ASSET_ORG = "e497f37c-0f94-45d3-9ed8-abee2497fc07"  # Education
+DEFAULT_ASSET_ORG = "e497f37c-0f94-45d3-9ed8-abee2497fc07"  # Education
+# ISAAC_EXAMPLES_ASSET_ORG=<org id> regenerates the configs to read the assets from your own organization's
+# packages (see "Robot files (assets)" in the README). --check ignores it and compares against the default.
+ASSET_ORG = os.environ.get("ISAAC_EXAMPLES_ASSET_ORG") or DEFAULT_ASSET_ORG
 ASSETS = {"gantry": "0.0.3", "rail-ur5e": "0.0.1"}  # assets/<name>/ -> package isaac-example-<name> version
 
 
@@ -588,7 +592,7 @@ def rover_cell(nav: bool) -> dict:
                             "lidars": [{"name": "lidar", "mount": {"x": 0, "y": 0, "z": 0.15, "theta": 0}}],
                             "mode": "mapping", "maps_dir": "/tmp/nav-maps", "active_map": "rover-pen",
                             # map from scans taken at full stops (nav-stack's advice for point-cloud lidars)
-                            "map_when_still": True,
+                            "map_when_still": False,
                             # the Jetbot serves no geometry, so its size is given here
                             "footprint_length_m": 0.18, "footprint_width_m": 0.15}},
             {"name": "nav", "api": "rdk:service:navigation", "model": "viam-labs:nav-stack:navigation",
@@ -690,6 +694,9 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
     args = ap.parse_args()
+    global ASSET_ORG
+    if args.check:
+        ASSET_ORG = DEFAULT_ASSET_ORG
     stale = []
     for rel, fn in CONFIGS.items():
         text = json.dumps(fn(), indent=2) + "\n"

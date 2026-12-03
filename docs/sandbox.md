@@ -5,15 +5,15 @@ A machine's saved config can start an Isaac Sim environment in the cloud. The ma
 
 ## Start, stop, restart
 
-- Start: on the machine page, use the setup banner (simulate / Start simulation). The first boot takes about
-  1 to 2 minutes; the machine goes online when Isaac has loaded the stage.
-- Stop: use Stop simulation on the machine page.
+- Start: on the machine page, use the setup banner (simulate the machine), then the simulation's start button. The
+  first boot takes about 1 to 2 minutes; the machine goes online when Isaac has loaded the stage.
+- Stop: use the simulation's stop button in the machine's header.
 - Restart: stop, then start. The machine's config is kept.
 
 ## Billing and idle limit
 
-The sandbox bills per minute while a simulation runs. A simulation idles out after at most 60 minutes when no arm
-is moving, so stop it when you finish rather than relying on the limit.
+The sandbox bills per minute while a simulation runs. The sandbox stops a simulation after 60 minutes unless an
+arm moved in that time, so stop it when you finish rather than relying on the limit.
 
 ## Which changes need a restart
 
@@ -26,7 +26,7 @@ is moving, so stop it when you finish rather than relying on the limit.
 
 A world change on a running simulation is rejected: the module logs
 `isaac sim is already running; world config changes require restarting the module`. Stop and start the
-simulation to apply it (**Stop sim**, then **Restart sim** in the machine's header). When in doubt, restart.
+simulation to apply it (the simulation's stop button, then its start button, in the machine's header). When in doubt, restart.
 
 ## Scripts and boot
 

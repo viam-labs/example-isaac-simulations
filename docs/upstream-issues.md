@@ -29,7 +29,7 @@ limits.
 
 `GetGeometries` serves the jaw box as 36 x 146 x 153 mm (146 along y). Consumers that assume x (for example
 `viam-labs:grasp-pose` with `opening_axis: "x"`, which is what the MuJoCo examples use) grasp 40 x 80 blocks
-across the 80 mm side. Worth a line in the README next to the TCP offset.
+across the 80 mm side. Worth a line in the module's README next to the TCP offset.
 
 ## 4. Lite6 `IsHoldingSomething` errors with `sensorless: true`
 

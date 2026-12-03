@@ -40,8 +40,8 @@ It exits 0 if the block ends on table B.
 
 ## Verified runs
 
-Passed twice in a row on one boot ([run 1](../../docs/runs/mobile-pick-1.log), [run 2](../../docs/runs/mobile-pick-2.log),
-23 s). Isaac and the 3D scene after run 2: the base at table B (the 3D scene draws the base as its planning box in
+Passed twice in a row on one boot ([run 1](../../docs/runs/mobile-pick-1.log), [run 2](../../docs/runs/mobile-pick-2.log)).
+The `wall time 23 s` line at the end of run 2's log is the measured wall time, appended by hand (run 1's was not recorded). Isaac and the 3D scene after run 2: the base at table B (the 3D scene draws the base as its planning box in
 orange and the Franka from its visual models), table A on the right:
 
 | Isaac | 3D scene |

@@ -50,7 +50,8 @@ differently; see [differences from MuJoCo](../../docs/differences-from-mujoco.md
 
 ## Verified runs
 
-Runs 1 used 5 mm bin walls; the shipped config scales them with the bin (7.5 mm), as MuJoCo's mesh does.
+The 8/8 runs (the first two) used 5 mm bin walls. The shipped config scales the walls with the bin (7.5 mm), as
+MuJoCo's mesh does, and got 7/8 on both of its runs: 7/8 twice on the shipped config.
 
 | Run | Config | Result | Log |
 |---|---|---|---|
@@ -59,7 +60,9 @@ Runs 1 used 5 mm bin walls; the shipped config scales them with the bin (7.5 mm)
 | `--vision shapes` | shipped | 7/8: the last survey missed `red_2` (untouched on the table) and the run ended | [shapes-2](../../docs/runs/vision-pick-shapes-2.log) |
 | `--vision pointcloud` | shipped | 7/8: one descent stalled (the UR5e wrist, see [docs/upstream-issues.md](../../docs/upstream-issues.md) #2) and `blue_3` was dropped beside the clear bin | [pointcloud-2](../../docs/runs/vision-pick-pointcloud-2.log) |
 
-Expect 7 or 8 of 8 per run. Isaac and the 3D scene at the end of pointcloud-2 (blocks colour-coded in both):
+`vision_pick.py` passes (exit 0) only when all 8 blocks end in the right bin, and exits non-zero with a message
+otherwise. Both runs on the shipped config would have failed that check; the cell is partly verified. The two
+failures differ (a survey that missed a block, a stalled UR5e wrist descent), so a run can end at 7/8 for either. Isaac and the 3D scene at the end of pointcloud-2 (blocks colour-coded in both):
 
 | Isaac | 3D scene |
 |---|---|

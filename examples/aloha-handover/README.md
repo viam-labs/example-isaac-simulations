@@ -38,10 +38,10 @@ In the 3D SCENE tab: both arms, the table as a grey obstacle and the red block m
 
 ## Verified runs
 
-Passed twice in a row on one boot ([log](../../docs/runs/aloha-handover.log)), and again on a fresh boot: the left
-arm set the block down 1–2 mm from the middle, and the right arm set it down within 1 mm of (100, 50) mm. Isaac
-and the 3D scene after the third run (arms as planning capsules, grippers as jaw boxes, the table as a grey
-obstacle, the red block):
+The [log](../../docs/runs/aloha-handover.log) holds one run, which passed: the left arm set the block down at
+(2, 50) mm, 2 mm from the middle, and the right arm set it down at (101, 50) mm, 1 mm from the target. Two more runs
+also passed (a second on the same boot, a third on a fresh boot) but were not logged. Isaac and the 3D scene after
+the third run (arms as planning capsules, grippers as jaw boxes, the table as a grey obstacle, the red block):
 
 | Isaac | 3D scene |
 |---|---|

@@ -1,6 +1,15 @@
 example-isaac-simulations
 Copyright 2026 Viam Inc.
 
-examples/vision-pick/vision_pick.py is adapted from examples/vision-pick/vision_pick.py in
-viam-labs/viam-mujoco-sim (https://github.com/viam-labs/viam-mujoco-sim), licensed under the
-Apache License 2.0. The example configs port the cells in that repository's examples directory.
+The task scripts below are adapted from the scripts of the same name in the examples directory of
+viam-labs/viam-mujoco-sim (https://github.com/viam-labs/viam-mujoco-sim), licensed under the Apache License 2.0:
+
+  examples/vision-pick/vision_pick.py
+  examples/gantry-sort/gantry_sort.py
+  examples/depalletize/depalletize.py
+  examples/aloha-handover/aloha_handover.py
+  examples/mobile-pick/mobile_pick.py
+  examples/rail-tending/rail_tending.py
+  examples/mobile-nav/rover_nav.py
+
+The example configs port the cells in that repository's examples directory.

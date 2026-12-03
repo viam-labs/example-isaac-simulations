@@ -279,6 +279,8 @@ async def main() -> None:
             print(f"colour right on {sum(colours)}/{len(colours)} detections")
     for name, place in where.items():
         print(f"  {name}: {place}")
+    if len(right) < len(BLOCKS):
+        sys.exit(f"FAILED: {len(right)}/{len(BLOCKS)} blocks in the right bin (a pass needs all {len(BLOCKS)})")
 
 
 if __name__ == "__main__":

@@ -5,19 +5,30 @@ Isaac Sim counterparts of the cells in
 Each cell is a machine config you paste into a Viam machine and, where it has one, a task script. They run in
 the Viam simulation sandbox, which starts an Isaac Sim environment from the machine's saved config, using the
 registry module [`viam-labs:isaac-sim`](https://app.viam.com/module/viam-labs/isaac-sim) (pinned to 0.0.7-rc4).
-Component names match the MuJoCo cells except where a part differs (gantry-sort's `hand` is MuJoCo's `cup`;
-`ur5e-pick` has no `wrist-ft`), so the MuJoCo scripts port with few changes.
+Component and service names match the MuJoCo cells except where a part differs, so the MuJoCo scripts port with
+few changes. The differences: gantry-sort's `hand` is MuJoCo's `cup`; `ur5e-pick` has no `wrist-ft`;
+aloha-handover has no `aloha` robot component (two separate arms) and no `builtin` motion service entry (the
+builtin service is always present); mobile-pick has `base` and `base-joints` where MuJoCo has `husky`, no
+`torso-imu`, and a `world-state` service; rail-tending has one obstacle per machine (`machine-a`, `machine-b`)
+where MuJoCo has a base and four walls each.
+
+Terms used below. The *stage* is Isaac Sim's scene, the 3D world its physics and cameras run in. A *prim* is one
+object on that stage (an arm link, a block, a table). The *TCP* (tool centre point) is the point on the gripper
+that is meant to touch the object; `tcp z` in a config is its offset from the flange. *CBiRRT* is the motion
+service's default planner, a sampling planner that grows trees of arm poses from the start and the goal. The
+*frame chain* of a component is the list of frames from the world to it; the planner moves every joint in that
+chain.
 
 | Cell | Configs | Script | Status |
 |---|---|---|---|
 | [pick](examples/pick/) | `lite6-pick.json`, `ur5e-pick.json` | `pick.py` | verified: block in the bin with both arms ([logs](docs/runs/)) |
-| [vision-pick](examples/vision-pick/) | `vision-pick.json` | `vision_pick.py` | verified: 7–8 of 8 blocks per run in both modes (4 runs; misses come from a survey miss and a UR5e wrist stall) |
+| [vision-pick](examples/vision-pick/) | `vision-pick.json` | `vision_pick.py` | partly verified: 7/8 twice on the shipped config (one survey miss, one UR5e wrist stall); 8/8 twice with 5 mm bin walls. A pass is all 8 blocks in the right bin |
 | [gantry-sort](examples/gantry-sort/) | `gantry-sort.json` | `gantry_sort.py` | verified: 8/8 blocks in their bins, motion service and `--direct`. The gantry is a URDF arm with a two-finger hand standing in for the ePick |
 | [depalletize](examples/depalletize/) | `depalletize.json` | `depalletize.py` | verified: 12/12 cartons on the conveyor, twice. A 2F-85 stands in for the ePick, with narrower cartons |
-| [aloha-handover](examples/aloha-handover/) | `aloha-handover.json` | `aloha_handover.py` | verified: the block made it across, twice. Two Lite6 arms stand in for the ALOHA |
+| [aloha-handover](examples/aloha-handover/) | `aloha-handover.json` | `aloha_handover.py` | verified: the block made it across (1 logged run, 2 more not logged). Two Lite6 arms stand in for the ALOHA |
 | [mobile-pick](examples/mobile-pick/) | `ridgeback-franka.json` | `mobile_pick.py` | verified: the block on table B, twice. Isaac's RidgebackFranka stands in for the Husky + UR5e |
 | [mobile-nav](examples/mobile-nav/) | `rover-lidar.json`, `rover-nav.json` | `rover_nav.py` | partly verified: lidar, odometry, nav-stack mapping and navigation run; SLAM's heading drifts, so the rover ends 300–500 mm off the goal |
-| [rail-tending](examples/rail-tending/) | `rail-tending.json` | `rail_tending.py` | built, not passing: most plans toward the parts table time out (self-collision in the URDF arm's planning shapes) |
+| [rail-tending](examples/rail-tending/) | `rail-tending.json` | `rail_tending.py` | built, not passing: plans time out near the parts table (with mesh planning geometry; cause open) |
 
 Not ported, because `viam-labs:isaac-sim` 0.0.7-rc4 has no conveyor belt, parcel spawner, photo-eye, scale or
 suction gripper: `conveyor-pick` and `parcel-sort`. Not ported, no TIAGo asset: `tiago-pick`. The module gaps are
@@ -28,25 +39,31 @@ Starting, stopping and billing: [docs/sandbox.md](docs/sandbox.md).
 
 ## Before you start
 
-- A Viam organization that can run simulations (the sandbox bills that organization per minute).
+- A Viam organization with the simulation sandbox enabled (the sandbox bills that organization per minute). If
+  the machine page offers no way to simulate a machine, ask your Viam contact to enable the sandbox for your
+  organization.
 - To run the scripts: this repository cloned, Python 3.11 or later, and [uv](https://docs.astral.sh/uv/)
   (`curl -LsSf https://astral.sh/uv/install.sh | sh`).
-- For gantry-sort and rail-tending outside the Education organization: the [`viam` CLI](https://docs.viam.com/dev/tools/cli/),
-  logged in, to upload the cell's URDF to your organization once (`uv run python scripts/upload_assets.py <gantry|rail-ur5e> <version> --org-id <your org>`,
-  see [examples/gantry-sort](examples/gantry-sort/README.md#before-you-paste-the-config)).
+- For gantry-sort and rail-tending outside the Education organization: upload each cell's URDF to your
+  organization once and regenerate its config; see [Robot files (assets)](#robot-files-assets). The other cells
+  need no upload.
 
 ## Quick start
 
 1. Create a machine in the [Viam app](https://app.viam.com).
-2. Open the machine's CONFIGURE tab, click **JSON** at the top of the left sidebar, replace the contents with the
-   cell's JSON (for example `examples/pick/lite6-pick.json`) and click Save.
-3. Start the simulation. A new machine: in the setup wizard choose to simulate the machine, then click
-   **Start simulation**. A machine that has run a simulation before: click **Restart sim** in the header. While
-   it starts the header shows **PROVISIONING**; while it runs, a red **Stop sim** button. The first boot takes about 1 to 2
-   minutes; vision-pick's takes longer because it also downloads four vision modules.
+2. Get the cell's JSON: for example `examples/pick/lite6-pick.json`. For gantry-sort and rail-tending outside
+   the Education organization, first do [Robot files (assets)](#robot-files-assets), which gives you a config that
+   points at your organization's packages. Open the machine's CONFIGURE tab, click **JSON** at the top of the left
+   sidebar, replace the contents with the cell's JSON and click Save.
+3. Start the simulation. A new machine: in the setup wizard choose to simulate the machine, then use the
+   simulation's start button. A machine that has run a simulation before: use the start button in the machine's
+   header. While it starts the header shows **PROVISIONING**; while it runs, the header offers the simulation's
+   stop button. The first boot takes about 1 to 2 minutes; vision-pick's takes longer because it also downloads
+   four vision modules.
 4. Open the 3D SCENE tab. The arm, the gripper, the tables and bins (drawn as obstacles) and the blocks (from the
    world state store) appear.
-5. Control the cell from the CONTROL tab (arm joints, gripper, cameras), or run the cell's script:
+5. Control the cell from the CONTROL tab (arm joints, gripper, cameras), or run the cell's script. Each cell's
+   README has its run command; the general form is:
 
    ```sh
    uv sync
@@ -79,15 +96,48 @@ and start the simulation: the module only builds the stage at boot.
 
 ## Robot files (assets)
 
-The gantry and the rail are URDFs in [`assets/`](assets/). The module's URDF importer reads local files only, so each
-reaches the machine as an archive package named in the config's `packages`. `asset()` and `asset_path()` in
-`scripts/build_configs.py` are the only places that say so; `scripts/upload_assets.py` uploads a new version.
+The gantry (gantry-sort) and the rail (rail-tending) are URDFs in [`assets/`](assets/). The module's URDF importer
+reads local files only, so each reaches the machine as an archive package named in the config's `packages`. The
+configs name these versions, in the Education organization (`e497f37c-0f94-45d3-9ed8-abee2497fc07`), which
+other organizations cannot read:
 
-## Keeping machines and the repo in step
+| Asset folder | Package | Version | Used by |
+|---|---|---|---|
+| `assets/gantry` | `isaac-example-gantry` | 0.0.3 | gantry-sort |
+| `assets/rail-ur5e` | `isaac-example-rail-ur5e` | 0.0.1 | rail-tending |
 
-`examples/machines.json` lists which machine runs which config. `uv run python scripts/machines.py check` compares
-each machine's saved config with its file here; `scripts/machines.py push <cell>` saves the repo's config to the
-machine (API keys come from a gitignored `.env`).
+Outside the Education organization, once per asset:
+
+1. Install the [`viam` CLI](https://docs.viam.com/dev/tools/cli/) and log in (`viam login`).
+2. Find your organization ID: in the Viam app, the organization's settings page, or `viam organizations list`.
+3. Upload the exact version from the table (this packs the folder and runs `viam packages upload`):
+
+   ```sh
+   uv run python scripts/upload_assets.py gantry 0.0.3 --org-id <your org id>
+   uv run python scripts/upload_assets.py rail-ur5e 0.0.1 --org-id <your org id>
+   ```
+
+4. Regenerate the configs so they point at your organization, then paste the regenerated JSON:
+
+   ```sh
+   ISAAC_EXAMPLES_ASSET_ORG=<your org id> uv run python scripts/build_configs.py
+   ```
+
+   (`build_configs.py --check` ignores the variable and compares against the Education organization.)
+
+If you skip this, the config's package cannot be downloaded: the module cannot find the URDF, and the gantry or
+the rail-and-UR5e arm fails to build. The other cells are unaffected.
+
+`asset()` and `asset_path()` in `scripts/build_configs.py` are the only places that name the packages.
+Maintainers: after uploading a new version, set it in `ASSETS` there and regenerate.
+
+## Keeping machines and the repo in step (maintainers)
+
+For maintainers of the Education organization's machines. `examples/machines.json` lists those machines and which
+config each runs. `uv run python scripts/machines.py check` compares each machine's saved config with its file
+here (cells whose keys are missing are skipped with a note); `scripts/machines.py push <cell>` saves the repo's
+config to the machine. API keys come from a gitignored `.env`; [`.env.example`](.env.example) lists the
+`<ENV>_KEY_ID` / `<ENV>_KEY` names (no values).
 
 ## Editing configs
 
@@ -106,7 +156,7 @@ MuJoCo's. Run logs from the sandbox are in [docs/runs](docs/runs/).
 ## Limits
 
 - Changing the world's attributes (props) or swapping an arm's asset needs a simulation restart.
-- A simulation stops after at most 60 minutes with no arm moving.
+- The idle stop and billing are in [docs/sandbox.md](docs/sandbox.md).
 - There is no force-torque sensor, suction gripper, gantry, conveyor, spawner, photo-eye, scale, range sensor,
   Husky, ALOHA or TIAGo in `viam-labs:isaac-sim` yet. Each cell's README says what stands in.
 - Starting simulations can return "rate limit exceeded". On 2026-12-03 a second start in the same organization kept

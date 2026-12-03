@@ -7,9 +7,9 @@ cell.
 - [`rail-tending.json`](rail-tending.json): the cell.
 - [`rail_tending.py`](rail_tending.py): the task script.
 
-**Status: built, not passing.** The cell boots and draws in Isaac and in the 3D scene, and the arm reaches the
-parts table's transit pose. Most plans down toward the parts table then time out in the motion service's CBiRRT
-planner.
+**Status: built, not passing.** The cell boots and draws in Isaac (3D scene not captured), and the arm reaches
+the parts table's transit pose. Plans time out near the parts table (with mesh planning geometry; cause open) in the
+motion service's CBiRRT planner (see the main README's [terms](../../README.md#example-isaac-simulations)).
 
 ## How this cell differs from MuJoCo's
 
@@ -31,8 +31,15 @@ third-party meshes are needed, and it looks simpler than the real one:
 ## Run
 
 Paste the config into a machine and start its simulation (see the [Quick start](../../README.md#quick-start)).
-Outside the Education organization, first upload the URDF to your organization (`scripts/upload_assets.py
-rail-ur5e <version> --org-id <your org>`) and put your org ID in the config's `packages` entry. Then:
+Outside the Education organization: upload, regenerate with the env var, paste (version 0.0.1 of
+`isaac-example-rail-ur5e`; commands in the main README's [Robot files (assets)](../../README.md#robot-files-assets)):
+
+```sh
+uv run python scripts/upload_assets.py rail-ur5e 0.0.1 --org-id <your org id>
+ISAAC_EXAMPLES_ASSET_ORG=<your org id> uv run python scripts/build_configs.py
+```
+
+Without the upload the rail and arm cannot be built. Then:
 
 ```sh
 uv run python examples/rail-tending/rail_tending.py <address> <api key id> <api key> [--parts N]
@@ -40,11 +47,12 @@ uv run python examples/rail-tending/rail_tending.py <address> <api key id> <api 
 
 ## Runs
 
-[Log](../../docs/runs/rail-tending.log): the first transfer's plan timed out. Isaac at boot:
+[Log](../../docs/runs/rail-tending.log): the first transfer's plan timed out. Isaac with the arm at the home pose (the script's first move):
 
 ![](../../docs/img/rail-tending-isaac.jpg)
 
-Probed one move at a time (from the home pose, tool down, gripper to world poses):
+Probed one move at a time (from the home pose, tool down, gripper to world poses). These results are from probe
+runs, not logged:
 
 - The rail moves 300 mm in 0.3 s, and repeating the transit pose plans in 0.5 s. Neither speed nor a no-op goal is
   the problem.

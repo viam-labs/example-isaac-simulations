@@ -1,5 +1,9 @@
 # example-isaac-simulations — plan
 
+> The sections before "Phase 2 status" are the original plan and historical: they describe what was intended
+> when the work started, and parts of it (machine names, scope, the module version) have since changed. The
+> status tables and the READMEs hold the current state.
+
 Isaac Sim counterparts of the MuJoCo cells in
 [viam-labs/viam-mujoco-sim/examples](https://github.com/viam-labs/viam-mujoco-sim/tree/main/examples),
 run in the Viam simulation sandbox (cloud Isaac environments started from a machine's saved config),
@@ -78,7 +82,7 @@ script (MuJoCo's has none) since Isaac's block starts out of reach the same way.
 ## Machine / config organisation
 
 - One machine per cell in Education, new location `isaac-examples`:
-  `isaac-pick`, `isaac-vision-pick`, `isaac-gantry-sort`. Configs are pasted whole (Raw JSON) —
+  `isaac-example-pick`, `isaac-example-vision-pick`, `isaac-example-gantry-sort`. Configs are pasted whole (Raw JSON) —
   that is the README's instruction to users too.
 - Names match MuJoCo exactly (`sim-world`, `pick-arm`, `pick-gripper`, `scene-cam`, `wrist-cam`,
   `world-state`, `table`, `*-bin`) so the MuJoCo scripts port with minimal change.
@@ -116,9 +120,9 @@ M0 plan reviewed → M1 sandbox boots stock `viam-labs:isaac-sim` with lite6-pic
 |---|---|---|
 | pick / lite6-pick | isaac-example-pick | pick.py: block in bin. 3D scene matches the Isaac render |
 | pick / ur5e-pick | isaac-example-pick | pick.py --cell ur5e: block in bin. 3D scene matches |
-| vision-pick (shapes) | isaac-example-vision-pick | 8/8 in the right bin, 241 s, 9 picks; colour right 31/31 detections |
-| vision-pick (pointcloud) | isaac-example-vision-pick | 8/8 in the clear bin, 236 s, 9 picks |
-| vision-pick reruns | isaac-example-vision-pick | see examples/vision-pick/README.md (Verified runs) |
+| vision-pick (shapes) | isaac-example-vision-pick | 8/8 in the right bin with 5 mm bin walls, 241 s, 9 picks; colour right 31/31 detections |
+| vision-pick (pointcloud) | isaac-example-vision-pick | 8/8 in the clear bin with 5 mm bin walls, 236 s, 9 picks |
+| vision-pick reruns | isaac-example-vision-pick | 7/8 twice on the shipped config (7.5 mm bin walls); see examples/vision-pick/README.md (Verified runs) |
 | gantry-sort | isaac-example-gantry-sort | 8/8 via motion service (29.6 s) and --direct (24.3 s). URDF gantry as an arm + two-finger hand; ePick pending upstream |
 
 Changes from the plan, all measured:
@@ -162,12 +166,12 @@ docs/runs/, image pair in the cell README). Fable advisor review after the plan 
 
 | Cell | Machine (Education / viam-education) | Result |
 |---|---|---|
-| depalletize | isaac-example-depalletize | 12/12 twice (275 s). 2F-85 + 160x60x100 0.3 kg cartons; hand turned 180 deg over the conveyor (else a 310 deg wrist unwind stalls) |
-| aloha-handover | isaac-example-aloha-handover | passed twice. Two Lite6 700 mm apart; left gripper waits further back (wide Lite6 planning boxes) |
-| mobile-pick | isaac-example-mobile-pick | passed twice (23 s). RidgebackFranka; the planner moves the base joints during the pick, so legs are closed loop on odometry |
+| depalletize | isaac-example-depalletize | 12/12 twice (run 2 wall time 275 s, appended to its log by hand). 2F-85 + 160x60x100 0.3 kg cartons; hand turned 180 deg over the conveyor (else a 310 deg wrist unwind stalls) |
+| aloha-handover | isaac-example-aloha-handover | passed (1 logged run; 2 more not logged). Two Lite6 700 mm apart; left gripper waits further back (wide Lite6 planning boxes) |
+| mobile-pick | isaac-example-mobile-pick | passed twice (run 2 wall time 23 s, appended to its log by hand). RidgebackFranka; the planner moves the base joints during the pick, so legs are closed loop on odometry |
 | mobile-nav | isaac-example-mobile-nav | partly: sensors verified, nav-stack maps and navigates; SLAM heading +5-9 deg per quarter turn, ends 300-500 mm off |
-| rail-tending | isaac-example-rail-tending | built, not passing: box planning geometry self-collides (shoulder vs upper arm); with hull geometry 1 of 4 probe moves plans, the rest time out (CBiRRT) |
+| rail-tending | isaac-example-rail-tending | built, not passing: box planning geometry self-collides (shoulder vs upper arm); plans time out near the parts table (with mesh planning geometry; cause open; 1 of 4 probe moves planned, from probe runs, not logged) |
 | conveyor-pick, parcel-sort, tiago-pick | none | not ported: module gaps (upstream-issues.md) |
 
 Measured along the way: a second sandbox start returned "rate limit exceeded"
-until the first stopped); the mobile-nav config gives nav-stack an explicit lidar mount (Isaac's lidar is x-forward, measured); the sim held real time through turns (sim/wall 1.000-1.004), so SLAM's turn error is not a slow sim.
+until the first stopped; the mobile-nav config gives nav-stack an explicit lidar mount (Isaac's lidar is x-forward, measured); the sim held real time through turns (sim/wall 1.000-1.004), so SLAM's turn error is not a slow sim.
