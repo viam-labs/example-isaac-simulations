@@ -107,3 +107,26 @@ checked before anything heavy locally; one sim at a time per cell; stop sims whe
 M0 plan reviewed → M1 sandbox boots stock `viam-labs:isaac-sim` with lite6-pick, visible in 3D scene
 → M2 pick done (both arms) → M3 vision-pick done → M4 gantry + suction PR upstream → M5 gantry-sort done
 → M6 docs + private repo pushed.
+
+---
+
+## Status and findings (2026-12-02, after the first build)
+
+| Cell | Machine (Education / viam-education) | Result |
+|---|---|---|
+| pick / lite6-pick | isaac-example-pick | pick.py: block in bin. 3D scene matches the Isaac render |
+| pick / ur5e-pick | isaac-example-pick | pick.py --cell ur5e: block in bin. 3D scene matches |
+| vision-pick (shapes) | isaac-example-vision-pick | 8/8 in the right bin, 241 s, 9 picks; colour right 31/31 detections |
+| vision-pick (pointcloud) | isaac-example-vision-pick | see README status |
+| gantry-sort | isaac-example-gantry-sort | URDF gantry (assets/gantry/gantry.urdf) as an arm + two-finger hand; ePick pending upstream |
+
+Changes from the plan, all measured:
+- Version: registry latest is 0.0.7-rc4 (not rc1). Pinned.
+- World prop changes do NOT hot-reload: the module logs "world config changes require restarting the module"; and swapping an arm asset under the same name keeps the old prim. Stop + start the sim.
+- UR5e from zero joints: the planner's first IK swings through the table and the wrist winds up (5630°). Home pose [-90,-90,90,-90,-90,0] fixes it.
+- UR5e at 60 deg/s with a 2F-85 stalls on folded descents (28 N·m wrist lags, hand tilts onto the table; reproduced with plain MoveToJointPositions, absent at 30 deg/s on the same joints). Vision cell runs at 30/60.
+- Isaac 2F-85 opens along gripper y (MuJoCo: x): opening_axis "y" (jaw 9.9° vs 22.5° on a 40x80 block).
+- Wrist cam at 100 mm sees the 2F-85 body; obstacles-pointcloud merged it with a block. 150 mm.
+- Coloured props under a coincident rdk:builtin:obstacle are hidden by the obstacle's grey; colour vs planner-visible is Brandon's call.
+- Gantry: URDF reaches the sandbox as an Education archive package; placeholder must be ${packages.archive.NAME} (bare ${packages.NAME} means ml_model). tool0 must point down; visual-only links plan as their visual hull (mast vs beam self-collision) so the mast carries a small collision box.
+- Module gaps (suction gripper, gantry API model, force_torque) — upstream PR only, per Brandon; not opened yet.
