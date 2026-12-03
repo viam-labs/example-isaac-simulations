@@ -1,4 +1,10 @@
-# Drafts for viam-modules/viam-isaac-sim (not filed)
+# Gaps and bugs in viam-modules/viam-isaac-sim
+
+Draft PRs (offline tests only, not yet run in Isaac): [#55](https://github.com/viam-modules/viam-isaac-sim/pull/55)
+(item 4), [#56](https://github.com/viam-modules/viam-isaac-sim/pull/56) (starting pose for an arm that shares a robot),
+[#57](https://github.com/viam-modules/viam-isaac-sim/pull/57) (item 3), [#58](https://github.com/viam-modules/viam-isaac-sim/pull/58)
+(suction gripper). Item 1: main now warns that the prim stays until a restart. Items 2 and 5 and the other gaps have
+no PR or issue.
 
 Found while building these examples on `viam-labs:isaac-sim` 0.0.7-rc4 in the simulation sandbox.
 
