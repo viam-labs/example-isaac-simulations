@@ -39,6 +39,9 @@ HELD_CENTRE_MM = SIZE_MM[2] / 2 - GRIP_BELOW_TOP_MM  # a held carton's centre, p
 CARRY_Z_MM = 600  # grip-point height for carrying: a held carton clears the top layer
 ABOVE_MM = 100  # approach and retreat height over a pick or drop
 BREAKAWAY_MM = 25  # the first part of a lift, which ignores the cartons below
+# Over the conveyor the hand is turned half a turn (the 2F-85 is symmetric): the shoulder swings 180 deg from
+# the pallet, and keeping the hand's world twist at 0 made the planner unwind the wrist by up to 310 deg.
+CONVEYOR_THETA_DEG = 180
 THETA_DEG = 0  # measured: at theta 0 the 2F-85 opens (its y) along world y, across the carton's 60 mm side
 
 HELD = Transform(
@@ -74,12 +77,12 @@ async def depalletize(world: World, gripper: Gripper, motion: MotionClient) -> l
     async def pose(name: str) -> dict:
         return (await world.do({"command": "get_prop_pose", "prop": name}))["pose"]
 
-    async def move(x: float, y: float, z: float, obstacles: list[Geometry], held: bool) -> None:
+    async def move(x: float, y: float, z: float, obstacles: list[Geometry], held: bool, theta: float = THETA_DEG) -> None:
         state = WorldState(
             obstacles=[GeometriesInFrame(reference_frame="world", geometries=obstacles)],
             transforms=[HELD] if held else [],
         )
-        await motion.move(component_name="pick-gripper", destination=down(x, y, z, THETA_DEG), world_state=state)
+        await motion.move(component_name="pick-gripper", destination=down(x, y, z, theta), world_state=state)
 
     await gripper.open()  # let go of anything a stopped run left in the hand
     await world.do({"command": "park_props", "props": CARTONS})  # restack
@@ -107,11 +110,11 @@ async def depalletize(world: World, gripper: Gripper, motion: MotionClient) -> l
         await move(x, y, grip + BREAKAWAY_MM, beside, held=True)
         await move(x, y, CARRY_Z_MM, others, held=True)
         drop_z = CONVEYOR_TOP_MM + SIZE_MM[2] - GRIP_BELOW_TOP_MM + 15  # let go 15 mm above the belt
-        await move(*DROP_MM, drop_z + ABOVE_MM, others, held=True)
-        await move(*DROP_MM, drop_z, others, held=True)
+        await move(*DROP_MM, drop_z + ABOVE_MM, others, held=True, theta=CONVEYOR_THETA_DEG)
+        await move(*DROP_MM, drop_z, others, held=True, theta=CONVEYOR_THETA_DEG)
         await gripper.open()
         await asyncio.sleep(1.0)  # let the carton drop onto the belt before reading it back
-        await move(*DROP_MM, drop_z + ABOVE_MM, others, held=False)
+        await move(*DROP_MM, drop_z + ABOVE_MM, others, held=False, theta=CONVEYOR_THETA_DEG)
         px, py, pz = (v * 1000 for v in (await pose(name))["position"])
         landed = (
             abs(px - DROP_MM[0]) < CONVEYOR_MM[0] / 2 and abs(py) < CONVEYOR_MM[1] / 2

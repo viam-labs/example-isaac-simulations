@@ -37,3 +37,17 @@ It exits 0 if every carton landed, 1 if not.
 
 In the 3D SCENE tab: the arm on its pedestal, the pallet and the conveyor as grey obstacles, and the cartons in
 brown, leaving the pallet one by one, landing on the conveyor and lining up past its far end.
+
+## Verified runs
+
+12 of 12 cartons upright on the conveyor in two runs back to back on one boot
+([run 1](../../docs/runs/depalletize-1.log), [run 2](../../docs/runs/depalletize-2.log), 275 s). Isaac after
+run 2, with the cartons lined up past the conveyor's end, and the Viam 3D scene at the same time (the arm as its
+planning capsules, the gripper's jaw box in blue, the pedestal, pallet and conveyor as grey obstacles):
+
+| Isaac | 3D scene |
+|---|---|
+| ![](../../docs/img/depalletize-isaac.jpg) | ![](../../docs/img/depalletize-3d-scene.jpg) |
+
+Over the conveyor the hand turns half a turn (`CONVEYOR_THETA_DEG = 180`): with the hand's twist held at 0 the
+shoulder's 180 degree swing made the planner unwind the wrist by up to 310 degrees, and the wrist stalled.
