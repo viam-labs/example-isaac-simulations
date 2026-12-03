@@ -118,7 +118,8 @@ M0 plan reviewed → M1 sandbox boots stock `viam-labs:isaac-sim` with lite6-pic
 | pick / ur5e-pick | isaac-example-pick | pick.py --cell ur5e: block in bin. 3D scene matches |
 | vision-pick (shapes) | isaac-example-vision-pick | 8/8 in the right bin, 241 s, 9 picks; colour right 31/31 detections |
 | vision-pick (pointcloud) | isaac-example-vision-pick | 8/8 in the clear bin, 236 s, 9 picks |
-| gantry-sort | isaac-example-gantry-sort | URDF gantry (assets/gantry/gantry.urdf) as an arm + two-finger hand; ePick pending upstream |
+| vision-pick reruns | isaac-example-vision-pick | see examples/vision-pick/README.md (Verified runs) |
+| gantry-sort | isaac-example-gantry-sort | 8/8 via motion service (29.6 s) and --direct (24.3 s). URDF gantry as an arm + two-finger hand; ePick pending upstream |
 
 Changes from the plan, all measured:
 - Version: registry latest is 0.0.7-rc4 (not rc1). Pinned.

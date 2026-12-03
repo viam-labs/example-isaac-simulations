@@ -11,7 +11,7 @@ Component names match the MuJoCo cells except where a part differs (gantry-sort'
 | Cell | Configs | Script | Status |
 |---|---|---|---|
 | [pick](examples/pick/) | `lite6-pick.json`, `ur5e-pick.json` | `pick.py` | verified: block in the bin with both arms ([logs](docs/runs/)) |
-| [vision-pick](examples/vision-pick/) | `vision-pick.json` | `vision_pick.py` | verified: 8/8 with `--vision shapes` and with `--vision pointcloud`; one later shapes run 7/8 (a block missed by the last survey) |
+| [vision-pick](examples/vision-pick/) | `vision-pick.json` | `vision_pick.py` | verified: 7–8 of 8 blocks per run in both modes (4 runs; misses come from a survey miss and a UR5e wrist stall) |
 | [gantry-sort](examples/gantry-sort/) | `gantry-sort.json` | `gantry_sort.py` | verified: 8/8 blocks in their bins, motion service and `--direct`. The gantry is a URDF arm with a two-finger hand standing in for the ePick |
 
 How these differ from the MuJoCo cells: [docs/differences-from-mujoco.md](docs/differences-from-mujoco.md).
@@ -28,10 +28,11 @@ Starting, stopping and billing: [docs/sandbox.md](docs/sandbox.md).
 ## Quick start
 
 1. Create a machine in the [Viam app](https://app.viam.com).
-2. Open the machine's CONFIGURE tab, switch to JSON mode, paste the cell's JSON (for example
-   `examples/pick/lite6-pick.json`) and click Save.
-3. Start the simulation: in the machine's setup wizard choose to simulate the machine, then click
-   **Start simulation**. Once it runs, the machine page shows **Stop sim**. The first boot takes about 1 to 2
+2. Open the machine's CONFIGURE tab, click **JSON** at the top of the left sidebar, replace the contents with the
+   cell's JSON (for example `examples/pick/lite6-pick.json`) and click Save.
+3. Start the simulation. A new machine: in the setup wizard choose to simulate the machine, then click
+   **Start simulation**. A machine that has run a simulation before: click **Restart sim** in the header. While
+   it starts the header shows **PROVISIONING**; while it runs, a red **Stop sim** button. The first boot takes about 1 to 2
    minutes; vision-pick's takes longer because it also downloads four vision modules.
 4. Open the 3D SCENE tab. The arm, the gripper, the tables and bins (drawn as obstacles) and the blocks (from the
    world state store) appear.
@@ -42,7 +43,8 @@ Starting, stopping and billing: [docs/sandbox.md](docs/sandbox.md).
    uv run python examples/<cell>/<script>.py <address> <api key id> <api key>
    ```
 
-   Take the address and an API key from the machine's CONNECT tab (API keys section). The script waits for the
+   On the machine's CONNECT tab, **SDK code sample** shows the machine address, and **API keys** lists the key
+   ID and key (create one there if the list is empty). The script waits for the
    simulation to finish booting, so you can start it right after step 3.
 
 If you edit `sim-world`'s attributes (its props) or change an arm's `asset` after the simulation has started, stop

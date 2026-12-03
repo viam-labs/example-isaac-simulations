@@ -50,13 +50,16 @@ differently; see [differences from MuJoCo](../../docs/differences-from-mujoco.md
 
 ## Verified runs
 
-| Run | Result | Log |
-|---|---|---|
-| `--vision shapes` | 8/8 in the right bin, 241 s | [shapes-1](../../docs/runs/vision-pick-shapes-1.log) |
-| `--vision pointcloud` | 8/8 in the clear bin, 236 s | [pointcloud-1](../../docs/runs/vision-pick-pointcloud-1.log) |
-| `--vision shapes` | 7/8: the last survey missed `red_2` (untouched, still on the table) and the run ended | [shapes-2](../../docs/runs/vision-pick-shapes-2.log) |
+Runs 1 used 5 mm bin walls; the shipped config scales them with the bin (7.5 mm), as MuJoCo's mesh does.
 
-Isaac and the 3D scene at the end of shapes-2:
+| Run | Config | Result | Log |
+|---|---|---|---|
+| `--vision shapes` | 5 mm walls | 8/8 in the right bin, 241 s | [shapes-1](../../docs/runs/vision-pick-shapes-1.log) |
+| `--vision pointcloud` | 5 mm walls | 8/8 in the clear bin, 236 s | [pointcloud-1](../../docs/runs/vision-pick-pointcloud-1.log) |
+| `--vision shapes` | shipped | 7/8: the last survey missed `red_2` (untouched on the table) and the run ended | [shapes-2](../../docs/runs/vision-pick-shapes-2.log) |
+| `--vision pointcloud` | shipped | 7/8: one descent stalled (the UR5e wrist, see [docs/upstream-issues.md](../../docs/upstream-issues.md) #2) and `blue_3` was dropped beside the clear bin | [pointcloud-2](../../docs/runs/vision-pick-pointcloud-2.log) |
+
+Expect 7 or 8 of 8 per run. Isaac and the 3D scene at the end of pointcloud-2 (blocks colour-coded in both):
 
 | Isaac | 3D scene |
 |---|---|

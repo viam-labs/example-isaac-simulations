@@ -1,0 +1,20 @@
+survey 1: 8 seen, 0 missed, 0 spurious
+survey 2: 7 seen, 0 missed, 0 spurious
+survey 3: 6 seen, 0 missed, 0 spurious
+survey 4: 5 seen, 0 missed, 0 spurious
+survey 5: 4 seen, 0 missed, 0 spurious
+survey 6: 2 seen, 1 missed, 1 spurious
+survey 7: 2 seen, 0 missed, 0 spurious
+  pick at (630, -42) failed: (<Status.UNKNOWN: 2>, "error moving component pick-arm to inputs [[-2.503070592880249 -1.151026725769043 1.3226643800735474 -1.7422846555709839 -1.5704485177993774 -2.101677179336548] [-2.503093694471503 -1.0878178670092034 1.4810646390447257 -1.9640432529836918 -1.5707969721381834 -2.1016672164287686]]: rpc error: code = Unknown desc = TimeoutError - arm pick-arm did not converge on final waypoint 2/2 within 30.0s (stuck joints: j3: at -86.4 want -112.5) - file_name='/root/.viam/packages/data/module/6efeb7e5-91aa-4187-8ed3-e84764726078-isaac-sim-0_0_7-rc4-linux-amd64/src/isaac_module/models/arm.py' func_name='move_through_joint_positions' line_num=474", None)
+survey 8: 0 seen, 1 missed, 0 spurious
+7 picks; 7/8 blocks in the right bin in 218 s (pointcloud)
+detections: median 14.2 mm, 2.0 deg off; 2 missed, 1 spurious over 8 surveys
+  red_1: clear
+  blue_1: clear
+  red_2: clear
+  blue_2: clear
+  red_3: clear
+  blue_3: table
+  red_4: clear
+  blue_4: clear
+exit 0

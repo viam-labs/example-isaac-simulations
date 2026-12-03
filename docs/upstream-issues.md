@@ -31,7 +31,19 @@ limits.
 `viam-labs:grasp-pose` with `opening_axis: "x"`, which is what the MuJoCo examples use) grasp 40 x 80 blocks
 across the 80 mm side. Worth a line in the README next to the TCP offset.
 
-## 4. Feature gaps for the remaining MuJoCo examples
+## 4. Lite6 `IsHoldingSomething` errors with `sensorless: true`
+
+`IsHoldingSomething` on a `lite6_gripper` with `sensorless: true` (as the README recommends) fails with
+`Exception - Failed to get contact force matrix from backend` (omni.physics.tensors `get_contact_force_matrix`).
+The README says sensorless mode reports the latched grip state, which should not need contact forces.
+
+## 5. `joint_names` gripper default gains are too soft to lift
+
+With the default `drive_stiffness` / `drive_damping` (2000 / 100) a two-finger URDF hand closes on a 0.3 kg, 60 mm
+block (jaw stops at the block, `is_holding_something` true) but the block stays on the table when the arm lifts.
+50000 / 1000 carries it. A higher default, or a note in the README, would save the next user the search.
+
+## 6. Feature gaps for the remaining MuJoCo examples
 
 - A suction gripper (Robotiq ePick): `vision-pick-suction`, MuJoCo `gantry-sort`, `conveyor-pick`, `depalletize`.
 - A `gantry` API model. A URDF with prismatic joints loaded as an `arm` already works (see

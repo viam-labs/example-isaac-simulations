@@ -49,8 +49,10 @@ class ResourceError(RuntimeError):
 async def wait_ready(robot: RobotClient, world: str = "sim-world", timeout_s: float = 600, need: tuple[str, ...] = ()) -> None:
     """Wait until Isaac has booted: the world answers `status`, and the machine has every resource it
     is configured with. A sim that just started, or whose world config just changed, takes a minute or two."""
-    deadline = asyncio.get_running_loop().time() + timeout_s
+    loop = asyncio.get_running_loop()
+    deadline = loop.time() + timeout_s
     last = ""
+    broken_since = None
     while True:
         try:
             await robot.refresh()
@@ -62,7 +64,13 @@ async def wait_ready(robot: RobotClient, world: str = "sim-world", timeout_s: fl
                 if r.state == ResourceStatus.STATE_UNHEALTHY and r.name.name in need
             ]
             if broken:
-                raise ResourceError("; ".join(broken))
+                # resources can fail while the sim boots (a wrist camera built before its arm's prim exists)
+                # and recover on viam-server's next try; only give up once one has stayed broken for 3 minutes
+                broken_since = broken_since or loop.time()
+                if loop.time() - broken_since > 180:
+                    raise ResourceError("; ".join(broken))
+                raise RuntimeError("not ready: " + ", ".join(b.split(":")[0] for b in broken))
+            broken_since = None
             pending = sorted(
                 r.name.name for r in status.resources
                 if r.state != ResourceStatus.STATE_READY and r.name.type in ("component", "service")

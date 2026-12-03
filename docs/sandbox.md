@@ -20,12 +20,13 @@ is moving, so stop it when you finish rather than relying on the limit.
 | Change | Takes effect |
 |---|---|
 | The world's attributes, including `props` | after a restart |
-| Swapping an arm's `asset` | after a restart |
-| Camera frame or `target`, arm speed, services, obstacles | live, within about 25 s of saving |
+| An arm's `asset`, `usd_path` (including a new gantry package version) or `initial_joint_positions_deg` | after a restart |
+| A gripper's `drive_stiffness` / `drive_damping` | after a restart (a live save did not change grip force) |
+| Camera frame or `target`, arm `max_joint_deg_s`, services, obstacles | live, within about 25 s of saving |
 
 A world change on a running simulation is rejected: the module logs
 `isaac sim is already running; world config changes require restarting the module`. Stop and start the
-simulation to apply it.
+simulation to apply it (**Stop sim**, then **Restart sim** in the machine's header). When in doubt, restart.
 
 ## Scripts and boot
 
