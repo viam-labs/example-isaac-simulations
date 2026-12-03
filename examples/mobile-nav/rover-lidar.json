@@ -1,0 +1,407 @@
+{
+  "modules": [
+    {
+      "type": "registry",
+      "name": "isaac-sim",
+      "module_id": "viam-labs:isaac-sim",
+      "version": "0.0.7-rc4",
+      "first_run_timeout": "2h0m0s"
+    }
+  ],
+  "components": [
+    {
+      "name": "sim-world",
+      "api": "rdk:component:generic",
+      "model": "viam-labs:isaac-sim:world",
+      "attributes": {
+        "headless": true,
+        "livestream": false,
+        "world_state_store": "world-state",
+        "props": [
+          {
+            "name": "wall-n",
+            "type": "cube",
+            "fixed": true,
+            "size": 1,
+            "scale": [
+              3.0,
+              0.04,
+              0.4
+            ],
+            "position": [
+              0.0,
+              1.5,
+              0.2
+            ],
+            "color": [
+              0.8,
+              0.8,
+              0.8
+            ],
+            "world_state": false
+          },
+          {
+            "name": "wall-s",
+            "type": "cube",
+            "fixed": true,
+            "size": 1,
+            "scale": [
+              3.0,
+              0.04,
+              0.4
+            ],
+            "position": [
+              0.0,
+              -1.5,
+              0.2
+            ],
+            "color": [
+              0.7,
+              0.7,
+              0.8
+            ],
+            "world_state": false
+          },
+          {
+            "name": "wall-e",
+            "type": "cube",
+            "fixed": true,
+            "size": 1,
+            "scale": [
+              0.04,
+              3.04,
+              0.4
+            ],
+            "position": [
+              1.5,
+              0.0,
+              0.2
+            ],
+            "color": [
+              0.8,
+              0.7,
+              0.7
+            ],
+            "world_state": false
+          },
+          {
+            "name": "wall-w",
+            "type": "cube",
+            "fixed": true,
+            "size": 1,
+            "scale": [
+              0.04,
+              3.04,
+              0.4
+            ],
+            "position": [
+              -1.5,
+              0.0,
+              0.2
+            ],
+            "color": [
+              0.7,
+              0.8,
+              0.7
+            ],
+            "world_state": false
+          },
+          {
+            "name": "box-a",
+            "type": "cube",
+            "fixed": true,
+            "size": 1,
+            "scale": [
+              0.3,
+              0.3,
+              0.4
+            ],
+            "position": [
+              0.6,
+              0.7,
+              0.2
+            ],
+            "color": [
+              0.9,
+              0.3,
+              0.2
+            ],
+            "world_state": false
+          },
+          {
+            "name": "box-b",
+            "type": "cube",
+            "fixed": true,
+            "size": 1,
+            "scale": [
+              0.2,
+              0.5,
+              0.4
+            ],
+            "position": [
+              -0.8,
+              -0.4,
+              0.2
+            ],
+            "color": [
+              0.2,
+              0.4,
+              0.9
+            ],
+            "world_state": false
+          }
+        ],
+        "real_time": true
+      }
+    },
+    {
+      "name": "wall-n",
+      "api": "rdk:component:generic",
+      "model": "rdk:builtin:obstacle",
+      "frame": {
+        "parent": "world",
+        "translation": {
+          "x": 0,
+          "y": 1500,
+          "z": 200
+        }
+      },
+      "attributes": {
+        "geometries": [
+          {
+            "type": "box",
+            "x": 3000,
+            "y": 40,
+            "z": 400,
+            "label": "wall-n",
+            "translation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "wall-s",
+      "api": "rdk:component:generic",
+      "model": "rdk:builtin:obstacle",
+      "frame": {
+        "parent": "world",
+        "translation": {
+          "x": 0,
+          "y": -1500,
+          "z": 200
+        }
+      },
+      "attributes": {
+        "geometries": [
+          {
+            "type": "box",
+            "x": 3000,
+            "y": 40,
+            "z": 400,
+            "label": "wall-s",
+            "translation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "wall-e",
+      "api": "rdk:component:generic",
+      "model": "rdk:builtin:obstacle",
+      "frame": {
+        "parent": "world",
+        "translation": {
+          "x": 1500,
+          "y": 0,
+          "z": 200
+        }
+      },
+      "attributes": {
+        "geometries": [
+          {
+            "type": "box",
+            "x": 40,
+            "y": 3040,
+            "z": 400,
+            "label": "wall-e",
+            "translation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "wall-w",
+      "api": "rdk:component:generic",
+      "model": "rdk:builtin:obstacle",
+      "frame": {
+        "parent": "world",
+        "translation": {
+          "x": -1500,
+          "y": 0,
+          "z": 200
+        }
+      },
+      "attributes": {
+        "geometries": [
+          {
+            "type": "box",
+            "x": 40,
+            "y": 3040,
+            "z": 400,
+            "label": "wall-w",
+            "translation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "box-a",
+      "api": "rdk:component:generic",
+      "model": "rdk:builtin:obstacle",
+      "frame": {
+        "parent": "world",
+        "translation": {
+          "x": 600,
+          "y": 700,
+          "z": 200
+        }
+      },
+      "attributes": {
+        "geometries": [
+          {
+            "type": "box",
+            "x": 300,
+            "y": 300,
+            "z": 400,
+            "label": "box-a",
+            "translation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "box-b",
+      "api": "rdk:component:generic",
+      "model": "rdk:builtin:obstacle",
+      "frame": {
+        "parent": "world",
+        "translation": {
+          "x": -800,
+          "y": -400,
+          "z": 200
+        }
+      },
+      "attributes": {
+        "geometries": [
+          {
+            "type": "box",
+            "x": 200,
+            "y": 500,
+            "z": 400,
+            "label": "box-b",
+            "translation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "rover",
+      "api": "rdk:component:base",
+      "model": "viam-labs:isaac-sim:base",
+      "frame": {
+        "parent": "world"
+      },
+      "attributes": {
+        "world": "sim-world",
+        "asset": "jetbot"
+      }
+    },
+    {
+      "name": "lidar",
+      "api": "rdk:component:camera",
+      "model": "viam-labs:isaac-sim:lidar",
+      "frame": {
+        "parent": "rover",
+        "translation": {
+          "x": 0,
+          "y": 0,
+          "z": 150
+        }
+      },
+      "attributes": {
+        "world": "sim-world",
+        "sensor": "rplidar_s2e",
+        "parent_prim": "/World/rover/chassis",
+        "max_range_m": 8,
+        "rate_hz": 5
+      }
+    },
+    {
+      "name": "odometry",
+      "api": "rdk:component:movement_sensor",
+      "model": "viam-labs:isaac-sim:movement_sensor",
+      "attributes": {
+        "world": "sim-world",
+        "prim_path": "/World/rover/chassis",
+        "velocity_frame": "base",
+        "velocity_noise_mps": 0.005,
+        "heading_noise_deg": 0.5,
+        "seed": 1
+      }
+    },
+    {
+      "name": "scene-cam",
+      "api": "rdk:component:camera",
+      "model": "viam-labs:isaac-sim:camera",
+      "frame": {
+        "parent": "world",
+        "translation": {
+          "x": 0,
+          "y": -2600,
+          "z": 3200
+        }
+      },
+      "attributes": {
+        "world": "sim-world",
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "width": 1280,
+        "height": 720
+      }
+    }
+  ],
+  "services": [
+    {
+      "name": "world-state",
+      "api": "rdk:service:world_state_store",
+      "model": "rdk:builtin:builtin"
+    }
+  ]
+}

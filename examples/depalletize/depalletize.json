@@ -1,0 +1,529 @@
+{
+  "modules": [
+    {
+      "type": "registry",
+      "name": "isaac-sim",
+      "module_id": "viam-labs:isaac-sim",
+      "version": "0.0.7-rc4",
+      "first_run_timeout": "2h0m0s"
+    }
+  ],
+  "components": [
+    {
+      "name": "sim-world",
+      "api": "rdk:component:generic",
+      "model": "viam-labs:isaac-sim:world",
+      "attributes": {
+        "headless": true,
+        "livestream": false,
+        "world_state_store": "world-state",
+        "props": [
+          {
+            "name": "carton_1",
+            "type": "cube",
+            "position": [
+              0.41,
+              -0.13,
+              0.294
+            ],
+            "size": 1,
+            "mass": 0.5,
+            "color": [
+              0.78,
+              0.62,
+              0.42
+            ],
+            "scale": [
+              0.16,
+              0.06,
+              0.1
+            ],
+            "static_friction": 1.5,
+            "dynamic_friction": 1.5
+          },
+          {
+            "name": "carton_2",
+            "type": "cube",
+            "position": [
+              0.41,
+              0.0,
+              0.294
+            ],
+            "size": 1,
+            "mass": 0.5,
+            "color": [
+              0.62,
+              0.47,
+              0.3
+            ],
+            "scale": [
+              0.16,
+              0.06,
+              0.1
+            ],
+            "static_friction": 1.5,
+            "dynamic_friction": 1.5
+          },
+          {
+            "name": "carton_3",
+            "type": "cube",
+            "position": [
+              0.41,
+              0.13,
+              0.294
+            ],
+            "size": 1,
+            "mass": 0.5,
+            "color": [
+              0.78,
+              0.62,
+              0.42
+            ],
+            "scale": [
+              0.16,
+              0.06,
+              0.1
+            ],
+            "static_friction": 1.5,
+            "dynamic_friction": 1.5
+          },
+          {
+            "name": "carton_4",
+            "type": "cube",
+            "position": [
+              0.59,
+              -0.13,
+              0.294
+            ],
+            "size": 1,
+            "mass": 0.5,
+            "color": [
+              0.62,
+              0.47,
+              0.3
+            ],
+            "scale": [
+              0.16,
+              0.06,
+              0.1
+            ],
+            "static_friction": 1.5,
+            "dynamic_friction": 1.5
+          },
+          {
+            "name": "carton_5",
+            "type": "cube",
+            "position": [
+              0.59,
+              0.0,
+              0.294
+            ],
+            "size": 1,
+            "mass": 0.5,
+            "color": [
+              0.78,
+              0.62,
+              0.42
+            ],
+            "scale": [
+              0.16,
+              0.06,
+              0.1
+            ],
+            "static_friction": 1.5,
+            "dynamic_friction": 1.5
+          },
+          {
+            "name": "carton_6",
+            "type": "cube",
+            "position": [
+              0.59,
+              0.13,
+              0.294
+            ],
+            "size": 1,
+            "mass": 0.5,
+            "color": [
+              0.62,
+              0.47,
+              0.3
+            ],
+            "scale": [
+              0.16,
+              0.06,
+              0.1
+            ],
+            "static_friction": 1.5,
+            "dynamic_friction": 1.5
+          },
+          {
+            "name": "carton_7",
+            "type": "cube",
+            "position": [
+              0.41,
+              -0.13,
+              0.194
+            ],
+            "size": 1,
+            "mass": 0.5,
+            "color": [
+              0.78,
+              0.62,
+              0.42
+            ],
+            "scale": [
+              0.16,
+              0.06,
+              0.1
+            ],
+            "static_friction": 1.5,
+            "dynamic_friction": 1.5
+          },
+          {
+            "name": "carton_8",
+            "type": "cube",
+            "position": [
+              0.41,
+              0.0,
+              0.194
+            ],
+            "size": 1,
+            "mass": 0.5,
+            "color": [
+              0.62,
+              0.47,
+              0.3
+            ],
+            "scale": [
+              0.16,
+              0.06,
+              0.1
+            ],
+            "static_friction": 1.5,
+            "dynamic_friction": 1.5
+          },
+          {
+            "name": "carton_9",
+            "type": "cube",
+            "position": [
+              0.41,
+              0.13,
+              0.194
+            ],
+            "size": 1,
+            "mass": 0.5,
+            "color": [
+              0.78,
+              0.62,
+              0.42
+            ],
+            "scale": [
+              0.16,
+              0.06,
+              0.1
+            ],
+            "static_friction": 1.5,
+            "dynamic_friction": 1.5
+          },
+          {
+            "name": "carton_10",
+            "type": "cube",
+            "position": [
+              0.59,
+              -0.13,
+              0.194
+            ],
+            "size": 1,
+            "mass": 0.5,
+            "color": [
+              0.62,
+              0.47,
+              0.3
+            ],
+            "scale": [
+              0.16,
+              0.06,
+              0.1
+            ],
+            "static_friction": 1.5,
+            "dynamic_friction": 1.5
+          },
+          {
+            "name": "carton_11",
+            "type": "cube",
+            "position": [
+              0.59,
+              0.0,
+              0.194
+            ],
+            "size": 1,
+            "mass": 0.5,
+            "color": [
+              0.78,
+              0.62,
+              0.42
+            ],
+            "scale": [
+              0.16,
+              0.06,
+              0.1
+            ],
+            "static_friction": 1.5,
+            "dynamic_friction": 1.5
+          },
+          {
+            "name": "carton_12",
+            "type": "cube",
+            "position": [
+              0.59,
+              0.13,
+              0.194
+            ],
+            "size": 1,
+            "mass": 0.5,
+            "color": [
+              0.62,
+              0.47,
+              0.3
+            ],
+            "scale": [
+              0.16,
+              0.06,
+              0.1
+            ],
+            "static_friction": 1.5,
+            "dynamic_friction": 1.5
+          },
+          {
+            "name": "pedestal",
+            "type": "cube",
+            "fixed": true,
+            "size": 1,
+            "scale": [
+              0.2,
+              0.2,
+              0.4
+            ],
+            "position": [
+              0.0,
+              0.0,
+              0.2
+            ],
+            "color": [
+              0.35,
+              0.35,
+              0.38
+            ],
+            "world_state": false
+          },
+          {
+            "name": "pallet",
+            "type": "cube",
+            "fixed": true,
+            "size": 1,
+            "scale": [
+              0.4,
+              0.6,
+              0.144
+            ],
+            "position": [
+              0.5,
+              0.0,
+              0.072
+            ],
+            "color": [
+              0.5,
+              0.38,
+              0.25
+            ],
+            "world_state": false
+          },
+          {
+            "name": "conveyor",
+            "type": "cube",
+            "fixed": true,
+            "size": 1,
+            "scale": [
+              0.3,
+              1.0,
+              0.46
+            ],
+            "position": [
+              -0.55,
+              0.0,
+              0.23
+            ],
+            "color": [
+              0.2,
+              0.22,
+              0.25
+            ],
+            "world_state": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "pedestal",
+      "api": "rdk:component:generic",
+      "model": "rdk:builtin:obstacle",
+      "frame": {
+        "parent": "world",
+        "translation": {
+          "x": 0,
+          "y": 0,
+          "z": 200
+        }
+      },
+      "attributes": {
+        "geometries": [
+          {
+            "type": "box",
+            "x": 200,
+            "y": 200,
+            "z": 400,
+            "label": "pedestal",
+            "translation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "pallet",
+      "api": "rdk:component:generic",
+      "model": "rdk:builtin:obstacle",
+      "frame": {
+        "parent": "world",
+        "translation": {
+          "x": 500,
+          "y": 0,
+          "z": 72
+        }
+      },
+      "attributes": {
+        "geometries": [
+          {
+            "type": "box",
+            "x": 400,
+            "y": 600,
+            "z": 144,
+            "label": "pallet",
+            "translation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "conveyor",
+      "api": "rdk:component:generic",
+      "model": "rdk:builtin:obstacle",
+      "frame": {
+        "parent": "world",
+        "translation": {
+          "x": -550,
+          "y": 0,
+          "z": 230
+        }
+      },
+      "attributes": {
+        "geometries": [
+          {
+            "type": "box",
+            "x": 300,
+            "y": 1000,
+            "z": 460,
+            "label": "conveyor",
+            "translation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "pick-arm",
+      "api": "rdk:component:arm",
+      "model": "viam-labs:isaac-sim:arm",
+      "frame": {
+        "parent": "world",
+        "translation": {
+          "x": 0,
+          "y": 0,
+          "z": 400
+        }
+      },
+      "attributes": {
+        "world": "sim-world",
+        "asset": "ur5e",
+        "max_joint_deg_s": 30,
+        "max_joint_deg_s2": 60,
+        "initial_joint_positions_deg": [
+          -90,
+          -90,
+          90,
+          -90,
+          -90,
+          0
+        ]
+      }
+    },
+    {
+      "name": "pick-gripper",
+      "api": "rdk:component:gripper",
+      "model": "viam-labs:isaac-sim:gripper",
+      "frame": {
+        "parent": "pick-arm",
+        "translation": {
+          "x": 0,
+          "y": 0,
+          "z": 134
+        }
+      },
+      "attributes": {
+        "world": "sim-world",
+        "arm": "pick-arm",
+        "asset": "robotiq_2f_85"
+      }
+    },
+    {
+      "name": "scene-cam",
+      "api": "rdk:component:camera",
+      "model": "viam-labs:isaac-sim:camera",
+      "frame": {
+        "parent": "world",
+        "translation": {
+          "x": 1900,
+          "y": -1600,
+          "z": 1600
+        }
+      },
+      "attributes": {
+        "world": "sim-world",
+        "target": [
+          -0.1,
+          0.2,
+          0.4
+        ],
+        "width": 1280,
+        "height": 720
+      }
+    }
+  ],
+  "services": [
+    {
+      "name": "world-state",
+      "api": "rdk:service:world_state_store",
+      "model": "rdk:builtin:builtin"
+    }
+  ]
+}

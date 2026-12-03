@@ -58,18 +58,27 @@ def test_isaac_components_name_the_world(path):
             assert c["attributes"].get("world") == "sim-world", c["name"]
 
 
+# MuJoCo's component and service names per cell. Where a cell stands in for a part MuJoCo has, the stand-in
+# gets its own name, listed in the cell README and docs/differences-from-mujoco.md.
+MUJOCO_NAMES = {
+    "pick": {"sim-world", "pick-arm", "pick-gripper", "scene-cam", "world-state"},
+    "vision-pick": {"sim-world", "pick-arm", "pick-gripper", "scene-cam", "wrist-cam", "world-state"},
+    "gantry-sort": {"sim-world", "gantry", "scene-cam", "world-state", "table", "red-bin", "blue-bin"},  # cup -> hand
+    "depalletize": {"sim-world", "pick-arm", "pick-gripper", "scene-cam", "world-state", "pedestal", "pallet", "conveyor"},
+    "aloha-handover": {"sim-world", "left-arm", "right-arm", "left-gripper", "right-gripper", "table", "world-state"},  # no "aloha" robot
+    "mobile-pick": {"sim-world", "arm", "gripper", "odometry", "table-a", "table-b", "scene-cam"},  # husky -> base + base-joints
+    "mobile-nav": {"sim-world", "rover", "lidar", "wall-n", "wall-s", "wall-e", "wall-w", "box-a", "box-b"},
+}
+MUJOCO_NAV = {"odometry", "slam", "nav", "nav-view"}
+
+
 @pytest.mark.parametrize("path", CONFIGS, ids=ids(CONFIGS))
 def test_names_match_mujoco(path):
     cfg = load(path)
     names = {c["name"] for c in cfg["components"]} | {s["name"] for s in cfg["services"]}
-    if path.parent.name == "gantry-sort":
-        # MuJoCo's gripper is "cup" (an ePick); here it is a two-finger "hand" until suction exists upstream
-        assert {"sim-world", "gantry", "hand", "scene-cam", "world-state", "table", "red-bin", "blue-bin"} <= names
-        return
-    expected = {"sim-world", "pick-arm", "pick-gripper", "scene-cam", "world-state"}
-    if path.parent.name == "vision-pick":
-        expected.add("wrist-cam")
-    assert expected <= names
+    assert MUJOCO_NAMES[path.parent.name] <= names
+    if path.name == "rover-nav.json":
+        assert MUJOCO_NAV <= names
     if path.parent.name == "pick":
         assert "wrist-cam" not in names
 

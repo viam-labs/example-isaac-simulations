@@ -103,6 +103,9 @@ class World:
     def __init__(self, robot: RobotClient, name: str = "sim-world"):
         self.gen = Generic.from_robot(robot, name)
 
+    async def do(self, command: dict) -> dict:
+        return await self.gen.do_command(command)
+
     async def reset(self):
         await self.gen.do_command({"command": "reset"})
 

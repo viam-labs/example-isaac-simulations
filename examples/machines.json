@@ -1,8 +1,40 @@
 {
   "about": "Which Viam machine runs which config (Education organization, location viam-education). scripts/machines.py check compares them; credentials are <env>_KEY_ID / <env>_KEY in .env.",
   "machines": {
-    "pick": {"machine_id": "c1502da2-bd67-413a-93dc-e782e16ae4f3", "config": "examples/pick/lite6-pick.json", "env": "PICK"},
-    "vision-pick": {"machine_id": "46623e39-7266-454d-86ac-f2fd43922ec5", "config": "examples/vision-pick/vision-pick.json", "env": "VISION"},
-    "gantry-sort": {"machine_id": "a5c058ae-b531-41d4-95c6-5d90bf93f189", "config": "examples/gantry-sort/gantry-sort.json", "env": "GANTRY"}
+    "pick": {
+      "machine_id": "c1502da2-bd67-413a-93dc-e782e16ae4f3",
+      "config": "examples/pick/lite6-pick.json",
+      "env": "PICK"
+    },
+    "vision-pick": {
+      "machine_id": "46623e39-7266-454d-86ac-f2fd43922ec5",
+      "config": "examples/vision-pick/vision-pick.json",
+      "env": "VISION"
+    },
+    "gantry-sort": {
+      "machine_id": "a5c058ae-b531-41d4-95c6-5d90bf93f189",
+      "config": "examples/gantry-sort/gantry-sort.json",
+      "env": "GANTRY"
+    },
+    "depalletize": {
+      "machine_id": "852beeb8-e57f-412d-b331-f709745eab8f",
+      "config": "examples/depalletize/depalletize.json",
+      "env": "DEPAL"
+    },
+    "aloha-handover": {
+      "machine_id": "4f8fbbb8-9303-486c-93a0-9302bc0bd7bf",
+      "config": "examples/aloha-handover/aloha-handover.json",
+      "env": "ALOHA"
+    },
+    "mobile-pick": {
+      "machine_id": "a653b555-6d1c-4d01-9f24-9f1241526450",
+      "config": "examples/mobile-pick/ridgeback-franka.json",
+      "env": "MOBPICK"
+    },
+    "mobile-nav": {
+      "machine_id": "175c6f62-a74a-4728-8ad7-a1310dc27f80",
+      "config": "examples/mobile-nav/rover-nav.json",
+      "env": "MOBNAV"
+    }
   }
 }

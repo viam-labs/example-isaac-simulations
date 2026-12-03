@@ -367,11 +367,242 @@ def gantry_sort() -> dict:
     return cfg
 
 
+# ---------------------------------------------------------------- depalletize
+
+# MuJoCo's cartons are 190 x 150 x 150 mm, packed 8 mm apart, and its ePick lifts them by their tops.
+# viam-labs:isaac-sim 0.0.7-rc4 has no suction gripper, so the UR5e carries its 2F-85, which opens to
+# 85 mm: the cartons here are 60 mm across the grasp (world y), spaced so the fingers fit between them, and
+# 100 mm tall and 0.5 kg so a finger grip holds them and they stand when let go (190 x 70 x 150 mm, 1 kg
+# cartons slipped and tipped over on the belt).
+CARTON_MM = (160, 60, 100)
+CARTON_X_M, CARTON_Y_M = (0.41, 0.59), (-0.13, 0.0, 0.13)
+CARTON_Z_M = (0.294, 0.194)  # layer centres: top, bottom (the pallet is 144 mm tall)
+CARTON_COLORS = ((0.62, 0.47, 0.3), (0.78, 0.62, 0.42))
+
+
+def cartons() -> list[dict]:
+    out, i = [], 0
+    for z in CARTON_Z_M:
+        for x in CARTON_X_M:
+            for y in CARTON_Y_M:
+                i += 1
+                out.append(block(f"carton_{i}", (x, y, z), 1, CARTON_COLORS[i % 2], 0.5, friction=1.5,
+                                 scale=[v / 1000 for v in CARTON_MM]))
+    return out
+
+
+def depalletize() -> dict:
+    ur5e = arm("ur5e", initial_joint_positions_deg=UR5E_HOME_DEG)
+    ur5e["frame"]["translation"] = {"x": 0, "y": 0, "z": 400}  # on the pedestal, as in MuJoCo
+    return assemble(
+        cartons(),
+        [
+            table("pedestal", (0, 0, 200), (200, 200, 400), (0.35, 0.35, 0.38)),
+            table("pallet", (500, 0, 72), (400, 600, 144), (0.5, 0.38, 0.25)),
+            table("conveyor", (-550, 0, 230), (300, 1000, 460), (0.2, 0.22, 0.25)),
+        ],
+        [
+            ur5e,
+            gripper("robotiq_2f_85", 134),
+            camera("scene-cam", (1900, -1600, 1600), (-0.1, 0.2, 0.4)),
+        ],
+    )
+
+
+# ---------------------------------------------------------------- aloha-handover
+
+# MuJoCo's ALOHA is one robot file with two ViperX 300 S limbs 938 mm apart. viam-labs:isaac-sim has no
+# ALOHA asset, so two Lite6 arms with their grippers face each other across the table instead, 700 mm
+# apart (a Lite6 reaches about 440 mm, so the hand-over spot in the middle is 350 mm from each).
+ALOHA_BASE_X_MM = 350
+
+
+def side_arm(side: str, x_mm: float, yaw_deg: float) -> list[dict]:
+    name = f"{side}-arm"
+    a = arm("lite6", end_effector_prim=f"/World/{side}_arm/gripper/uflite_gripper_link")
+    a["name"] = name
+    a["frame"] = {"parent": "world", "translation": {"x": x_mm, "y": 0, "z": 0}}
+    if yaw_deg:
+        a["frame"]["orientation"] = {"type": "ov_degrees", "value": {"x": 0, "y": 0, "z": 1, "th": yaw_deg}}
+    g = gripper("lite6_gripper", 83.6, jaw_layout="wide", sensorless=True, grab_timeout_sec=20)
+    g["name"] = f"{side}-gripper"
+    g["frame"]["parent"] = name
+    g["attributes"]["arm"] = name
+    return [a, g]
+
+
+def aloha_handover() -> dict:
+    return assemble(
+        [block("block", (-0.1, 0.05, 0.016), 0.03, RED, 0.03, friction=2.0)],
+        [table("table", (0, 0, -10), (1400, 800, 20), TABLE_BROWN)],
+        [
+            *side_arm("left", -ALOHA_BASE_X_MM, 0),
+            *side_arm("right", ALOHA_BASE_X_MM, 180),
+            camera("scene-cam", (0, -1400, 900), (0, 0.05, 0.1)),
+        ],
+    )
+
+
+# ---------------------------------------------------------------- mobile-pick
+
+# MuJoCo's cell is a UR5e on a Clearpath Husky. viam-labs:isaac-sim has neither a Husky nor a way to
+# mount a known arm on a moving base, but it drives Isaac's RidgebackFranka (a holonomic base with a
+# Franka Panda, one USD from the Isaac asset server): one arm component loads the USD and owns the base's
+# virtual x / y / yaw joints, the base drives those joints, and the Franka and its hand attach to the same
+# articulation. The x / y / yaw arm serves ridgeback_planar.urdf as its kinematics, so the Franka's frame
+# follows the base in the frame system and the 3D scene (MuJoCo's stays at the spawn pose).
+ISAAC_ASSETS = "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/5.0/Isaac"
+RIDGEBACK_USD = ISAAC_ASSETS + "/Robots/Clearpath/RidgebackFranka/ridgeback_franka.usd"
+RIDGEBACK_KINEMATICS = (
+    "https://raw.githubusercontent.com/viam-modules/viam-isaac-sim/" + MODULE_VERSION + "/kinematics/ridgeback_planar.urdf"
+)
+RIDGEBACK_PRIM = "/World/ridgeback"
+FRANKA_TCP_MM = 103.4  # panda_hand to the fingertips' centre
+YAW_90 = {"type": "ov_degrees", "value": {"x": 0, "y": 0, "z": 1, "th": 90}}
+
+
+def mobile_pick() -> dict:
+    base_joints = {
+        "name": "base-joints",
+        "api": "rdk:component:arm",
+        "model": "viam-labs:isaac-sim:arm",
+        # spawned facing world +y, like MuJoCo's Husky
+        "frame": {"parent": "world", "orientation": YAW_90},
+        "attributes": {
+            "world": "sim-world", "usd_path": RIDGEBACK_USD, "prim_path": RIDGEBACK_PRIM,
+            "joint_names": ["dummy_base_prismatic_x_joint", "dummy_base_prismatic_y_joint", "dummy_base_revolute_z_joint"],
+            "fixed_base_link": "world", "kinematics_url": RIDGEBACK_KINEMATICS,
+            "end_effector_prim": RIDGEBACK_PRIM + "/base_link",
+        },
+    }
+    base = {
+        "name": "base",
+        "api": "rdk:component:base",
+        "model": "viam-labs:isaac-sim:base",
+        "depends_on": ["base-joints"],
+        "attributes": {
+            "world": "sim-world", "prim_path": RIDGEBACK_PRIM,
+            "planar_joints": ["dummy_base_prismatic_x_joint", "dummy_base_prismatic_y_joint", "dummy_base_revolute_z_joint"],
+            "max_linear_mps": 0.5, "max_angular_rps": 1.0,
+        },
+    }
+    franka = {
+        "name": "arm",
+        "api": "rdk:component:arm",
+        "model": "viam-labs:isaac-sim:arm",
+        "depends_on": ["base-joints"],
+        # the Franka's base on the Ridgeback (ridgeback_planar.urdf: +0.30 m forward, +0.28 m up)
+        "frame": {"parent": "base-joints", "translation": {"x": 300, "y": 0, "z": 280}},
+        "attributes": {
+            "world": "sim-world", "prim_path": RIDGEBACK_PRIM,
+            "joint_names": [f"panda_joint{i}" for i in range(1, 8)],
+            "end_effector_prim": RIDGEBACK_PRIM + "/panda_hand",
+            "max_joint_deg_s": 30, "max_joint_deg_s2": 60, "visual_models": True,
+        },
+    }
+    hand = {
+        "name": "gripper",
+        "api": "rdk:component:gripper",
+        "model": "viam-labs:isaac-sim:gripper",
+        "frame": {"parent": "arm", "translation": {"x": 0, "y": 0, "z": FRANKA_TCP_MM}},
+        "attributes": {
+            "world": "sim-world", "arm": "arm",
+            "joint_names": ["panda_finger_joint1", "panda_finger_joint2"],
+            "open_position": 0.04, "closed_position": 0.0,
+        },
+    }
+    odometry = {
+        "name": "odometry",
+        "api": "rdk:component:movement_sensor",
+        "model": "viam-labs:isaac-sim:movement_sensor",
+        "attributes": {"world": "sim-world", "prim_path": RIDGEBACK_PRIM + "/base_link", "velocity_frame": "base"},
+    }
+    return assemble(
+        [block("block", (0, 2.78, 0.4657), 0.0313, RED, 0.03, friction=2.0)],
+        [
+            table("table-a", (0, 2780, 225), (800, 500, 450), TABLE_BROWN),
+            table("table-b", (-2780, 1600, 225), (500, 800, 450), (0.35, 0.45, 0.55)),
+        ],
+        [base_joints, base, franka, hand, odometry, camera("scene-cam", (1500, -1500, 3000), (-1.2, 1.6, 0.3))],
+    )
+
+
+# ---------------------------------------------------------------- mobile-nav
+
+# MuJoCo's rover is a Viam Rover; viam-labs:isaac-sim's only wheeled base preset is NVIDIA's Jetbot, so the
+# Jetbot drives the same 3 m pen. The walls and boxes are fixed props (the lidar's rays hit them) and
+# obstacles (the 3D scene). nav-stack is the registry module MuJoCo's cell uses, pinned.
+NAV_STACK = {"type": "registry", "name": "viam-labs_nav-stack", "module_id": "viam-labs:nav-stack", "version": "1.3.1"}
+PEN = [  # name, centre, size (mm), colour: MuJoCo's rover-nav.json
+    ("wall-n", (0, 1500, 200), (3000, 40, 400), (0.8, 0.8, 0.8)),
+    ("wall-s", (0, -1500, 200), (3000, 40, 400), (0.7, 0.7, 0.8)),
+    ("wall-e", (1500, 0, 200), (40, 3040, 400), (0.8, 0.7, 0.7)),
+    ("wall-w", (-1500, 0, 200), (40, 3040, 400), (0.7, 0.8, 0.7)),
+    ("box-a", (600, 700, 200), (300, 300, 400), (0.9, 0.3, 0.2)),
+    ("box-b", (-800, -400, 200), (200, 500, 400), (0.2, 0.4, 0.9)),
+]
+ROVER_PRIM = "/World/rover"
+
+
+def rover_cell(nav: bool) -> dict:
+    rover = {
+        "name": "rover",
+        "api": "rdk:component:base",
+        "model": "viam-labs:isaac-sim:base",
+        "frame": {"parent": "world"},
+        "attributes": {"world": "sim-world", "asset": "jetbot"},
+    }
+    lidar = {
+        "name": "lidar",
+        "api": "rdk:component:camera",
+        "model": "viam-labs:isaac-sim:lidar",
+        # parent_prim carries the lidar with the chassis in Isaac; the frame is relative to it
+        "frame": {"parent": "rover", "translation": {"x": 0, "y": 0, "z": 150}},
+        "attributes": {"world": "sim-world", "sensor": "rplidar_s2e", "parent_prim": ROVER_PRIM + "/chassis",
+                       "max_range_m": 8, "rate_hz": 5},
+    }
+    odometry = {
+        "name": "odometry",
+        "api": "rdk:component:movement_sensor",
+        "model": "viam-labs:isaac-sim:movement_sensor",
+        # body-frame velocities, as nav-stack SLAM expects; a little noise so SLAM has something to correct
+        "attributes": {"world": "sim-world", "prim_path": ROVER_PRIM + "/chassis", "velocity_frame": "base",
+                       "velocity_noise_mps": 0.005, "heading_noise_deg": 0.5, "seed": 1},
+    }
+    cfg = assemble(
+        [],
+        [table(name, c, size, colour) for name, c, size, colour in PEN],
+        [rover, lidar, odometry, camera("scene-cam", (0, -2600, 3200), (0, 0, 0))],
+    )
+    # SLAM and odometry integrate over the wall clock: hold the sim to real time
+    cfg["components"][0]["attributes"]["real_time"] = True
+    if nav:
+        cfg["modules"].append(NAV_STACK)
+        cfg["components"].append({"name": "nav-view", "api": "rdk:component:camera", "model": "viam-labs:nav-stack:nav-camera",
+                                  "attributes": {"navigation": "nav"}})
+        cfg["services"] += [
+            {"name": "slam", "api": "rdk:service:slam", "model": "viam-labs:nav-stack:slam",
+             "attributes": {"base": "rover", "movement_sensor": "odometry", "lidar": "lidar", "movement_sensor_yaw_deg": 0,
+                            "mode": "mapping", "maps_dir": "/tmp/nav-maps", "active_map": "rover-pen",
+                            # the Jetbot serves no geometry, so its size is given here
+                            "footprint_length_m": 0.18, "footprint_width_m": 0.15}},
+            {"name": "nav", "api": "rdk:service:navigation", "model": "viam-labs:nav-stack:navigation",
+             "attributes": {"slam_service": "slam", "base": "rover", "clearance_m": 0.1,
+                            "footprint_length_m": 0.18, "footprint_width_m": 0.15}},
+        ]
+    return cfg
+
+
 CONFIGS = {
     "examples/pick/lite6-pick.json": lite6_pick,
     "examples/pick/ur5e-pick.json": ur5e_pick,
     "examples/vision-pick/vision-pick.json": vision_pick,
     "examples/gantry-sort/gantry-sort.json": gantry_sort,
+    "examples/depalletize/depalletize.json": depalletize,
+    "examples/aloha-handover/aloha-handover.json": aloha_handover,
+    "examples/mobile-pick/ridgeback-franka.json": mobile_pick,
+    "examples/mobile-nav/rover-lidar.json": lambda: rover_cell(False),
+    "examples/mobile-nav/rover-nav.json": lambda: rover_cell(True),
 }
 
 

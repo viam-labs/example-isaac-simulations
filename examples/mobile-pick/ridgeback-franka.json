@@ -1,0 +1,290 @@
+{
+  "modules": [
+    {
+      "type": "registry",
+      "name": "isaac-sim",
+      "module_id": "viam-labs:isaac-sim",
+      "version": "0.0.7-rc4",
+      "first_run_timeout": "2h0m0s"
+    }
+  ],
+  "components": [
+    {
+      "name": "sim-world",
+      "api": "rdk:component:generic",
+      "model": "viam-labs:isaac-sim:world",
+      "attributes": {
+        "headless": true,
+        "livestream": false,
+        "world_state_store": "world-state",
+        "props": [
+          {
+            "name": "block",
+            "type": "cube",
+            "position": [
+              0,
+              2.78,
+              0.4657
+            ],
+            "size": 0.0313,
+            "mass": 0.03,
+            "color": [
+              1,
+              0,
+              0
+            ],
+            "static_friction": 2.0,
+            "dynamic_friction": 2.0
+          },
+          {
+            "name": "table-a",
+            "type": "cube",
+            "fixed": true,
+            "size": 1,
+            "scale": [
+              0.8,
+              0.5,
+              0.45
+            ],
+            "position": [
+              0.0,
+              2.78,
+              0.225
+            ],
+            "color": [
+              0.55,
+              0.45,
+              0.35
+            ],
+            "world_state": false
+          },
+          {
+            "name": "table-b",
+            "type": "cube",
+            "fixed": true,
+            "size": 1,
+            "scale": [
+              0.5,
+              0.8,
+              0.45
+            ],
+            "position": [
+              -2.78,
+              1.6,
+              0.225
+            ],
+            "color": [
+              0.35,
+              0.45,
+              0.55
+            ],
+            "world_state": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "table-a",
+      "api": "rdk:component:generic",
+      "model": "rdk:builtin:obstacle",
+      "frame": {
+        "parent": "world",
+        "translation": {
+          "x": 0,
+          "y": 2780,
+          "z": 225
+        }
+      },
+      "attributes": {
+        "geometries": [
+          {
+            "type": "box",
+            "x": 800,
+            "y": 500,
+            "z": 450,
+            "label": "table-a",
+            "translation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "table-b",
+      "api": "rdk:component:generic",
+      "model": "rdk:builtin:obstacle",
+      "frame": {
+        "parent": "world",
+        "translation": {
+          "x": -2780,
+          "y": 1600,
+          "z": 225
+        }
+      },
+      "attributes": {
+        "geometries": [
+          {
+            "type": "box",
+            "x": 500,
+            "y": 800,
+            "z": 450,
+            "label": "table-b",
+            "translation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "base-joints",
+      "api": "rdk:component:arm",
+      "model": "viam-labs:isaac-sim:arm",
+      "frame": {
+        "parent": "world",
+        "orientation": {
+          "type": "ov_degrees",
+          "value": {
+            "x": 0,
+            "y": 0,
+            "z": 1,
+            "th": 90
+          }
+        }
+      },
+      "attributes": {
+        "world": "sim-world",
+        "usd_path": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/5.0/Isaac/Robots/Clearpath/RidgebackFranka/ridgeback_franka.usd",
+        "prim_path": "/World/ridgeback",
+        "joint_names": [
+          "dummy_base_prismatic_x_joint",
+          "dummy_base_prismatic_y_joint",
+          "dummy_base_revolute_z_joint"
+        ],
+        "fixed_base_link": "world",
+        "kinematics_url": "https://raw.githubusercontent.com/viam-modules/viam-isaac-sim/0.0.7-rc4/kinematics/ridgeback_planar.urdf",
+        "end_effector_prim": "/World/ridgeback/base_link"
+      }
+    },
+    {
+      "name": "base",
+      "api": "rdk:component:base",
+      "model": "viam-labs:isaac-sim:base",
+      "depends_on": [
+        "base-joints"
+      ],
+      "attributes": {
+        "world": "sim-world",
+        "prim_path": "/World/ridgeback",
+        "planar_joints": [
+          "dummy_base_prismatic_x_joint",
+          "dummy_base_prismatic_y_joint",
+          "dummy_base_revolute_z_joint"
+        ],
+        "max_linear_mps": 0.5,
+        "max_angular_rps": 1.0
+      }
+    },
+    {
+      "name": "arm",
+      "api": "rdk:component:arm",
+      "model": "viam-labs:isaac-sim:arm",
+      "depends_on": [
+        "base-joints"
+      ],
+      "frame": {
+        "parent": "base-joints",
+        "translation": {
+          "x": 300,
+          "y": 0,
+          "z": 280
+        }
+      },
+      "attributes": {
+        "world": "sim-world",
+        "prim_path": "/World/ridgeback",
+        "joint_names": [
+          "panda_joint1",
+          "panda_joint2",
+          "panda_joint3",
+          "panda_joint4",
+          "panda_joint5",
+          "panda_joint6",
+          "panda_joint7"
+        ],
+        "end_effector_prim": "/World/ridgeback/panda_hand",
+        "max_joint_deg_s": 30,
+        "max_joint_deg_s2": 60,
+        "visual_models": true
+      }
+    },
+    {
+      "name": "gripper",
+      "api": "rdk:component:gripper",
+      "model": "viam-labs:isaac-sim:gripper",
+      "frame": {
+        "parent": "arm",
+        "translation": {
+          "x": 0,
+          "y": 0,
+          "z": 103.4
+        }
+      },
+      "attributes": {
+        "world": "sim-world",
+        "arm": "arm",
+        "joint_names": [
+          "panda_finger_joint1",
+          "panda_finger_joint2"
+        ],
+        "open_position": 0.04,
+        "closed_position": 0.0
+      }
+    },
+    {
+      "name": "odometry",
+      "api": "rdk:component:movement_sensor",
+      "model": "viam-labs:isaac-sim:movement_sensor",
+      "attributes": {
+        "world": "sim-world",
+        "prim_path": "/World/ridgeback/base_link",
+        "velocity_frame": "base"
+      }
+    },
+    {
+      "name": "scene-cam",
+      "api": "rdk:component:camera",
+      "model": "viam-labs:isaac-sim:camera",
+      "frame": {
+        "parent": "world",
+        "translation": {
+          "x": 1500,
+          "y": -1500,
+          "z": 3000
+        }
+      },
+      "attributes": {
+        "world": "sim-world",
+        "target": [
+          -1.2,
+          1.6,
+          0.3
+        ],
+        "width": 1280,
+        "height": 720
+      }
+    }
+  ],
+  "services": [
+    {
+      "name": "world-state",
+      "api": "rdk:service:world_state_store",
+      "model": "rdk:builtin:builtin"
+    }
+  ]
+}
