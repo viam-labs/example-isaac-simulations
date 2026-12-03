@@ -6,6 +6,19 @@ of the MuJoCo [gantry-sort](https://github.com/viam-labs/viam-mujoco-sim/tree/ma
 - [`gantry-sort.json`](gantry-sort.json): the cell.
 - [`gantry_sort.py`](gantry_sort.py): the task script.
 
+## Before you paste the config
+
+`gantry-sort.json` names the gantry's URDF as a package in the Education organization
+(`e497f37c-0f94-45d3-9ed8-abee2497fc07/isaac-example-gantry`), which other organizations cannot read. Upload your own
+copy once, then put your organization's ID in the config's `packages[0].package`:
+
+```sh
+tar czf gantry.tar.gz -C assets/gantry gantry.urdf
+viam packages upload --org-id <your org id> --name isaac-example-gantry --version 0.0.3 --type archive --path gantry.tar.gz
+```
+
+Then follow the [Quick start](../../README.md#quick-start).
+
 ## How this cell differs from MuJoCo's
 
 `viam-labs:isaac-sim` has no gantry model and no suction gripper, so:
@@ -17,20 +30,14 @@ of the MuJoCo [gantry-sort](https://github.com/viam-labs/viam-mujoco-sim/tree/ma
   `cup`, an ePick. The hand grips a block's upper half (grip point 20 mm below its top).
 - The URDF reaches the machine as the archive package `isaac-example-gantry` in the Education organization (the
   module's URDF importer reads local files only). The config names it in `packages` and points `usd_path` at
-  `${packages.archive.isaac-example-gantry}/gantry.urdf`. Another organization uploads its own copy:
-
-  ```sh
-  tar czf gantry.tar.gz -C assets/gantry gantry.urdf
-  viam packages upload --org-id <your org id> --name isaac-example-gantry --version 0.0.3 --type archive --path gantry.tar.gz
-  ```
-
-  and changes the `package` field in the config to `<your org id>/isaac-example-gantry`.
+  `${packages.archive.isaac-example-gantry}/gantry.urdf` (the `archive` part is required: a bare
+  `${packages.NAME}` means an ML model package).
 
 ## Run
 
 ```sh
 uv run python examples/gantry-sort/gantry_sort.py <address> <api key id> <api key>           # motion service
-uv run python examples/gantry-sort/gantry_sort.py <address> <api key id> <api key> --direct  # axis moves (not yet run in Isaac)
+uv run python examples/gantry-sort/gantry_sort.py <address> <api key id> <api key> --direct  # axis moves
 ```
 
 For each block the script reads its pose (the world's `get_prop_pose`), goes over it at carry height, down, grabs and
@@ -41,4 +48,16 @@ transform; the table and bins are obstacle components the planner already sees.
 ## What you should see
 
 In the 3D scene: the x beam, the z mast and the hand (`visual_models: true` serves the URDF's shapes), the table and
-both bins as grey obstacles, and the blocks moving into their bins. Verified: 8/8 blocks in their bins in about 30 s.
+both bins as grey obstacles, and the blocks moving into their bins.
+
+## Verified runs
+
+8/8 through the motion service in 29.6 s ([log](../../docs/runs/gantry-sort.log)) and 8/8 with `--direct` in 24.3 s
+([log](../../docs/runs/gantry-sort-direct.log)). Isaac and the 3D scene after the `--direct` run:
+
+| Isaac | 3D scene |
+|---|---|
+| ![](../../docs/img/gantry-sort-isaac.jpg) | ![](../../docs/img/gantry-sort-3d-scene.png) |
+
+The 3D scene draws the x beam, the z mast and the hand (`visual_models: true`). The rails and posts are on the
+gantry's base link, which the module serves no geometry for, so they appear only in Isaac.

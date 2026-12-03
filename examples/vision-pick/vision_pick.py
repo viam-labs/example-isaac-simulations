@@ -241,9 +241,10 @@ class Cell:
     async def landed(self) -> dict[str, str]:
         where = {}
         for name in BLOCKS:
-            x, y, _ = (v * 1000 for v in (await self.world.do_command(
+            x, y, z = (v * 1000 for v in (await self.world.do_command(
                 {"command": "get_prop_pose", "prop": name}))["pose"]["position"])
-            where[name] = in_bin(x, y) or "table"
+            # below the rim, so a block resting on a bin's wall does not count (MuJoCo's checks x and y only)
+            where[name] = (in_bin(x, y) if z < TABLE_TOP_MM + BIN_RIM_MM else None) or "table"
         return where
 
 

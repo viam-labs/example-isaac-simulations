@@ -106,13 +106,14 @@ def bin_(name, base_mm, color, scale=(1, 1, 1)):
     """MuJoCo's bin.stl obstacle: frame at the centre of the bin's underside."""
     sx, sy, sz = scale
     w, d, h = BIN_MM[0] * sx, BIN_MM[1] * sy, BIN_MM[2] * sz
-    t = BIN_WALL_MM
+    # the walls and floor scale with the bin, as MuJoCo scales the whole mesh
+    tx, ty, tz = BIN_WALL_MM * sx, BIN_WALL_MM * sy, BIN_WALL_MM * sz
     boxes = [
-        ("floor", (0, 0, t / 2), (w, d, t)),
-        ("wall-xn", (-(w - t) / 2, 0, h / 2), (t, d, h)),
-        ("wall-xp", ((w - t) / 2, 0, h / 2), (t, d, h)),
-        ("wall-yn", (0, -(d - t) / 2, h / 2), (w - 2 * t, t, h)),
-        ("wall-yp", (0, (d - t) / 2, h / 2), (w - 2 * t, t, h)),
+        ("floor", (0, 0, tz / 2), (w, d, tz)),
+        ("wall-xn", (-(w - tx) / 2, 0, h / 2), (tx, d, h)),
+        ("wall-xp", ((w - tx) / 2, 0, h / 2), (tx, d, h)),
+        ("wall-yn", (0, -(d - ty) / 2, h / 2), (w - 2 * tx, ty, h)),
+        ("wall-yp", (0, (d - ty) / 2, h / 2), (w - 2 * tx, ty, h)),
     ]
     return _boxes_to_parts(name, base_mm, boxes, color)
 

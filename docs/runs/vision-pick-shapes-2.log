@@ -1,0 +1,20 @@
+survey 1: 7 seen, 1 missed, 0 spurious
+survey 2: 5 seen, 2 missed, 0 spurious
+survey 3: 6 seen, 0 missed, 0 spurious
+survey 4: 3 seen, 2 missed, 0 spurious
+survey 5: 4 seen, 0 missed, 0 spurious
+survey 6: 2 seen, 1 missed, 0 spurious
+survey 7: 1 seen, 1 missed, 0 spurious
+survey 8: 0 seen, 1 missed, 0 spurious
+7 picks; 7/8 blocks in the right bin in 156 s (shapes)
+detections: median 0.9 mm, 0.0 deg off; 8 missed, 0 spurious over 8 surveys
+colour right on 28/28 detections
+  red_1: red
+  blue_1: blue
+  red_2: table
+  blue_2: blue
+  red_3: red
+  blue_3: blue
+  red_4: red
+  blue_4: blue
+exit 0

@@ -1,0 +1,22 @@
+survey 1: 6 seen, 2 missed, 0 spurious
+survey 2: 1 seen, 6 missed, 1 spurious
+survey 3: 6 seen, 1 missed, 0 spurious
+survey 4: 5 seen, 1 missed, 0 spurious
+survey 5: 4 seen, 1 missed, 0 spurious
+survey 6: 4 seen, 0 missed, 0 spurious
+survey 7: 3 seen, 0 missed, 0 spurious
+survey 8: 1 seen, 1 missed, 0 spurious
+survey 9: 1 seen, 0 missed, 0 spurious
+survey 10: 0 seen, 0 missed, 0 spurious
+9 picks; 8/8 blocks in the right bin in 241 s (shapes)
+detections: median 13.7 mm, 1.0 deg off; 12 missed, 1 spurious over 10 surveys
+colour right on 31/31 detections
+  red_1: red
+  blue_1: blue
+  red_2: red
+  blue_2: blue
+  red_3: red
+  blue_3: blue
+  red_4: red
+  blue_4: blue
+exit 0

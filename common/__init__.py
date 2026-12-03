@@ -30,7 +30,9 @@ async def connect(args, need: tuple[str, ...] = ()) -> RobotClient:
         try:
             robot = await RobotClient.at_address(args.address, opts)
             break
-        except ConnectionError:
+        except (ConnectionError, OSError, asyncio.TimeoutError) as e:
+            if "auth" in str(e).lower() or "permission" in str(e).lower():
+                raise  # a wrong key never starts working; say so now
             if attempt == 0:
                 print("waiting for the machine to come online")
             await asyncio.sleep(10)
@@ -38,6 +40,10 @@ async def connect(args, need: tuple[str, ...] = ()) -> RobotClient:
         raise ConnectionError(f"could not reach {args.address}; is the simulation running?")
     await wait_ready(robot, need=need)
     return robot
+
+
+class ResourceError(RuntimeError):
+    """A resource the script needs is unhealthy; its error is in the message (also in the LOGS tab)."""
 
 
 async def wait_ready(robot: RobotClient, world: str = "sim-world", timeout_s: float = 600, need: tuple[str, ...] = ()) -> None:
@@ -51,6 +57,12 @@ async def wait_ready(robot: RobotClient, world: str = "sim-world", timeout_s: fl
             gen = Generic.from_robot(robot, world)
             await gen.do_command({"command": "status"})
             status = await robot.get_machine_status()
+            broken = [
+                f"{r.name.name}: {r.error}" for r in status.resources
+                if r.state == ResourceStatus.STATE_UNHEALTHY and r.name.name in need
+            ]
+            if broken:
+                raise ResourceError("; ".join(broken))
             pending = sorted(
                 r.name.name for r in status.resources
                 if r.state != ResourceStatus.STATE_READY and r.name.type in ("component", "service")
@@ -58,8 +70,15 @@ async def wait_ready(robot: RobotClient, world: str = "sim-world", timeout_s: fl
             present = {r.name.name for r in status.resources}
             pending += [n for n in need if n not in present]
             if not pending:
+                # the client's own resource list can lag the machine status; scripts look resources up in it
+                await robot.refresh()
+                known = {n.name for n in robot.resource_names}
+                pending = [n for n in need if n not in known]
+            if not pending:
                 return
             raise RuntimeError("not ready: " + ", ".join(pending))
+        except ResourceError:
+            raise  # a resource the script needs failed to build: waiting will not fix it
         except Exception as e:  # not up yet
             msg = f"waiting for the simulation to boot ({e if isinstance(e, RuntimeError) else type(e).__name__})"
             if msg != last:
@@ -100,9 +119,11 @@ def down(x_mm: float, y_mm: float, z_mm: float, theta_deg: float = 0.0) -> PoseI
     )
 
 
-def inside_bin(pos_m, bin_center_mm, bin_size_mm=(150, 150)) -> bool:
-    x, y = pos_m[0] * 1000, pos_m[1] * 1000
-    return abs(x - bin_center_mm[0]) < bin_size_mm[0] / 2 and abs(y - bin_center_mm[1]) < bin_size_mm[1] / 2
+def inside_bin(pos_m, bin_center_mm, bin_size_mm=(150, 150), rim_z_mm=80.0) -> bool:
+    """In the bin's footprint and below its rim (a block resting on a rim is not in the bin)."""
+    x, y, z = (v * 1000 for v in pos_m)
+    return (abs(x - bin_center_mm[0]) < bin_size_mm[0] / 2 and abs(y - bin_center_mm[1]) < bin_size_mm[1] / 2
+            and z < rim_z_mm)
 
 
 async def settle(seconds: float = 0.5):

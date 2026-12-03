@@ -1,0 +1,10 @@
+waiting for the machine to come online
+waiting for the simulation to boot (ResourceNotFoundError)
+waiting for the simulation to boot (not ready: bin, pick-gripper, scene-cam, table, world-state)
+reset and place the block
+block at (500, 150, 29) mm
+approach
+grab
+carry to the bin
+block IN the bin
+exit 0

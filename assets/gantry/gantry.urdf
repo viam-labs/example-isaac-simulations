@@ -2,7 +2,8 @@
 <!-- An XYZ gantry, the Isaac stand-in for viam-mujoco-sim's gantry model (lengths_mm [1000, 800, 500]).
      The base link is the corner the travel is measured from: x and y run along +x/+y, z runs down.
      A two-finger hand hangs under the z carriage; its grip point is 130 mm below the carriage
-     (MuJoCo's cup frame z). Rails and beams are visual only, so they never collide with the cell. -->
+     (MuJoCo's cup frame z). The rails, posts and beam are visual only: Isaac never collides them with the cell, but the motion
+     planner plans each link with no collision shape as the hull of its visuals. -->
 <robot name="gantry">
   <material name="rail"><color rgba="0.62 0.64 0.68 1"/></material>
   <material name="carriage"><color rgba="0.20 0.22 0.25 1"/></material>

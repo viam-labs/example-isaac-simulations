@@ -56,18 +56,18 @@ version, never `latest`.
 example-isaac-simulations/
   README.md                  quick start: create machine, paste config, start sim, open 3D scene, run script
   docs/
-    setup.md                 Education org, machine creation (app + CLI + MCP), API keys
-    configs.md               every model used and its attributes, mapped to the MuJoCo name
     sandbox.md               start/stop, the 1-hour idle timeout, cost, logs
     differences-from-mujoco.md
+    upstream-issues.md       drafts for viam-isaac-sim (not filed)
+    runs/                    sandbox run logs; img/ Isaac + 3D scene captures
   examples/
     pick/        README.md  lite6-pick.json  ur5e-pick.json  pick.py
     vision-pick/ README.md  vision-pick.json vision_pick.py
     gantry-sort/ README.md  gantry-sort.json gantry_sort.py
   common/                    shared python: connect(), world helpers, obstacle lists, bin checks
   scripts/
-    apply_config.py          push an example config to a machine (app API), version-pinned
-    smoke.py                 per-cell acceptance checks (see test plan)
+    build_configs.py         generates every examples/*/*.json
+  assets/gantry/gantry.urdf  the gantry-sort gantry + hand
   tests/                     offline: config schema / obstacle-prop agreement / json lint
   pyproject.toml (uv)
 ```
@@ -93,7 +93,7 @@ Per cell, in the sandbox:
    to `docs/img/<cell>.png`. Props move in the scene when the sim moves them.
 4. Control: MoveToJointPositions round-trip; gripper open/grab; camera GetImages from each camera.
 5. Task: run the cell script end-to-end; pass criterion = same as MuJoCo's (blocks in correct bins;
-   for pick, block in bin). Record a short GIF.
+   for pick, block in bin).
 6. Idle limit: scripts keep moving, and the README tells users the 1-hour idle stop.
 
 Offline (CI-able, no GPU): JSON parse, every prop-backed obstacle agrees with its prop, names match
@@ -117,7 +117,7 @@ M0 plan reviewed → M1 sandbox boots stock `viam-labs:isaac-sim` with lite6-pic
 | pick / lite6-pick | isaac-example-pick | pick.py: block in bin. 3D scene matches the Isaac render |
 | pick / ur5e-pick | isaac-example-pick | pick.py --cell ur5e: block in bin. 3D scene matches |
 | vision-pick (shapes) | isaac-example-vision-pick | 8/8 in the right bin, 241 s, 9 picks; colour right 31/31 detections |
-| vision-pick (pointcloud) | isaac-example-vision-pick | see README status |
+| vision-pick (pointcloud) | isaac-example-vision-pick | 8/8 in the clear bin, 236 s, 9 picks |
 | gantry-sort | isaac-example-gantry-sort | URDF gantry (assets/gantry/gantry.urdf) as an arm + two-finger hand; ePick pending upstream |
 
 Changes from the plan, all measured:

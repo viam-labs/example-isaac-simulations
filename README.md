@@ -5,24 +5,34 @@ Isaac Sim counterparts of the cells in
 Each cell is a machine config you paste into a Viam machine and, where it has one, a task script. They run in
 the Viam simulation sandbox, which starts an Isaac Sim environment from the machine's saved config, using the
 registry module [`viam-labs:isaac-sim`](https://app.viam.com/module/viam-labs/isaac-sim) (pinned to 0.0.7-rc4).
-Component names match the MuJoCo cells, so the MuJoCo scripts port with few changes.
+Component names match the MuJoCo cells except where a part differs (gantry-sort's `hand` is MuJoCo's `cup`;
+`ur5e-pick` has no `wrist-ft`), so the MuJoCo scripts port with few changes.
 
 | Cell | Configs | Script | Status |
 |---|---|---|---|
-| [pick](examples/pick/) | `lite6-pick.json`, `ur5e-pick.json` | `pick.py` | verified |
-| [vision-pick](examples/vision-pick/) | `vision-pick.json` | `vision_pick.py` | verified: 8/8 blocks in the right bin with `--vision shapes` (241 s) and `--vision pointcloud` (236 s) |
-| [gantry-sort](examples/gantry-sort/) | `gantry-sort.json` | `gantry_sort.py` | verified: 8/8 blocks in their bins (28.7 s, motion service). The gantry is a URDF arm with a two-finger hand standing in for the ePick |
+| [pick](examples/pick/) | `lite6-pick.json`, `ur5e-pick.json` | `pick.py` | verified: block in the bin with both arms ([logs](docs/runs/)) |
+| [vision-pick](examples/vision-pick/) | `vision-pick.json` | `vision_pick.py` | verified: 8/8 with `--vision shapes` and with `--vision pointcloud`; one later shapes run 7/8 (a block missed by the last survey) |
+| [gantry-sort](examples/gantry-sort/) | `gantry-sort.json` | `gantry_sort.py` | verified: 8/8 blocks in their bins, motion service and `--direct`. The gantry is a URDF arm with a two-finger hand standing in for the ePick |
 
 How these differ from the MuJoCo cells: [docs/differences-from-mujoco.md](docs/differences-from-mujoco.md).
 Starting, stopping and billing: [docs/sandbox.md](docs/sandbox.md).
+
+## Before you start
+
+- A Viam organization that can run simulations (the sandbox bills that organization per minute).
+- To run the scripts: this repository cloned, Python 3.11 or later, and [uv](https://docs.astral.sh/uv/)
+  (`curl -LsSf https://astral.sh/uv/install.sh | sh`).
+- For gantry-sort only: the [`viam` CLI](https://docs.viam.com/dev/tools/cli/), logged in, to upload the gantry's
+  URDF to your organization once (see [examples/gantry-sort](examples/gantry-sort/README.md#before-you-paste-the-config)).
 
 ## Quick start
 
 1. Create a machine in the [Viam app](https://app.viam.com).
 2. Open the machine's CONFIGURE tab, switch to JSON mode, paste the cell's JSON (for example
    `examples/pick/lite6-pick.json`) and click Save.
-3. Start the simulation: use the setup banner on the machine page (simulate / Start simulation). The sandbox
-   bills per minute. The first boot takes about 1 to 2 minutes.
+3. Start the simulation: in the machine's setup wizard choose to simulate the machine, then click
+   **Start simulation**. Once it runs, the machine page shows **Stop sim**. The first boot takes about 1 to 2
+   minutes; vision-pick's takes longer because it also downloads four vision modules.
 4. Open the 3D SCENE tab. The arm, the gripper, the tables and bins (drawn as obstacles) and the blocks (from the
    world state store) appear.
 5. Control the cell from the CONTROL tab (arm joints, gripper, cameras), or run the cell's script:
@@ -34,6 +44,9 @@ Starting, stopping and billing: [docs/sandbox.md](docs/sandbox.md).
 
    Take the address and an API key from the machine's CONNECT tab (API keys section). The script waits for the
    simulation to finish booting, so you can start it right after step 3.
+
+If you edit `sim-world`'s attributes (its props) or change an arm's `asset` after the simulation has started, stop
+and start the simulation: the module only builds the stage at boot.
 
 ## How a cell is built
 
@@ -64,7 +77,7 @@ uv run python scripts/build_configs.py --check  # fail if a file is stale
 
 Tests run offline: `uv run --group dev pytest -q`. They check that the configs parse and are up to date, that
 the module version is pinned, that every fixed prop matches its obstacle, and that component names match
-MuJoCo's.
+MuJoCo's. Run logs from the sandbox are in [docs/runs](docs/runs/).
 
 ## Limits
 

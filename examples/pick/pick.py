@@ -63,6 +63,11 @@ async def main() -> int:
         print("grab")
         await gripper.grab()
         await settle(0.5)
+        # the sensorless Lite6 gripper's IsHoldingSomething errors in viam-labs:isaac-sim 0.0.7-rc4
+        # ("Failed to get contact force matrix"), so only the 2F-85 cell checks the grasp here
+        if args.cell != "lite6" and not (await gripper.is_holding_something()).is_holding_something:
+            print("the gripper is not holding the block")
+            return 1
         await move_to(bx, by, CARRY_Z_MM)
 
         cx, cy = cell["bin"]
@@ -74,7 +79,7 @@ async def main() -> int:
         await move_to(cx, cy, CARRY_Z_MM)
 
         pos, _ = await world.prop_pose("pick_block")
-        ok = inside_bin(pos, cell["bin"])
+        ok = inside_bin(pos, cell["bin"], rim_z_mm=surface + 80)
         print("block", "IN the bin" if ok else f"NOT in the bin: {[round(v * 1000) for v in pos]} mm")
         return 0 if ok else 1
     finally:

@@ -31,3 +31,16 @@ tab.
 
 Both cells set the gripper's TCP z to Isaac's grip point; see
 [differences from MuJoCo](../../docs/differences-from-mujoco.md).
+
+## Verified runs
+
+Isaac's `scene-cam` (aimed into the bin for this picture) and the Viam 3D scene, at the same moment after
+`pick.py`. In the 3D scene the arm draws as its planning capsules (orange), the gripper as its jaw box, the
+table and bin as grey obstacles, and the block in its colour.
+
+| | Isaac | 3D scene |
+|---|---|---|
+| `lite6-pick.json` | ![](../../docs/img/lite6-pick-isaac.jpg) | ![](../../docs/img/lite6-pick-3d-scene.png) |
+| `ur5e-pick.json` | ![](../../docs/img/ur5e-pick-isaac.jpg) | ![](../../docs/img/ur5e-pick-3d-scene.png) |
+
+Logs: [lite6](../../docs/runs/lite6-pick.log), [ur5e](../../docs/runs/ur5e-pick.log).

@@ -47,3 +47,19 @@ tally of blocks in the right bin.
 
 This cell runs the arm at 30 deg/s rather than MuJoCo's 60, and places `wrist-cam` and the grasp trackers
 differently; see [differences from MuJoCo](../../docs/differences-from-mujoco.md).
+
+## Verified runs
+
+| Run | Result | Log |
+|---|---|---|
+| `--vision shapes` | 8/8 in the right bin, 241 s | [shapes-1](../../docs/runs/vision-pick-shapes-1.log) |
+| `--vision pointcloud` | 8/8 in the clear bin, 236 s | [pointcloud-1](../../docs/runs/vision-pick-pointcloud-1.log) |
+| `--vision shapes` | 7/8: the last survey missed `red_2` (untouched, still on the table) and the run ended | [shapes-2](../../docs/runs/vision-pick-shapes-2.log) |
+
+Isaac and the 3D scene at the end of shapes-2:
+
+| Isaac | 3D scene |
+|---|---|
+| ![](../../docs/img/vision-pick-isaac.jpg) | ![](../../docs/img/vision-pick-3d-scene.png) |
+
+Before running: paste `vision-pick.json` and start the simulation as in the [Quick start](../../README.md#quick-start).

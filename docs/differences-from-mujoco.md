@@ -1,6 +1,7 @@
 # Differences from the MuJoCo cells
 
-Each difference is deliberate. Component names are the same as MuJoCo's.
+Each difference is deliberate. Component names are the same as MuJoCo's, except gantry-sort's gripper (`hand`, not
+`cup`) and `ur5e-pick`'s missing `wrist-ft`.
 
 | Difference | Isaac | MuJoCo | Reason |
 |---|---|---|---|
@@ -20,3 +21,7 @@ Each difference is deliberate. Component names are the same as MuJoCo's.
 | `gantry-sort` gantry | `assets/gantry/gantry.urdf` loaded as an `arm` (3 prismatic joints), delivered as the Education archive package `isaac-example-gantry` | `gantry` component | No gantry model in the module; scripts use `arm.move_to_joint_positions` (mm) where MuJoCo's `--direct` uses `Gantry.move_to_position` |
 | `gantry-sort` gripper | two-finger `hand` (URDF finger joints, `joint_names` gripper) grips the block's upper half | ePick `cup` stops on the block's top | No suction gripper in the module |
 | Module version | pinned to 0.0.7-rc4 | local module | Registry module, pinned rather than `latest` |
+| Robotiq 2F-85 `sensorless` | not set (contact sensing) | `true` | Isaac's 2F-85 reports holding from contact and jaw position, which the scripts use |
+| Lite6 gripper extras | `jaw_layout: "wide"`, `grab_timeout_sec: 20` | none | The module's documented Lite6 settings |
+| `first_run_timeout` | `2h0m0s` on the module | none | Isaac's first download outside the sandbox can take long |
+| gantry-sort held block | a 56 mm box on the hand | 60 mm | 4 mm smaller so the planner does not see the held block touching the fingers |
