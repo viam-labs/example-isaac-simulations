@@ -65,3 +65,5 @@ base, and its frame stays at the spawn (the module documents both).
 | Isaac | 3D scene |
 |---|---|
 | ![](../../docs/img/mobile-nav-isaac.jpg) | ![](../../docs/img/mobile-nav-3d-scene.jpg) |
+
+The cell has no arm, so its simulation stops after 60 minutes however much the rover drives.

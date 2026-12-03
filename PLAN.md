@@ -157,3 +157,17 @@ Order: depalletize → aloha-handover → mobile-pick → mobile-nav → rail-te
 (`isaac-example-<cell>`, Education / viam-education), one sim at a time (≤2 concurrent), stop each when done.
 Test plan per cell = phase 1's (boot, health, 3D scene vs Isaac capture, control, task script with log in
 docs/runs/, image pair in the cell README). Fable advisor review after the plan and before the final push.
+
+### Phase 2 status (2026-12-03)
+
+| Cell | Machine (Education / viam-education) | Result |
+|---|---|---|
+| depalletize | isaac-example-depalletize | 12/12 twice (275 s). 2F-85 + 160x60x100 0.3 kg cartons; hand turned 180 deg over the conveyor (else a 310 deg wrist unwind stalls) |
+| aloha-handover | isaac-example-aloha-handover | passed twice. Two Lite6 700 mm apart; left gripper waits further back (wide Lite6 planning boxes) |
+| mobile-pick | isaac-example-mobile-pick | passed twice (23 s). RidgebackFranka; the planner moves the base joints during the pick, so legs are closed loop on odometry |
+| mobile-nav | isaac-example-mobile-nav | partly: sensors verified, nav-stack maps and navigates; SLAM heading +5-9 deg per quarter turn, ends 300-500 mm off |
+| rail-tending | isaac-example-rail-tending | built, not passing: CBiRRT timeout on the first transfer (7-joint rail+arm chain, primitive-shape UR5e URDF) |
+| conveyor-pick, parcel-sort, tiago-pick | none | not ported: module gaps (upstream-issues.md) |
+
+Measured along the way: one running sandbox per org at a time (a second start returned "rate limit exceeded"
+until the first stopped); nav-stack needs an explicit lidar mount for Isaac's x-forward lidar.

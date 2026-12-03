@@ -22,6 +22,7 @@ from viam.components.arm import Arm
 from viam.components.generic import Generic
 from viam.components.gripper import Gripper
 from viam.proto.common import Pose, PoseInFrame
+from viam.proto.component.arm import JointPositions
 from viam.robot.client import RobotClient
 from viam.services.motion import MotionClient
 
@@ -47,6 +48,9 @@ CYCLE_S = 2.0  # a machine "runs" this long after it's loaded (a wait: the arm i
 MOVE_TIMEOUT_S = 120.0  # a plan and its execution
 SLOT_TOLERANCE_MM = 30.0
 MAX_PARTS = 4
+# tool down over the stations' side. The module's initial_joint_positions_deg is for its known arms only, so
+# the script moves here first: from the URDF's zero pose (arm straight out along -x) the first plan times out
+HOME_DEG = [-90, -90, 90, -90, -90, 0]
 
 
 def station_of(slot: str) -> str:
@@ -138,6 +142,7 @@ async def main() -> None:
         cell = Cell(robot)
         await cell.world.do_command({"command": "reset"})
         await cell.gripper.open()
+        await Arm.from_robot(robot, "arm").move_to_joint_positions(JointPositions(values=HOME_DEG))
         # first to the parts table's transit, before the rail ever moves: the reset pose holds the
         # gripper over the stations (the first transfer then starts with a near no-op move there)
         await cell.move(STATIONS["parts"], TRANSIT_Y, TRANSIT_Z)

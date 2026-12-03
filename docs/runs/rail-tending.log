@@ -1,0 +1,4 @@
+part 1: parts1 -> A FAILED: Deadline exceeded
+0/4 parts on the outfeed in 121 s; rail travel 0.3 m
+exit 1
+wall time 133 s
