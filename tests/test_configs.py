@@ -1,0 +1,128 @@
+"""Offline checks on the example configs. No network, no simulation."""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+from collections import Counter
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+CONFIGS = sorted(ROOT.glob("examples/**/*.json"))
+MODULE_ID = "viam-labs:isaac-sim"
+TOL_MM = 0.01
+
+
+def load(path: Path) -> dict:
+    return json.loads(path.read_text())
+
+
+def ids(paths):
+    return [str(p.relative_to(ROOT)) for p in paths]
+
+
+def test_configs_exist():
+    assert {p.name for p in CONFIGS} >= {"lite6-pick.json", "ur5e-pick.json", "vision-pick.json"}
+
+
+@pytest.mark.parametrize("path", CONFIGS, ids=ids(CONFIGS))
+def test_parses(path):
+    cfg = load(path)
+    assert {"modules", "components", "services"} <= cfg.keys()
+
+
+def test_build_configs_check():
+    result = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "build_configs.py"), "--check"],
+        capture_output=True, text=True, cwd=ROOT,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+@pytest.mark.parametrize("path", CONFIGS, ids=ids(CONFIGS))
+def test_module_version_pinned(path):
+    entries = [m for m in load(path)["modules"] if m.get("module_id") == MODULE_ID]
+    assert len(entries) == 1
+    version = entries[0].get("version", "")
+    assert version and version != "latest"
+    assert version[0].isdigit(), version  # an exact version, not a range or tag
+
+
+@pytest.mark.parametrize("path", CONFIGS, ids=ids(CONFIGS))
+def test_isaac_components_name_the_world(path):
+    for c in load(path)["components"]:
+        if c["model"].startswith(MODULE_ID + ":") and c["model"] != MODULE_ID + ":world":
+            assert c["attributes"].get("world") == "sim-world", c["name"]
+
+
+@pytest.mark.parametrize("path", CONFIGS, ids=ids(CONFIGS))
+def test_names_match_mujoco(path):
+    cfg = load(path)
+    names = {c["name"] for c in cfg["components"]} | {s["name"] for s in cfg["services"]}
+    if path.parent.name == "gantry-sort":
+        # MuJoCo's gripper is "cup" (an ePick); here it is a two-finger "hand" until suction exists upstream
+        assert {"sim-world", "gantry", "hand", "scene-cam", "world-state", "table", "red-bin", "blue-bin"} <= names
+        return
+    expected = {"sim-world", "pick-arm", "pick-gripper", "scene-cam", "world-state"}
+    if path.parent.name == "vision-pick":
+        expected.add("wrist-cam")
+    assert expected <= names
+    if path.parent.name == "pick":
+        assert "wrist-cam" not in names
+
+
+def box_signature(center_mm, size_mm):
+    return tuple(round(v, 2) for v in (*size_mm, *center_mm))
+
+
+@pytest.mark.parametrize("path", CONFIGS, ids=ids(CONFIGS))
+def test_fixed_props_match_obstacles(path):
+    cfg = load(path)
+    world = next(c for c in cfg["components"] if c["model"] == MODULE_ID + ":world")
+    obstacles = {c["name"]: c for c in cfg["components"] if c["model"] == "rdk:builtin:obstacle"}
+
+    fixed = [p for p in world["attributes"]["props"] if p.get("fixed") and p.get("world_state") is False]
+    by_obstacle: dict[str, list[dict]] = {}
+    for p in fixed:
+        name = p["name"]
+        owner = name if name in obstacles else name.split("_")[0]
+        assert owner in obstacles, f"fixed prop {name} has no obstacle {owner!r}"
+        by_obstacle.setdefault(owner, []).append(p)
+
+    # every obstacle is backed by props, and the other way round
+    assert set(by_obstacle) == set(obstacles)
+
+    for name, props in by_obstacle.items():
+        obstacle = obstacles[name]
+        assert obstacle["frame"]["parent"] == "world"
+        origin = obstacle["frame"]["translation"]
+        boxes = obstacle["attributes"]["geometries"]
+        assert all(g["type"] == "box" for g in boxes)
+        assert len(boxes) == len(props), name
+
+        from_obstacle = Counter(
+            box_signature(
+                (origin["x"] + g["translation"]["x"], origin["y"] + g["translation"]["y"], origin["z"] + g["translation"]["z"]),
+                (g["x"], g["y"], g["z"]),
+            )
+            for g in boxes
+        )
+        # props are metres: size (cube edge) times scale; positions to 0.01 mm
+        from_props = Counter(
+            box_signature(
+                [v * 1000 for v in p["position"]],
+                [p["size"] * s * 1000 for s in p["scale"]],
+            )
+            for p in props
+        )
+        got, want = sorted(from_obstacle.elements()), sorted(from_props.elements())
+        assert len(got) == len(want) and all(_close(g, w) for g, w in zip(got, want)), (
+            f"{name}: obstacle {got} != props {want}"
+        )
+
+
+def _close(a, b):
+    return all(abs(x - y) <= TOL_MM for x, y in zip(a, b))

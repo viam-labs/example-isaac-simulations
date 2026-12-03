@@ -1,0 +1,39 @@
+# The simulation sandbox
+
+A machine's saved config can start an Isaac Sim environment in the cloud. The machine's viam-server and the
+`viam-labs:isaac-sim` module run in that environment, and the machine page shows it as the machine's simulation.
+
+## Start, stop, restart
+
+- Start: on the machine page, use the setup banner (simulate / Start simulation). The first boot takes about
+  1 to 2 minutes; the machine goes online when Isaac has loaded the stage.
+- Stop: use Stop simulation on the machine page.
+- Restart: stop, then start. The machine's config is kept.
+
+## Billing and idle limit
+
+The sandbox bills per minute while a simulation runs. A simulation idles out after at most 60 minutes when no arm
+is moving, so stop it when you finish rather than relying on the limit.
+
+## Which changes need a restart
+
+| Change | Takes effect |
+|---|---|
+| The world's attributes, including `props` | after a restart |
+| Swapping an arm's `asset` | after a restart |
+| Camera frame or `target`, arm speed, services, obstacles | live, within about 25 s of saving |
+
+A world change on a running simulation is rejected: the module logs
+`isaac sim is already running; world config changes require restarting the module`. Stop and start the
+simulation to apply it.
+
+## Scripts and boot
+
+The example scripts call `common.connect`, which retries until the machine is reachable and then waits for every
+configured resource to report READY and for `sim-world` to answer its `status` command. Start a script right
+after starting the simulation and it waits for the boot.
+
+## Logs
+
+Open the machine's LOGS tab in the Viam app and filter by `sim-world` or `isaac-sim` to see the module's output.
+Boot errors, world-config rejections and Isaac warnings appear there.

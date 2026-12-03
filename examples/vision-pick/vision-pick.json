@@ -891,8 +891,8 @@
       "attributes": {
         "world": "sim-world",
         "asset": "ur5e",
-        "max_joint_deg_s": 60,
-        "max_joint_deg_s2": 120,
+        "max_joint_deg_s": 30,
+        "max_joint_deg_s2": 60,
         "initial_joint_positions_deg": [
           -90,
           -90,
@@ -929,7 +929,7 @@
         "parent": "pick-arm",
         "translation": {
           "x": 0,
-          "y": 100,
+          "y": 150,
           "z": 30
         }
       },
@@ -978,7 +978,7 @@
           "finger_depth_mm": 40,
           "finger_width_mm": 22,
           "finger_thickness_mm": 8,
-          "opening_axis": "x"
+          "opening_axis": "y"
         }
       }
     },
@@ -996,7 +996,7 @@
           "finger_depth_mm": 40,
           "finger_width_mm": 22,
           "finger_thickness_mm": 8,
-          "opening_axis": "x"
+          "opening_axis": "y"
         }
       }
     }

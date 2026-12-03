@@ -1,0 +1,49 @@
+# Vision pick
+
+[`vision-pick.json`](vision-pick.json) is a UR5e with a Robotiq 2F-85 and a wrist camera over a grey table of
+eight 40 mm tall blocks, red and blue, 50 mm squares and 40 x 80 mm rectangles at assorted turns, 130 mm apart.
+A red, a blue and a "clear" bin stand at the table's ends, out of the camera's view. The table top sits 5 mm over
+the floor plane, because a table flush with it z-fights in the renderer.
+
+The config adds four registry modules and two perception pipelines on `wrist-cam`, each with a grasp tracker:
+
+- `shapes`, [`devrel:shape-finder:detector`](https://app.viam.com/module/devrel/shape-finder) (0.2.1): coloured
+  squares and rectangles in the image, labelled `<shape>-<colour>`. `shape-segments`,
+  [`viam:vision:detections-to-segments`](https://app.viam.com/module/viam/detections-to-segments) (1.4.0) over it,
+  gives each detection's points from the camera's point cloud.
+- `objects`, [`viam:obstacles-pointcloud:obstacles-pointcloud`](https://app.viam.com/module/viam/obstacles-pointcloud)
+  (0.2.1): the point cloud's clusters above the table, unlabelled. `max_dist_from_plane_mm` is 10; at the default
+  100 mm the 40 mm blocks would count as table.
+- `shape-grasps` over `shape-segments`, and `object-grasps` over `objects`:
+  [`viam-labs:grasp-pose:top-down`](https://github.com/viam-labs/grasp-pose) (0.1.0) pose trackers. Their
+  `grasps` DoCommand returns each object as a fitted box (centre, yaw, size, label) and its ranked grasp poses, in
+  the world frame. They need vision services that serve GetDetections3D.
+
+## Run
+
+```sh
+uv run python examples/vision-pick/vision_pick.py <address> <api key id> <api key> [--vision shapes|pointcloud]
+```
+
+- `--vision shapes` (default) uses `shape-grasps`. Each object is labelled `<shape>-<colour>`, and a block goes in
+  the bin of its colour. Only the colour is used: shape-finder sizes its boxes upright, so a turned rectangle can
+  read as a square.
+- `--vision pointcloud` uses `object-grasps`. Objects carry no label, so every block goes in the clear bin.
+
+Each round, the arm moves to fixed survey joints that put the camera 450 mm straight above the blocks with the arm
+out of view, and the script asks the tracker for grasps. It tries the best grasp of the nearest object that has
+grasps, then that object's next grasp, then the next object. While it picks one block, the other objects' boxes
+go to the motion planner as obstacles. After each survey it scores the objects against the blocks' true poses
+(the world's `get_prop_pose`): position and yaw error, missed and spurious objects, and colour in shapes mode. At
+the end it reports where every block landed.
+
+## What you should see
+
+In the 3D SCENE tab: the arm and gripper, the eight blocks, and the table and three bins as grey obstacles. The
+arm lifts to the survey pose, then reaches down to the block nearest the camera, grasps it, carries it to its bin
+and returns to survey again, until the table is empty. In `scene-cam` the blocks leave the table one at a time.
+`wrist-cam` shows the table from above at each survey. The script prints a score line per survey and the final
+tally of blocks in the right bin.
+
+This cell runs the arm at 30 deg/s rather than MuJoCo's 60, and places `wrist-cam` and the grasp trackers
+differently; see [differences from MuJoCo](../../docs/differences-from-mujoco.md).

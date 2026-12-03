@@ -3,7 +3,10 @@ name = "example-isaac-simulations"
 version = "0.1.0"
 description = "Isaac Sim example cells for the Viam simulation sandbox"
 requires-python = ">=3.11"
-dependencies = ["viam-sdk>=0.84"]
+dependencies = [
+    "numpy>=2.4.6",
+    "viam-sdk>=0.84",
+]
 
 [dependency-groups]
 dev = ["pytest>=8"]

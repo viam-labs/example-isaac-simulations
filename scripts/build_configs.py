@@ -227,7 +227,9 @@ VISION_MODULES = [
 ]
 PARALLEL_2F85 = {
     "type": "parallel", "max_opening_mm": 85, "finger_depth_mm": 40, "finger_width_mm": 22,
-    "finger_thickness_mm": 8, "opening_axis": "x",
+    # MuJoCo's 2F-85 opens along the gripper frame's x; Isaac's opens along y (measured: a 40 x 80 block
+    # grasped with the tracker's pose closed the jaw to 9.9 deg across its 80 mm side; turned 90 deg, 22.5 deg)
+    "finger_thickness_mm": 8, "opening_axis": "y",
 }
 
 
@@ -249,8 +251,10 @@ def vision_pick() -> dict:
         "name": "wrist-cam",
         "api": "rdk:component:camera",
         "model": "viam-labs:isaac-sim:camera",
-        # rides the flange like MuJoCo's; parent_prim makes Isaac carry it with the same link
-        "frame": {"parent": "pick-arm", "translation": {"x": 0, "y": 100, "z": 30}},
+        # rides the flange like MuJoCo's, 150 mm out rather than 100: at 100 the Isaac 2F-85's body is in
+        # the bottom of the view and obstacles-pointcloud merges it with the block under it.
+        # parent_prim makes Isaac carry the camera with the same link the frame names.
+        "frame": {"parent": "pick-arm", "translation": {"x": 0, "y": 150, "z": 30}},
         "attributes": {
             "world": "sim-world", "parent_prim": "/World/pick_arm/wrist_3_link",
             "depth": True, "width": 640, "height": 480,
@@ -275,7 +279,9 @@ def vision_pick() -> dict:
             bin_("clear-bin", (500, 450, 5), (0.5, 0.5, 0.5), scale=(1.5, 1.5, 1)),
         ],
         [
-            arm("ur5e", speed=60, accel=120, initial_joint_positions_deg=UR5E_HOME_DEG),
+            # MuJoCo runs this arm at 60/120. In Isaac the UR5e's 28 N·m wrist lags at 60 deg/s on descents
+            # with the elbow folded (x < 400 mm), tilts the hand onto the table and stalls; 30/60 tracks.
+            arm("ur5e", speed=30, accel=60, initial_joint_positions_deg=UR5E_HOME_DEG),
             gripper("robotiq_2f_85", 134),
             wrist,
             camera("scene-cam", (1700, -1300, 1300), (0.5, 0, 0.1)),
@@ -287,10 +293,71 @@ def vision_pick() -> dict:
     )
 
 
+# ---------------------------------------------------------------- gantry-sort
+
+# MuJoCo's gantry model and ePick have no counterpart in viam-labs:isaac-sim 0.0.7-rc4. The gantry here is
+# assets/gantry/gantry.urdf loaded as an arm (three prismatic joints), with a two-finger hand in the same
+# URDF standing in for the suction cup. The URDF reaches the sandbox as an archive package in the
+# Education org: the module's URDF importer only reads local files.
+GANTRY_PACKAGE = {
+    "name": "isaac-example-gantry",
+    "package": "e497f37c-0f94-45d3-9ed8-abee2497fc07/isaac-example-gantry",
+    "type": "archive",
+    "version": "0.0.2",
+}
+G_RED, G_BLUE = (0.8, 0.2, 0.2), (0.2, 0.35, 0.8)
+
+
+def gantry_sort() -> dict:
+    blocks = []
+    for i, y in enumerate((-0.27, -0.09, 0.09, 0.27), start=1):
+        blocks.append(block(f"red_{i}", (-0.075, y, 0.43), 0.06, G_RED, 0.3))
+        blocks.append(block(f"blue_{i}", (0.075, y, 0.43), 0.06, G_BLUE, 0.3))
+    gantry = {
+        "name": "gantry",
+        "api": "rdk:component:arm",
+        "model": "viam-labs:isaac-sim:arm",
+        # the corner the axes are measured from: MuJoCo's gantry frame, the tool point with every axis at 0
+        "frame": {"parent": "world", "translation": {"x": -500, "y": -400, "z": 1050}},
+        "attributes": {
+            "world": "sim-world",
+            # the archive type is required: a bare ${packages.NAME} means an ml_model package
+            "usd_path": "${packages.archive.isaac-example-gantry}/gantry.urdf",
+            "urdf_fix_base": True,
+            "joint_names": ["x_joint", "y_joint", "z_joint"],
+            "end_effector_prim": "/World/gantry/tool0",
+            "visual_models": True,
+        },
+    }
+    hand = {
+        "name": "hand",
+        "api": "rdk:component:gripper",
+        "model": "viam-labs:isaac-sim:gripper",
+        "frame": {"parent": "gantry"},
+        "attributes": {
+            "world": "sim-world", "arm": "gantry",
+            "joint_names": ["left_finger_joint", "right_finger_joint"],
+            "open_position": 0.045, "closed_position": 0.0,
+        },
+    }
+    cfg = assemble(
+        blocks,
+        [
+            table("table", (0, 0, 200), (1000, 800, 400), TABLE_BROWN),
+            bin_("red-bin", (-350, 0, 400), (0.8, 0.3, 0.3), scale=(2, 2, 1.5)),
+            bin_("blue-bin", (350, 0, 400), (0.3, 0.45, 0.8), scale=(2, 2, 1.5)),
+        ],
+        [gantry, hand, camera("scene-cam", (2000, -1800, 1800), (0, 0, 0.5))],
+    )
+    cfg["packages"] = [GANTRY_PACKAGE]
+    return cfg
+
+
 CONFIGS = {
     "examples/pick/lite6-pick.json": lite6_pick,
     "examples/pick/ur5e-pick.json": ur5e_pick,
     "examples/vision-pick/vision-pick.json": vision_pick,
+    "examples/gantry-sort/gantry-sort.json": gantry_sort,
 }
 
 
