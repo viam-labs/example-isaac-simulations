@@ -18,9 +18,10 @@ script fails.
 - The rover is NVIDIA's Jetbot, the module's only wheeled preset. It spawns facing world +x (MuJoCo's rover faces +y),
   so nav-stack's map frame is the world frame.
 - The walls and boxes are fixed props (Isaac, which the lidar's rays hit) and obstacles (the 3D scene).
-- `slam` gives the lidar's mount explicitly (`x`-forward, 150 mm up). Isaac's lidar already reports x-forward
-  points; left to the frame system, nav-stack turns Viam's y-forward mount into its own x-forward one, and the
-  scans come out a quarter turn off the odometry.
+- `slam` gives the lidar's mount explicitly (`x`-forward, 150 mm up). Isaac's lidar reports x-forward points
+  (measured: box-a's returns are at +45 degrees, where box-a is). Per nav-stack's docs, a mount left to the frame
+  system is converted from Viam's y-forward base axes to nav-stack's x-forward ones; the explicit mount avoids
+  depending on that conversion. Both ways the runs ended off the goal.
 - `slam` maps from scans taken at full stops (`map_when_still`), so the lap stops every 400 mm and after every turn.
   MuJoCo's lap drives continuously and spins in place at each corner.
 - The world runs at real time (`real_time: true`), since SLAM integrates the odometry over the wall clock.
@@ -59,8 +60,10 @@ base, and its frame stays at the spawn (the module documents both).
 - With the check, SLAM does not localize at the spawn (pose about 200 mm and 18 degrees off), so the script stops
   there.
 - Measured on a fresh map: each 90-degree turn adds 5–9 degrees to SLAM's heading, and nothing corrects it, since
-  the square pen looks the same every quarter turn. Removing the odometry's noise did not change this. Working out
-  the cause (nav-stack's yaw integration, or the Jetbot's turning) is still to do.
+  the square pen looks the same every quarter turn. The simulation ran at real time through every turn (sim time /
+  wall time 1.000–1.004, read from the world's `perf_totals` around each turn), so a slow sim is not the cause, and
+  removing the odometry's noise did not change it. Working out the cause (nav-stack's yaw integration or scan
+  matching, or the Jetbot's turning) is still to do.
 
 | Isaac | 3D scene |
 |---|---|

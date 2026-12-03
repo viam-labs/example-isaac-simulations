@@ -61,6 +61,8 @@ block (jaw stops at the block, `is_holding_something` true) but the block stays 
   geometry from `GetGeometries` (nav-stack reads the footprint from it; the Jetbot serves none).
 - Mounting a known arm asset on another articulation or moving prim (a UR5e on a rail, a UR5e on a
   Husky); today that needs one URDF / USD holding both.
+- A starting pose for URDF arms: `initial_joint_positions_deg` is for known assets only, so a URDF arm spawns at
+  zero joints (rail-tending's UR5e lies straight out, and the first plan from there times out).
 - Robot presets for the multi-limb cells: ALOHA (two ViperX 300 S) and TIAGo++.
 - Coloured obstacles in the 3D scene: fixed props published to the store are drawn under the grey of a coincident
   `rdk:builtin:obstacle`.

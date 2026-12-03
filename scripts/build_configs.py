@@ -583,9 +583,8 @@ def rover_cell(nav: bool) -> dict:
         cfg["services"] += [
             {"name": "slam", "api": "rdk:service:slam", "model": "viam-labs:nav-stack:slam",
              "attributes": {"base": "rover", "movement_sensor": "odometry", "movement_sensor_yaw_deg": 0,
-                            # Isaac's lidar reports x-forward points, as nav-stack expects; left to the frame
-                            # system, nav-stack turns Viam's y-forward mount into its x-forward one and the scans
-                            # come out a quarter turn off the odometry
+                            # Isaac's lidar reports x-forward points (measured), nav-stack's own convention; an
+                            # explicit mount avoids depending on nav-stack's conversion from Viam's y-forward axes
                             "lidars": [{"name": "lidar", "mount": {"x": 0, "y": 0, "z": 0.15, "theta": 0}}],
                             "mode": "mapping", "maps_dir": "/tmp/nav-maps", "active_map": "rover-pen",
                             # map from scans taken at full stops (nav-stack's advice for point-cloud lidars)
@@ -644,6 +643,9 @@ def rail_tending() -> dict:
         "attributes": {
             "world": "sim-world", "prim_path": RAIL_PRIM, "joint_names": UR_JOINTS,
             "end_effector_prim": RAIL_PRIM + "/wrist_3_link",
+            # the links' convex hulls, not a box fitted to each: the shoulder's and upper arm's boxes overlap in
+            # most poses ("self-collision ... shoulder_link and upper_arm_link: 62%") and every plan timed out
+            "planning_geometry": "mesh",
             "max_joint_deg_s": 30, "max_joint_deg_s2": 60, "visual_models": True,
         },
     }

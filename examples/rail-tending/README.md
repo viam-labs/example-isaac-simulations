@@ -8,8 +8,8 @@ cell.
 - [`rail_tending.py`](rail_tending.py): the task script.
 
 **Status: built, not passing.** The cell boots and draws in Isaac and in the 3D scene, and the arm reaches the
-parts table's transit pose. Then the next plan (rail and arm together, 7 joints) times out in the motion
-service's CBiRRT planner after 120 s (`subgoal 0 failed ... cbirrt timeout`). The cause is not found yet.
+parts table's transit pose. Most plans down toward the parts table then time out in the motion service's CBiRRT
+planner.
 
 ## How this cell differs from MuJoCo's
 
@@ -44,6 +44,17 @@ uv run python examples/rail-tending/rail_tending.py <address> <api key id> <api 
 
 ![](../../docs/img/rail-tending-isaac.jpg)
 
-MuJoCo's own cell lands about 88% of transfers, because RDK executes a combined rail-and-arm plan one component
-at a time. Things to try next: plan the rail and the arm separately (`rail.move_to_joint_positions`, then
-`motion.move` on the arm alone), and check the self-collision boxes the stage gives each link.
+Probed one move at a time (from the home pose, tool down, gripper to world poses):
+
+- The rail moves 300 mm in 0.3 s, and repeating the transit pose plans in 0.5 s. Neither speed nor a no-op goal is
+  the problem.
+- With the default box planning geometry, the move over part 1 fails at once: `self-collision constraint:
+  violation between arm:shoulder_link and arm:upper_arm_link: 61.65%`. The box fitted around each link's
+  primitive shapes is much bigger than the shapes, and the shoulder's and upper arm's boxes overlap in most poses.
+- With `planning_geometry: "mesh"` (each shape's hull, now in the config), that error is gone and one of four test
+  moves near the parts table planned (1.1 s). The other three still timed out after 60 s.
+
+MuJoCo's own cell lands about 88% of transfers, because RDK executes a combined rail-and-arm plan one component at a
+time. Next: give the URDF fewer, smaller collision shapes near each joint and re-run the probe. Moving the
+rail first and then planning the arm alone does not avoid this, since `arm` is framed on `rail` and the planner moves
+every joint in the gripper's frame chain (as in mobile-pick).

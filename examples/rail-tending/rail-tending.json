@@ -616,6 +616,7 @@
           "wrist_3_joint"
         ],
         "end_effector_prim": "/World/rail/wrist_3_link",
+        "planning_geometry": "mesh",
         "max_joint_deg_s": 30,
         "max_joint_deg_s2": 60,
         "visual_models": true

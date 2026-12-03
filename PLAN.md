@@ -166,8 +166,8 @@ docs/runs/, image pair in the cell README). Fable advisor review after the plan 
 | aloha-handover | isaac-example-aloha-handover | passed twice. Two Lite6 700 mm apart; left gripper waits further back (wide Lite6 planning boxes) |
 | mobile-pick | isaac-example-mobile-pick | passed twice (23 s). RidgebackFranka; the planner moves the base joints during the pick, so legs are closed loop on odometry |
 | mobile-nav | isaac-example-mobile-nav | partly: sensors verified, nav-stack maps and navigates; SLAM heading +5-9 deg per quarter turn, ends 300-500 mm off |
-| rail-tending | isaac-example-rail-tending | built, not passing: CBiRRT timeout on the first transfer (7-joint rail+arm chain, primitive-shape UR5e URDF) |
+| rail-tending | isaac-example-rail-tending | built, not passing: box planning geometry self-collides (shoulder vs upper arm); with hull geometry 1 of 4 probe moves plans, the rest time out (CBiRRT) |
 | conveyor-pick, parcel-sort, tiago-pick | none | not ported: module gaps (upstream-issues.md) |
 
-Measured along the way: one running sandbox per org at a time (a second start returned "rate limit exceeded"
-until the first stopped); nav-stack needs an explicit lidar mount for Isaac's x-forward lidar.
+Measured along the way: a second sandbox start returned "rate limit exceeded"
+until the first stopped); the mobile-nav config gives nav-stack an explicit lidar mount (Isaac's lidar is x-forward, measured); the sim held real time through turns (sim/wall 1.000-1.004), so SLAM's turn error is not a slow sim.

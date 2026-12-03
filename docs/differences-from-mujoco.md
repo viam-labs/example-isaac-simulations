@@ -26,8 +26,8 @@ Each difference is deliberate. Component names are the same as MuJoCo's except w
 | Lite6 gripper extras | `jaw_layout: "wide"`, `grab_timeout_sec: 20` | none | The module's documented Lite6 settings |
 | `first_run_timeout` | `2h0m0s` on the module | none | Isaac's first download outside the sandbox can take long |
 | gantry-sort held block | a 56 mm box on the hand | 60 mm | 4 mm smaller so the planner does not see the held block touching the fingers |
-| depalletize gripper | Robotiq 2F-85, grips each carton 25 mm below its top | ePick on the carton's top | No suction gripper in the module |
-| depalletize cartons | 160 x 60 x 100 mm, 0.5 kg, 60 mm apart across the grasp | 190 x 150 x 150 mm, 1 kg, 8 mm apart | The 2F-85 opens to 85 mm and its fingers need room between cartons; 190 x 70 x 150 mm 1 kg cartons slipped and tipped over on the belt |
+| depalletize gripper | Robotiq 2F-85, grips each carton 35 mm below its top; turned 180 deg over the conveyor | ePick on the carton's top | No suction gripper in the module |
+| depalletize cartons | 160 x 60 x 100 mm, 0.3 kg, 70 mm apart across the grasp | 190 x 150 x 150 mm, 1 kg, 8 mm apart | The 2F-85 opens to 85 mm and its fingers need room between cartons; 190 x 70 x 150 mm 1 kg and then 0.5 kg cartons slipped or turned in the grip and tipped over on the belt |
 | aloha-handover arms | two Lite6 arms with their grippers, 700 mm apart, separate components | one ALOHA robot file, two ViperX 300 S limbs 938 mm apart | No ALOHA asset in the module; a Lite6 reaches about 440 mm |
 | aloha-handover targets | block from -100 to 0 to +100 mm; the left gripper waits at (-200, 150, 250) | -200, 0, +200 mm; waits over its start | Lite6 reach; the Lite6 grippers' wide planning boxes collide at 100 mm |
 | mobile-pick robot | Isaac's RidgebackFranka (holonomic base, Franka Panda, two-finger hand) | Husky with a UR5e and a 2F-85 | No Husky asset; a known arm cannot be mounted on a moving base. The RidgebackFranka's base pose is in the frame system (`base-joints`), so the script plans in the world frame |

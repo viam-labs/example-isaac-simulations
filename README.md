@@ -17,7 +17,7 @@ Component names match the MuJoCo cells except where a part differs (gantry-sort'
 | [aloha-handover](examples/aloha-handover/) | `aloha-handover.json` | `aloha_handover.py` | verified: the block made it across, twice. Two Lite6 arms stand in for the ALOHA |
 | [mobile-pick](examples/mobile-pick/) | `ridgeback-franka.json` | `mobile_pick.py` | verified: the block on table B, twice. Isaac's RidgebackFranka stands in for the Husky + UR5e |
 | [mobile-nav](examples/mobile-nav/) | `rover-lidar.json`, `rover-nav.json` | `rover_nav.py` | partly verified: lidar, odometry, nav-stack mapping and navigation run; SLAM's heading drifts, so the rover ends 300–500 mm off the goal |
-| [rail-tending](examples/rail-tending/) | `rail-tending.json` | `rail_tending.py` | built, not passing: the rail-and-arm plan times out on the first transfer |
+| [rail-tending](examples/rail-tending/) | `rail-tending.json` | `rail_tending.py` | built, not passing: most plans toward the parts table time out (self-collision in the URDF arm's planning shapes) |
 
 Not ported, because `viam-labs:isaac-sim` 0.0.7-rc4 has no conveyor belt, parcel spawner, photo-eye, scale or
 suction gripper: `conveyor-pick` and `parcel-sort`. Not ported, no TIAGo asset: `tiago-pick`. The module gaps are
@@ -109,8 +109,8 @@ MuJoCo's. Run logs from the sandbox are in [docs/runs](docs/runs/).
 - A simulation stops after at most 60 minutes with no arm moving.
 - There is no force-torque sensor, suction gripper, gantry, conveyor, spawner, photo-eye, scale, range sensor,
   Husky, ALOHA or TIAGo in `viam-labs:isaac-sim` yet. Each cell's README says what stands in.
-- Only one simulation per organization ran at a time while these were built: starting a second returned "rate
-  limit exceeded". Stop one before you start another.
+- Starting simulations can return "rate limit exceeded". On 2026-12-03 a second start in the same organization kept
+  returning it until the running simulation was stopped; on 2026-12-02 about three ran at once before it appeared.
 - Tables and bins draw as grey obstacles in the 3D scene.
 
 The full list is in [docs/differences-from-mujoco.md](docs/differences-from-mujoco.md).

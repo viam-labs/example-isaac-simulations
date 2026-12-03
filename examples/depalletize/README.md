@@ -11,9 +11,10 @@ cell.
 
 `viam-labs:isaac-sim` has no suction gripper, so the UR5e carries its Robotiq 2F-85 instead of an ePick:
 
-- The 2F-85 opens to 85 mm, so the cartons are 190 x 70 x 150 mm (MuJoCo: 190 x 150 x 150) and the hand grips
-  each one across its 70 mm side, 30 mm below its top.
-- The cartons stand 60 mm apart along the grasp (MuJoCo's are packed 8 mm apart, since a cup only touches the
+- The 2F-85 opens to 85 mm, so the cartons are 160 x 60 x 100 mm, 0.3 kg (MuJoCo: 190 x 150 x 150 mm, 1 kg) and the
+  hand grips each one across its 60 mm side, 35 mm below its top. Larger, heavier cartons (190 x 70 x 150 mm at
+  1 kg, then 0.5 kg) slipped or turned in the grip and tipped over on the belt.
+- The cartons stand 70 mm apart along the grasp (MuJoCo's are packed 8 mm apart, since a cup only touches the
   top), so the fingers fit between them. The stack is not tight.
 - The script turns the hand so it opens along world y (`THETA_DEG = 0`, measured).
 
