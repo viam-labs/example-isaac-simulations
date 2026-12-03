@@ -30,7 +30,7 @@ of the MuJoCo [gantry-sort](https://github.com/viam-labs/viam-mujoco-sim/tree/ma
 
 ```sh
 uv run python examples/gantry-sort/gantry_sort.py <address> <api key id> <api key>           # motion service
-uv run python examples/gantry-sort/gantry_sort.py <address> <api key id> <api key> --direct  # axis moves
+uv run python examples/gantry-sort/gantry_sort.py <address> <api key id> <api key> --direct  # axis moves (not yet run in Isaac)
 ```
 
 For each block the script reads its pose (the world's `get_prop_pose`), goes over it at carry height, down, grabs and
