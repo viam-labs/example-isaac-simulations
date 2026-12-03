@@ -21,8 +21,10 @@ from common import World, connect, down, inside_bin, parser, settle  # noqa: E40
 BLOCK_HALF_MM = 31.3 / 2
 CELLS = {
     # where the block is placed (mm), the bin centre (mm), and the height of the surface they stand on
-    "lite6": {"block": (250, 120), "bin": (320, -220), "surface_mm": 0},
-    "ur5e": {"block": (500, 150), "bin": (550, -350), "surface_mm": 5},
+    # jaw_below_tcp_mm: how far the gripper's planning geometry reaches past its grip point; the grasp
+    # stays that much (+5 mm) above the surface or the planner reports a collision with it
+    "lite6": {"block": (250, 120), "bin": (320, -220), "surface_mm": 0, "jaw_below_tcp_mm": 0},
+    "ur5e": {"block": (500, 150), "bin": (550, -350), "surface_mm": 5, "jaw_below_tcp_mm": 19},
 }
 APPROACH_MM = 100
 CARRY_Z_MM = 200
@@ -51,6 +53,7 @@ async def main() -> int:
         await settle(1.0)
         pos, _ = await world.prop_pose("pick_block")
         bx, by, bz = (v * 1000 for v in pos)
+        bz = max(bz, surface + cell["jaw_below_tcp_mm"] + 5)
         print(f"block at ({bx:.0f}, {by:.0f}, {bz:.0f}) mm")
 
         await gripper.open()

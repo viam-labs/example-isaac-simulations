@@ -288,7 +288,15 @@
         "world": "sim-world",
         "asset": "ur5e",
         "max_joint_deg_s": 30,
-        "max_joint_deg_s2": 60
+        "max_joint_deg_s2": 60,
+        "initial_joint_positions_deg": [
+          -90,
+          -90,
+          90,
+          -90,
+          -90,
+          0
+        ]
       }
     },
     {

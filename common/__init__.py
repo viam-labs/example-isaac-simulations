@@ -8,6 +8,7 @@ import math
 
 from viam.components.generic import Generic
 from viam.proto.common import Pose, PoseInFrame
+from viam.proto.robot import ResourceStatus
 from viam.robot.client import RobotClient
 from viam.rpc.dial import DialOptions
 
@@ -24,7 +25,46 @@ async def connect(args) -> RobotClient:
     opts = RobotClient.Options.with_api_key(api_key=args.api_key, api_key_id=args.api_key_id)
     opts.dial_options = DialOptions.with_api_key(args.api_key, args.api_key_id)
     opts.dial_options.timeout = 60
-    return await RobotClient.at_address(args.address, opts)
+    for attempt in range(60):  # a sandbox that is still starting refuses connections for a minute or two
+        try:
+            robot = await RobotClient.at_address(args.address, opts)
+            break
+        except ConnectionError:
+            if attempt == 0:
+                print("waiting for the machine to come online")
+            await asyncio.sleep(10)
+    else:
+        raise ConnectionError(f"could not reach {args.address}; is the simulation running?")
+    await wait_ready(robot)
+    return robot
+
+
+async def wait_ready(robot: RobotClient, world: str = "sim-world", timeout_s: float = 600) -> None:
+    """Wait until Isaac has booted: the world answers `status`, and the machine has every resource it
+    is configured with. A sim that just started, or whose world config just changed, takes a minute or two."""
+    deadline = asyncio.get_running_loop().time() + timeout_s
+    last = ""
+    while True:
+        try:
+            await robot.refresh()
+            gen = Generic.from_robot(robot, world)
+            await gen.do_command({"command": "status"})
+            status = await robot.get_machine_status()
+            pending = sorted(
+                r.name.name for r in status.resources
+                if r.state != ResourceStatus.STATE_READY and r.name.type in ("component", "service")
+            )
+            if not pending:
+                return
+            raise RuntimeError("not ready: " + ", ".join(pending))
+        except Exception as e:  # not up yet
+            msg = f"waiting for the simulation to boot ({e if isinstance(e, RuntimeError) else type(e).__name__})"
+            if msg != last:
+                print(msg)
+                last = msg
+        if asyncio.get_running_loop().time() > deadline:
+            raise TimeoutError(f"{world} did not come up in {timeout_s:.0f} s; check the machine's LOGS tab")
+        await asyncio.sleep(5)
 
 
 class World:

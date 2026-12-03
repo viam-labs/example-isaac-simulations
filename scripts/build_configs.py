@@ -137,6 +137,11 @@ def arm(asset, speed=30, accel=60, **attrs) -> dict:
     }
 
 
+# tool-down over the table, elbow up (MuJoCo Menagerie's UR5e "home" keyframe). From all-zero joints the
+# arm lies flat at table height and the planner's first IK answers swing it through the table.
+UR5E_HOME_DEG = [-90, -90, 90, -90, -90, 0]
+
+
 def gripper(asset, tcp_z_mm, **attrs) -> dict:
     return {
         "name": "pick-gripper",
@@ -192,7 +197,7 @@ def ur5e_pick() -> dict:
             bin_("bin", (550, -350, 0), BIN_BLUE),
         ],
         [
-            arm("ur5e"),
+            arm("ur5e", initial_joint_positions_deg=UR5E_HOME_DEG),
             # 134 mm is the Isaac 2F-85's grip point (MuJoCo: 155.8)
             gripper("robotiq_2f_85", 134),
             camera("scene-cam", (1800, 1500, 1200), (0.5, 0, 0.2)),
@@ -200,9 +205,92 @@ def ur5e_pick() -> dict:
     )
 
 
+# ---------------------------------------------------------------- vision-pick
+
+V_RED, V_BLUE = (0.85, 0.08, 0.08), (0.08, 0.15, 0.85)
+SQUARE, RECT = (0.05, 0.05, 0.04), (0.08, 0.04, 0.04)
+VISION_BLOCKS = [  # name, scale, position, orientation_wxyz: MuJoCo's vision-pick.json
+    ("red_1", SQUARE, (0.38, -0.13, 0.025), (0.984808, 0, 0, 0.173648)),
+    ("blue_1", RECT, (0.51, -0.135, 0.025), (0.953717, 0, 0, -0.300706)),
+    ("red_2", RECT, (0.64, -0.125, 0.025), (0.866025, 0, 0, 0.5)),
+    ("blue_2", SQUARE, (0.385, 0.0, 0.025), (0.996195, 0, 0, 0.087156)),
+    ("red_3", SQUARE, (0.515, 0.005, 0.025), (0.991445, 0, 0, -0.130526)),
+    ("blue_3", RECT, (0.635, -0.005, 0.025), (0.793353, 0, 0, 0.608761)),
+    ("red_4", RECT, (0.38, 0.13, 0.025), (0.866025, 0, 0, -0.5)),
+    ("blue_4", SQUARE, (0.51, 0.125, 0.025), (0.92388, 0, 0, 0.382683)),
+]
+VISION_MODULES = [
+    {"type": "registry", "name": "devrel_shape-finder", "module_id": "devrel:shape-finder", "version": "0.2.1"},
+    {"type": "registry", "name": "viam_detections-to-segments", "module_id": "viam:detections-to-segments", "version": "1.4.0"},
+    {"type": "registry", "name": "viam_obstacles-pointcloud", "module_id": "viam:obstacles-pointcloud", "version": "0.2.1"},
+    {"type": "registry", "name": "viam-labs_grasp-pose", "module_id": "viam-labs:grasp-pose", "version": "0.1.0"},
+]
+PARALLEL_2F85 = {
+    "type": "parallel", "max_opening_mm": 85, "finger_depth_mm": 40, "finger_width_mm": 22,
+    "finger_thickness_mm": 8, "opening_axis": "x",
+}
+
+
+def tracker(name, vision, grip) -> dict:
+    return {
+        "name": name,
+        "api": "rdk:component:pose_tracker",
+        "model": "viam-labs:grasp-pose:top-down",
+        "attributes": {"vision": vision, "camera": "wrist-cam", "support_z_mm": 5, "gripper": grip},
+    }
+
+
+def vision_pick() -> dict:
+    blocks = [
+        block(n, pos, 1, V_RED if n.startswith("red") else V_BLUE, 0.1, scale=s, yaw_wxyz=q) | {"static_friction": 1.5}
+        for n, s, pos, q in VISION_BLOCKS
+    ]
+    wrist = {
+        "name": "wrist-cam",
+        "api": "rdk:component:camera",
+        "model": "viam-labs:isaac-sim:camera",
+        # rides the flange like MuJoCo's; parent_prim makes Isaac carry it with the same link
+        "frame": {"parent": "pick-arm", "translation": {"x": 0, "y": 100, "z": 30}},
+        "attributes": {
+            "world": "sim-world", "parent_prim": "/World/pick_arm/wrist_3_link",
+            "depth": True, "width": 640, "height": 480,
+        },
+    }
+    services = [
+        {"name": "shapes", "api": "rdk:service:vision", "model": "devrel:shape-finder:detector",
+         "attributes": {"camera_name": "wrist-cam"}},
+        {"name": "shape-segments", "api": "rdk:service:vision", "model": "viam:vision:detections-to-segments",
+         "attributes": {"detector_name": "shapes", "camera_name": "wrist-cam", "mean_k": 10, "sigma": 1.25,
+                        "confidence_threshold_pct": 0.5}},
+        {"name": "objects", "api": "rdk:service:vision", "model": "viam:obstacles-pointcloud:obstacles-pointcloud",
+         "attributes": {"camera_name": "wrist-cam", "max_dist_from_plane_mm": 10, "min_points_in_plane": 2000,
+                        "min_points_in_segment": 100}},
+    ]
+    return assemble(
+        blocks,
+        [
+            table("table", (500, 0, -5), (900, 1300, 20), (0.6, 0.6, 0.62)),
+            bin_("red-bin", (380, -450, 5), (0.8, 0.3, 0.3), scale=(1.5, 1.5, 1)),
+            bin_("blue-bin", (620, -450, 5), (0.3, 0.45, 0.8), scale=(1.5, 1.5, 1)),
+            bin_("clear-bin", (500, 450, 5), (0.5, 0.5, 0.5), scale=(1.5, 1.5, 1)),
+        ],
+        [
+            arm("ur5e", speed=60, accel=120, initial_joint_positions_deg=UR5E_HOME_DEG),
+            gripper("robotiq_2f_85", 134),
+            wrist,
+            camera("scene-cam", (1700, -1300, 1300), (0.5, 0, 0.1)),
+            tracker("shape-grasps", "shape-segments", PARALLEL_2F85),
+            tracker("object-grasps", "objects", PARALLEL_2F85),
+        ],
+        services=services,
+        modules=VISION_MODULES,
+    )
+
+
 CONFIGS = {
     "examples/pick/lite6-pick.json": lite6_pick,
     "examples/pick/ur5e-pick.json": ur5e_pick,
+    "examples/vision-pick/vision-pick.json": vision_pick,
 }
 
 
