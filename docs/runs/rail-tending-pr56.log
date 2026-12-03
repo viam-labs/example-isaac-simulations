@@ -1,0 +1,4 @@
+2026-12-03 13:44:50,397		[33;36mINFO[0m	viam.rpc.dial (dial.py:386)	Connecting to socket: /tmp/proxy-VpOlowth.sock	
+part 1: parts1 -> A FAILED: (<Status.UNKNOWN: 2>, 'all IK solutions failed constraints. Failures: { self-collision constraint: violation between arm:shoulder_link and arm:upper_arm_link geometries: 58.95% }, { self-collision constraint: violation between arm:forearm_link and arm:upper_arm_link geometries: 32.72% },', None)
+0/4 parts on the outfeed in 2 s; rail travel 0.3 m
+exit 1

@@ -652,6 +652,8 @@ def rail_tending() -> dict:
             # most poses ("self-collision ... shoulder_link and upper_arm_link: 62%") and every plan timed out
             "planning_geometry": "mesh",
             "max_joint_deg_s": 30, "max_joint_deg_s2": 60, "visual_models": True,
+            # spawn tool-down at the script's home pose (needs viam-isaac-sim#56; ignored before it)
+            "initial_joint_positions_deg": [-90, -90, 90, -90, -90, 0],
         },
     }
     hand = {
