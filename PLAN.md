@@ -169,7 +169,7 @@ docs/runs/, image pair in the cell README). Fable advisor review after the plan 
 | depalletize | isaac-example-depalletize | 12/12 twice (run 2 wall time 275 s, appended to its log by hand). 2F-85 + 160x60x100 0.3 kg cartons; hand turned 180 deg over the conveyor (else a 310 deg wrist unwind stalls) |
 | aloha-handover | isaac-example-aloha-handover | passed (1 logged run; 2 more not logged). Two Lite6 700 mm apart; left gripper waits further back (wide Lite6 planning boxes) |
 | mobile-pick | isaac-example-mobile-pick | passed twice (run 2 wall time 23 s, appended to its log by hand). RidgebackFranka; the planner moves the base joints during the pick, so legs are closed loop on odometry |
-| mobile-nav | isaac-example-mobile-nav | partly: sensors verified, nav-stack maps and navigates; SLAM heading +5-9 deg per quarter turn, ends 300-500 mm off |
+| mobile-nav | isaac-example-mobile-nav | partly: passes 1 run in 3 with MuJoCo's continuous lap; SLAM heading after the lap varies 13-76 deg |
 | rail-tending | isaac-example-rail-tending | built, not passing: box planning geometry self-collides (shoulder vs upper arm); plans time out near the parts table (with mesh planning geometry; cause open; 1 of 4 probe moves planned, from probe runs, not logged) |
 | conveyor-pick, parcel-sort, tiago-pick | none | not ported: module gaps (upstream-issues.md) |
 

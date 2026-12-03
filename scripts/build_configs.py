@@ -591,7 +591,8 @@ def rover_cell(nav: bool) -> dict:
                             # explicit mount avoids depending on nav-stack's conversion from Viam's y-forward axes
                             "lidars": [{"name": "lidar", "mount": {"x": 0, "y": 0, "z": 0.15, "theta": 0}}],
                             "mode": "mapping", "maps_dir": "/tmp/nav-maps", "active_map": "rover-pen",
-                            # map from scans taken at full stops (nav-stack's advice for point-cloud lidars)
+                            # map while moving, as MuJoCo's lap does: mapping only from full stops
+                            # (map_when_still) drifted 5-9 degrees per stop-and-go turn here
                             "map_when_still": False,
                             # the Jetbot serves no geometry, so its size is given here
                             "footprint_length_m": 0.18, "footprint_width_m": 0.15}},

@@ -27,7 +27,7 @@ chain.
 | [depalletize](examples/depalletize/) | `depalletize.json` | `depalletize.py` | verified: 12/12 cartons on the conveyor, twice. A 2F-85 stands in for the ePick, with narrower cartons |
 | [aloha-handover](examples/aloha-handover/) | `aloha-handover.json` | `aloha_handover.py` | verified: the block made it across (1 logged run, 2 more not logged). Two Lite6 arms stand in for the ALOHA |
 | [mobile-pick](examples/mobile-pick/) | `ridgeback-franka.json` | `mobile_pick.py` | verified: the block on table B, twice. Isaac's RidgebackFranka stands in for the Husky + UR5e |
-| [mobile-nav](examples/mobile-nav/) | `rover-lidar.json`, `rover-nav.json` | `rover_nav.py` | partly verified: lidar, odometry, nav-stack mapping and navigation run; SLAM's heading drifts, so the rover ends 300–500 mm off the goal |
+| [mobile-nav](examples/mobile-nav/) | `rover-lidar.json`, `rover-nav.json` | `rover_nav.py` | partly verified, passes 1 run in 3: SLAM's heading after the mapping lap varies 13–76 degrees, and only small errors localize and reach the goal |
 | [rail-tending](examples/rail-tending/) | `rail-tending.json` | `rail_tending.py` | built, not passing: plans time out near the parts table (with mesh planning geometry; cause open) |
 
 Not ported, because `viam-labs:isaac-sim` 0.0.7-rc4 has no conveyor belt, parcel spawner, photo-eye, scale or

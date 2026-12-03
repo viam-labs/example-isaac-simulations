@@ -1,0 +1,8 @@
+2026-12-03 12:10:35,628		[33;36mINFO[0m	viam.rpc.dial (dial.py:386)	Connecting to socket: /tmp/proxy-DtylBjoO.sock	
+waiting for the simulation to boot (ResourceNotFoundError)
+waiting for the simulation to boot (not ready: box-a, box-b, nav, nav-view, scene-cam, slam, wall-e, wall-n, wall-s, wall-w, world-state)
+  end of the lap: SLAM (63, 69, 14 deg), truth (2, -23, 1 deg)
+map: rover-pen saved after a 89 s lap
+  at the end: SLAM (82, 1095, 19 deg), truth (164, 993, 10 deg)
+goal: succeeded in 13 s, goal reached (rover at (164, 993) mm, 196 mm off)
+exit 0

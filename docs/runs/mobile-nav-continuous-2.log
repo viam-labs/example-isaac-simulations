@@ -1,0 +1,51 @@
+2026-12-03 12:13:40,957		[33;36mINFO[0m	viam.rpc.dial (dial.py:386)	Connecting to socket: /tmp/proxy-j8iEHmpT.sock	
+  end of the lap: SLAM (-377, -308, -74 deg), truth (2, -24, 2 deg)
+map: rover-pen saved after a 88 s lap
+2026-12-03 12:15:27,012		[33;31mERROR[0m	viam (__init__.py:34)	[ERROR] Uncaught exception	
+Traceback (most recent call last):
+  File "/home/shrews/viam/example-isaac-simulations/examples/mobile-nav/rover_nav.py", line 186, in <module>
+  File "/home/shrews/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/home/shrews/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/shrews/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/asyncio/base_events.py", line 725, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/home/shrews/viam/example-isaac-simulations/examples/mobile-nav/rover_nav.py", line 176, in main
+    ok = ok and reached
+                    ^^^
+  File "/home/shrews/viam/example-isaac-simulations/examples/mobile-nav/rover_nav.py", line 137, in goal_run
+    await nav.do_command({"command": "navigate_to_point", "x": gx, "y": gy})
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/shrews/viam/example-isaac-simulations/examples/mobile-nav/rover_nav.py", line 127, in localize_at_spawn
+RuntimeError: SLAM did not localize at the spawn: pose x: -320.49380344053111
+y: -332.74794489098969
+o_z: 1
+theta: -80.281688281217541
+
+Traceback (most recent call last):
+  File "/home/shrews/viam/example-isaac-simulations/examples/mobile-nav/rover_nav.py", line 186, in <module>
+  File "/home/shrews/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/home/shrews/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/shrews/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/asyncio/base_events.py", line 725, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/home/shrews/viam/example-isaac-simulations/examples/mobile-nav/rover_nav.py", line 176, in main
+    ok = ok and reached
+                    ^^^
+  File "/home/shrews/viam/example-isaac-simulations/examples/mobile-nav/rover_nav.py", line 137, in goal_run
+    await nav.do_command({"command": "navigate_to_point", "x": gx, "y": gy})
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/shrews/viam/example-isaac-simulations/examples/mobile-nav/rover_nav.py", line 127, in localize_at_spawn
+RuntimeError: SLAM did not localize at the spawn: pose x: -320.49380344053111
+y: -332.74794489098969
+o_z: 1
+theta: -80.281688281217541
+
+exit 1

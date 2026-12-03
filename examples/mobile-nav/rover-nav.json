@@ -439,7 +439,7 @@
         "mode": "mapping",
         "maps_dir": "/tmp/nav-maps",
         "active_map": "rover-pen",
-        "map_when_still": true,
+        "map_when_still": false,
         "footprint_length_m": 0.18,
         "footprint_width_m": 0.15
       }
