@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-CONFIGS = sorted(ROOT.glob("examples/**/*.json"))
+CONFIGS = sorted(p for p in ROOT.glob("examples/**/*.json") if p.name != "machines.json")
 MODULE_ID = "viam-labs:isaac-sim"
 TOL_MM = 0.01
 
@@ -126,3 +126,11 @@ def test_fixed_props_match_obstacles(path):
 
 def _close(a, b):
     return all(abs(x - y) <= TOL_MM for x, y in zip(a, b))
+
+
+def test_machines_manifest_names_real_configs():
+    import json
+
+    machines = json.loads((ROOT / "examples" / "machines.json").read_text())["machines"]
+    for cell in machines.values():
+        assert (ROOT / cell["config"]).is_file(), cell["config"]

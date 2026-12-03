@@ -296,16 +296,28 @@ def vision_pick() -> dict:
 
 # ---------------------------------------------------------------- gantry-sort
 
+# Robot files the module must read from the machine's disk (its URDF importer reads local files only) ship
+# from assets/<name>/ as archive packages. Every config names them through asset() and asset_path(), so moving
+# them to another delivery (for example a public file registry item) is a change here only.
+# scripts/upload_assets.py uploads a new version: bump it here after uploading.
+ASSET_ORG = "e497f37c-0f94-45d3-9ed8-abee2497fc07"  # Education
+ASSETS = {"gantry": "0.0.3"}  # assets/<name>/ -> package isaac-example-<name> version
+
+
+def asset(name: str) -> dict:
+    """The packages entry that puts assets/<name>/ on the machine."""
+    return {"name": f"isaac-example-{name}", "package": f"{ASSET_ORG}/isaac-example-{name}", "type": "archive",
+            "version": ASSETS[name]}
+
+
+def asset_path(name: str, file: str) -> str:
+    # the archive type is required: a bare ${packages.NAME} means an ml_model package
+    return "${packages.archive.isaac-example-%s}/%s" % (name, file)
+
+
 # MuJoCo's gantry model and ePick have no counterpart in viam-labs:isaac-sim 0.0.7-rc4. The gantry here is
 # assets/gantry/gantry.urdf loaded as an arm (three prismatic joints), with a two-finger hand in the same
-# URDF standing in for the suction cup. The URDF reaches the sandbox as an archive package in the
-# Education org: the module's URDF importer only reads local files.
-GANTRY_PACKAGE = {
-    "name": "isaac-example-gantry",
-    "package": "e497f37c-0f94-45d3-9ed8-abee2497fc07/isaac-example-gantry",
-    "type": "archive",
-    "version": "0.0.3",
-}
+# URDF standing in for the suction cup.
 G_RED, G_BLUE = (0.8, 0.2, 0.2), (0.2, 0.35, 0.8)
 
 
@@ -322,8 +334,7 @@ def gantry_sort() -> dict:
         "frame": {"parent": "world", "translation": {"x": -500, "y": -400, "z": 1050}},
         "attributes": {
             "world": "sim-world",
-            # the archive type is required: a bare ${packages.NAME} means an ml_model package
-            "usd_path": "${packages.archive.isaac-example-gantry}/gantry.urdf",
+            "usd_path": asset_path("gantry", "gantry.urdf"),
             "urdf_fix_base": True,
             "joint_names": ["x_joint", "y_joint", "z_joint"],
             "end_effector_prim": "/World/gantry/tool0",
@@ -352,7 +363,7 @@ def gantry_sort() -> dict:
         ],
         [gantry, hand, camera("scene-cam", (2000, -1800, 1800), (0, 0, 0.5))],
     )
-    cfg["packages"] = [GANTRY_PACKAGE]
+    cfg["packages"] = [asset("gantry")]
     return cfg
 
 

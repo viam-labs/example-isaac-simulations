@@ -131,3 +131,29 @@ Changes from the plan, all measured:
 - Coloured props under a coincident rdk:builtin:obstacle are hidden by the obstacle's grey; colour vs planner-visible is Brandon's call.
 - Gantry: URDF reaches the sandbox as an Education archive package; placeholder must be ${packages.archive.NAME} (bare ${packages.NAME} means ml_model). tool0 must point down; visual-only links plan as their visual hull (mast vs beam self-collision) so the mast carries a small collision box.
 - Module gaps (suction gripper, gantry API model, force_torque) — upstream PR only, per Brandon; not opened yet.
+
+---
+
+## Phase 2 (2026-12-03): the other eight cells
+
+Brandon: "do the rest"; configs stay tracked in `examples/` (`scripts/machines.py check` diffs each machine's
+saved config against its file, `examples/machines.json` maps cell → machine). Robot files ship through
+`asset()` / `asset_path()` in `scripts/build_configs.py` (archive packages today, one place to switch to the
+coming public file-registry type). Module stays `viam-labs:isaac-sim` 0.0.7-rc4; gaps are worked around in
+config/URDF or listed as blocked (PR-only rule).
+
+| Cell | rc4 can do | Plan | Stand-ins |
+|---|---|---|---|
+| depalletize | UR5e + 2F-85, cube props, park/set/get_prop_pose | port | 2F-85 for the ePick; cartons narrowed to fit the 85 mm jaw (grasp across the short side); static conveyor obstacle as in MuJoCo |
+| aloha-handover | two independent arms, joint grippers | port | two Lite6 + lite6_gripper facing across the table for the one-file ALOHA (no vx300s asset) |
+| mobile-nav | jetbot base, rplidar_s2e, movement_sensor (`velocity_frame: base`), nav-stack verified upstream with these | port rover-lidar + rover-nav (+ rover-avoid with depth cam, no bumpers) | Jetbot for viam_rover; walls/boxes as fixed props (lidar sees them) + obstacles; no range_sensor bumpers; husky-lidar / car-nav (ackermann) not ported |
+| mobile-pick | RidgebackFranka (Nucleus), planar_joints holonomic base, ridgeback_planar.urdf kinematics, joint_names Franka hand | port | Ridgeback+Franka for Husky+UR5e; frames follow the base via the planar kinematics (better than MuJoCo's static frame) |
+| rail-tending | shared-articulation arms (joint_names), URDF import | try: one URDF = prismatic rail + UR5e (ur_description meshes, BSD-3) as asset `rail-ur5e`; `rail` arm (1 joint) + `arm` (6 joints) on one prim; 2F-85 on wrist_3_link | rail is an arm API, not gantry |
+| conveyor-pick | no belt, spawner, suction | blocked | upstream drafts: conveyor (surface velocity), spawner, suction |
+| parcel-sort | no belt, spawner, photo-eye, scale | blocked | upstream drafts |
+| tiago-pick | no TIAGo asset | blocked/deferred | needs PAL URDF + meshes as an asset; mobile-pick covers mobile manipulation |
+
+Order: depalletize → aloha-handover → mobile-pick → mobile-nav → rail-tending. One machine per cell
+(`isaac-example-<cell>`, Education / viam-education), one sim at a time (≤2 concurrent), stop each when done.
+Test plan per cell = phase 1's (boot, health, 3D scene vs Isaac capture, control, task script with log in
+docs/runs/, image pair in the cell README). Fable advisor review after the plan and before the final push.
