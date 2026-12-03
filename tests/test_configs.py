@@ -67,6 +67,8 @@ MUJOCO_NAMES = {
     "depalletize": {"sim-world", "pick-arm", "pick-gripper", "scene-cam", "world-state", "pedestal", "pallet", "conveyor"},
     "aloha-handover": {"sim-world", "left-arm", "right-arm", "left-gripper", "right-gripper", "table", "world-state"},  # no "aloha" robot
     "mobile-pick": {"sim-world", "arm", "gripper", "odometry", "table-a", "table-b", "scene-cam"},  # husky -> base + base-joints
+    # MuJoCo's machine-a-base and its four wall obstacles are one obstacle, machine-a, here (same for b)
+    "rail-tending": {"sim-world", "rail", "arm", "gripper", "scene-cam", "world-state", "parts-table", "outfeed"},
     "mobile-nav": {"sim-world", "rover", "lidar", "wall-n", "wall-s", "wall-e", "wall-w", "box-a", "box-b"},
 }
 MUJOCO_NAV = {"odometry", "slam", "nav", "nav-view"}

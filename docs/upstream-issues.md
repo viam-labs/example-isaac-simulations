@@ -49,5 +49,18 @@ block (jaw stops at the block, `is_holding_something` true) but the block stays 
 - A `gantry` API model. A URDF with prismatic joints loaded as an `arm` already works (see
   `assets/gantry/gantry.urdf` here), but scripts that use `Gantry.move_to_position` cannot.
 - A `force_torque` sensor (`ur5e-pick`'s `wrist-ft`).
+- Conveyor belts: a fixed prop (or a `motor`) with a surface velocity that carries dynamic props
+  (`conveyor-pick`, `parcel-sort`). Today a belt can only be faked by teleporting props with `set_prop_pose`.
+- Spawning and removing props at runtime: a spawner with size / mass classes, a pool and despawn zones
+  (`conveyor-pick`, `parcel-sort`). Props exist only from boot; `add_usd` adds non-prop prims that cannot be
+  moved or removed.
+- Sensors: a photo-eye (beam break count), a scale (weight, stable), range sensors (bumpers), wrist
+  force-torque (`parcel-sort`, `mobile-nav` rover-avoid, `ur5e-pick`, mobile-pick `sensor_check.py`).
+- Bases: an ackermann (car-like) drive (`car-nav.json`), a Husky preset, and a base's pose in the frame
+  system for wheeled bases (only the holonomic `planar_joints` base moves its frame today), and base
+  geometry from `GetGeometries` (nav-stack reads the footprint from it; the Jetbot serves none).
+- Mounting a known arm asset on another articulation or moving prim (a UR5e on a rail, a UR5e on a
+  Husky); today that needs one URDF / USD holding both.
+- Robot presets for the multi-limb cells: ALOHA (two ViperX 300 S) and TIAGo++.
 - Coloured obstacles in the 3D scene: fixed props published to the store are drawn under the grey of a coincident
   `rdk:builtin:obstacle`.

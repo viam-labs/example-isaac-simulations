@@ -34,7 +34,7 @@ SIZE_MM = (160, 60, 100)  # x, y (across the grasp), z
 DROP_MM = (-550, 0)  # above the conveyor
 CONVEYOR_TOP_MM = 460
 CONVEYOR_MM = (300, 1000)  # its footprint, centred on DROP_MM
-GRIP_BELOW_TOP_MM = 25  # the grip point this far below a carton's top
+GRIP_BELOW_TOP_MM = 35  # the grip point this far below a carton's top
 HELD_CENTRE_MM = SIZE_MM[2] / 2 - GRIP_BELOW_TOP_MM  # a held carton's centre, past the grip point
 CARRY_Z_MM = 600  # grip-point height for carrying: a held carton clears the top layer
 ABOVE_MM = 100  # approach and retreat height over a pick or drop
@@ -106,7 +106,7 @@ async def depalletize(world: World, gripper: Gripper, motion: MotionClient) -> l
             raise RuntimeError(f"{name}: the gripper is not holding it")
         await move(x, y, grip + BREAKAWAY_MM, beside, held=True)
         await move(x, y, CARRY_Z_MM, others, held=True)
-        drop_z = CONVEYOR_TOP_MM + SIZE_MM[2] - GRIP_BELOW_TOP_MM + 3  # let go 3 mm above the belt
+        drop_z = CONVEYOR_TOP_MM + SIZE_MM[2] - GRIP_BELOW_TOP_MM + 15  # let go 15 mm above the belt
         await move(*DROP_MM, drop_z + ABOVE_MM, others, held=True)
         await move(*DROP_MM, drop_z, others, held=True)
         await gripper.open()

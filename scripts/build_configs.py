@@ -301,7 +301,7 @@ def vision_pick() -> dict:
 # them to another delivery (for example a public file registry item) is a change here only.
 # scripts/upload_assets.py uploads a new version: bump it here after uploading.
 ASSET_ORG = "e497f37c-0f94-45d3-9ed8-abee2497fc07"  # Education
-ASSETS = {"gantry": "0.0.3"}  # assets/<name>/ -> package isaac-example-<name> version
+ASSETS = {"gantry": "0.0.3", "rail-ur5e": "0.0.1"}  # assets/<name>/ -> package isaac-example-<name> version
 
 
 def asset(name: str) -> dict:
@@ -372,8 +372,8 @@ def gantry_sort() -> dict:
 # MuJoCo's cartons are 190 x 150 x 150 mm, packed 8 mm apart, and its ePick lifts them by their tops.
 # viam-labs:isaac-sim 0.0.7-rc4 has no suction gripper, so the UR5e carries its 2F-85, which opens to
 # 85 mm: the cartons here are 60 mm across the grasp (world y), spaced so the fingers fit between them, and
-# 100 mm tall and 0.5 kg so a finger grip holds them and they stand when let go (190 x 70 x 150 mm, 1 kg
-# cartons slipped and tipped over on the belt).
+# 100 mm tall and 0.3 kg so a finger grip holds them square and they stand when let go (190 x 70 x 150 mm,
+# 1 kg cartons slipped and tipped over on the belt; 0.5 kg ones still turned in the grip).
 CARTON_MM = (160, 60, 100)
 CARTON_X_M, CARTON_Y_M = (0.41, 0.59), (-0.13, 0.0, 0.13)
 CARTON_Z_M = (0.294, 0.194)  # layer centres: top, bottom (the pallet is 144 mm tall)
@@ -386,7 +386,7 @@ def cartons() -> list[dict]:
         for x in CARTON_X_M:
             for y in CARTON_Y_M:
                 i += 1
-                out.append(block(f"carton_{i}", (x, y, z), 1, CARTON_COLORS[i % 2], 0.5, friction=1.5,
+                out.append(block(f"carton_{i}", (x, y, z), 1, CARTON_COLORS[i % 2], 0.3, friction=2.0,
                                  scale=[v / 1000 for v in CARTON_MM]))
     return out
 
@@ -593,6 +593,77 @@ def rover_cell(nav: bool) -> dict:
     return cfg
 
 
+# ---------------------------------------------------------------- rail-tending
+
+# MuJoCo's rail is a gantry component carrying a UR5e. viam-labs:isaac-sim cannot mount a known arm on
+# another articulation, so assets/rail-ur5e/rail_ur5e.urdf holds both: a 2.6 m prismatic rail and a UR5e
+# built from its DH parameters out of primitive shapes. One arm component (`rail`) loads it and drives the
+# rail joint; `arm` drives the six UR joints of the same articulation; the 2F-85 preset attaches to its
+# wrist_3_link. The rail's API is arm (joint position in mm), not gantry.
+RAIL_PRIM = "/World/rail"
+UR_JOINTS = ["shoulder_pan_joint", "shoulder_lift_joint", "elbow_joint", "wrist_1_joint", "wrist_2_joint", "wrist_3_joint"]
+PART_GREY = (0.75, 0.75, 0.8)
+
+
+def machine(name: str, x_mm: float):
+    """A top-loading machine: a 400 x 400 x 450 base and four 180 mm, 20 mm thick walls (top at 630)."""
+    return _boxes_to_parts(name, (x_mm, 650, 0), [
+        ("base", (0, 0, 225), (400, 400, 450)),
+        ("wall-l", (-190, 0, 540), (20, 400, 180)),
+        ("wall-r", (190, 0, 540), (20, 400, 180)),
+        ("wall-f", (0, -190, 540), (360, 20, 180)),
+        ("wall-b", (0, 190, 540), (360, 20, 180)),
+    ], (0.45, 0.5, 0.55))
+
+
+def rail_tending() -> dict:
+    rail = {
+        "name": "rail",
+        "api": "rdk:component:arm",
+        "model": "viam-labs:isaac-sim:arm",
+        # the rail's start on the floor; it runs along +x to x = 1300
+        "frame": {"parent": "world", "translation": {"x": -1300, "y": 0, "z": 0}},
+        "attributes": {
+            "world": "sim-world", "usd_path": asset_path("rail-ur5e", "rail_ur5e.urdf"), "prim_path": RAIL_PRIM,
+            "urdf_fix_base": True, "joint_names": ["rail_joint"], "end_effector_prim": RAIL_PRIM + "/carriage",
+            "max_joint_deg_s": 30, "visual_models": True,
+        },
+    }
+    ur5e = {
+        "name": "arm",
+        "api": "rdk:component:arm",
+        "model": "viam-labs:isaac-sim:arm",
+        "depends_on": ["rail"],
+        "frame": {"parent": "rail"},
+        "attributes": {
+            "world": "sim-world", "prim_path": RAIL_PRIM, "joint_names": UR_JOINTS,
+            "end_effector_prim": RAIL_PRIM + "/wrist_3_link",
+            "max_joint_deg_s": 30, "max_joint_deg_s2": 60, "visual_models": True,
+        },
+    }
+    hand = {
+        "name": "gripper",
+        "api": "rdk:component:gripper",
+        "model": "viam-labs:isaac-sim:gripper",
+        "frame": {"parent": "arm", "translation": {"x": 0, "y": 0, "z": 134}},
+        "attributes": {"world": "sim-world", "arm": "arm", "asset": "robotiq_2f_85", "parent_prim": RAIL_PRIM + "/wrist_3_link"},
+    }
+    parts = [block(f"part_{k}", (x, 0.56, 0.47), 0.04, PART_GREY, 0.1, friction=1.5)
+             for k, x in enumerate((-1.28, -1.16, -1.04, -0.92), start=1)]
+    cfg = assemble(
+        parts,
+        [
+            table("parts-table", (-1100, 650, 225), (500, 400, 450), TABLE_BROWN),
+            table("outfeed", (1150, 650, 225), (500, 400, 450), TABLE_BROWN),
+            machine("machine-a", -350),
+            machine("machine-b", 400),
+        ],
+        [rail, ur5e, hand, camera("scene-cam", (0, -2600, 2000), (0, 0.4, 0.4))],
+    )
+    cfg["packages"] = [asset("rail-ur5e")]
+    return cfg
+
+
 CONFIGS = {
     "examples/pick/lite6-pick.json": lite6_pick,
     "examples/pick/ur5e-pick.json": ur5e_pick,
@@ -601,6 +672,7 @@ CONFIGS = {
     "examples/depalletize/depalletize.json": depalletize,
     "examples/aloha-handover/aloha-handover.json": aloha_handover,
     "examples/mobile-pick/ridgeback-franka.json": mobile_pick,
+    "examples/rail-tending/rail-tending.json": rail_tending,
     "examples/mobile-nav/rover-lidar.json": lambda: rover_cell(False),
     "examples/mobile-nav/rover-nav.json": lambda: rover_cell(True),
 }

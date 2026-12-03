@@ -1,7 +1,8 @@
 # Differences from the MuJoCo cells
 
-Each difference is deliberate. Component names are the same as MuJoCo's, except gantry-sort's gripper (`hand`, not
-`cup`) and `ur5e-pick`'s missing `wrist-ft`.
+Each difference is deliberate. Component names are the same as MuJoCo's except where a stand-in replaces a part
+(gantry-sort's `hand`, mobile-pick's `base` and `base-joints`, rail-tending's `machine-a` / `machine-b`), and
+`ur5e-pick` has no `wrist-ft`. Cells not ported: `conveyor-pick`, `parcel-sort` and `tiago-pick` (see the end).
 
 | Difference | Isaac | MuJoCo | Reason |
 |---|---|---|---|
@@ -25,3 +26,13 @@ Each difference is deliberate. Component names are the same as MuJoCo's, except 
 | Lite6 gripper extras | `jaw_layout: "wide"`, `grab_timeout_sec: 20` | none | The module's documented Lite6 settings |
 | `first_run_timeout` | `2h0m0s` on the module | none | Isaac's first download outside the sandbox can take long |
 | gantry-sort held block | a 56 mm box on the hand | 60 mm | 4 mm smaller so the planner does not see the held block touching the fingers |
+| depalletize gripper | Robotiq 2F-85, grips each carton 25 mm below its top | ePick on the carton's top | No suction gripper in the module |
+| depalletize cartons | 160 x 60 x 100 mm, 0.5 kg, 60 mm apart across the grasp | 190 x 150 x 150 mm, 1 kg, 8 mm apart | The 2F-85 opens to 85 mm and its fingers need room between cartons; 190 x 70 x 150 mm 1 kg cartons slipped and tipped over on the belt |
+| aloha-handover arms | two Lite6 arms with their grippers, 700 mm apart, separate components | one ALOHA robot file, two ViperX 300 S limbs 938 mm apart | No ALOHA asset in the module; a Lite6 reaches about 440 mm |
+| aloha-handover targets | block from -100 to 0 to +100 mm; the left gripper waits at (-200, 150, 250) | -200, 0, +200 mm; waits over its start | Lite6 reach; the Lite6 grippers' wide planning boxes collide at 100 mm |
+| mobile-pick robot | Isaac's RidgebackFranka (holonomic base, Franka Panda, two-finger hand) | Husky with a UR5e and a 2F-85 | No Husky asset; a known arm cannot be mounted on a moving base. The RidgebackFranka's base pose is in the frame system (`base-joints`), so the script plans in the world frame |
+| mobile-nav rover | NVIDIA Jetbot, spawns facing +x; walls and boxes are fixed props and obstacles | Viam Rover facing +y | The Jetbot is the module's only wheeled preset |
+| mobile-nav runs | `rover-lidar.json`, `rover-nav.json`: map lap and goal run | also rover-avoid (bumpers, depth, surprise), husky-lidar, car-nav | No range sensor (bumpers), Husky or ackermann drive in the module |
+| rail-tending robot | `assets/rail-ur5e/rail_ur5e.urdf`: a rail and a UR5e built from its DH parameters out of primitive shapes, one articulation; `rail` and `arm` drive its joints | `rail` gantry carrying the UR5e asset | A known arm cannot be mounted on a rail; the UR5e looks simpler than the real one |
+| `conveyor-pick`, `parcel-sort` | not ported | belt, spawner, photo-eye, scale, ePick | None of these exist in the module (drafts in [upstream-issues.md](upstream-issues.md)) |
+| `tiago-pick` | not ported | TIAGo++ | No TIAGo asset; mobile-pick covers mobile manipulation |

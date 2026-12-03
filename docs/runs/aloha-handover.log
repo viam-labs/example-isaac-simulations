@@ -1,0 +1,5 @@
+block at (-100, 50) mm
+left arm set it down at (2, 50, 15) mm
+block at (101, 50, 15) mm
+the block made it across
+exit 0

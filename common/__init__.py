@@ -81,7 +81,7 @@ async def wait_ready(robot: RobotClient, world: str = "sim-world", timeout_s: fl
                 # the client's own resource list can lag the machine status; scripts look resources up in it
                 await robot.refresh()
                 known = {n.name for n in robot.resource_names}
-                pending = [n for n in need if n not in known]
+                pending = [n for n in (world, *need) if n not in known]
             if not pending:
                 return
             raise RuntimeError("not ready: " + ", ".join(pending))

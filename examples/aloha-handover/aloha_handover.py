@@ -25,6 +25,7 @@ BLOCK = "block"
 BLOCK_MM = 30
 MIDDLE_MM = (0, 50)  # where the left arm sets the block down
 RIGHT_MM = (100, 50)  # where the right arm sets it down
+LEFT_CLEAR_MM = (-200, 150, 250)  # where the left gripper waits while the right arm works
 ABOVE_MM = 100  # approach and retreat height above the grasp
 GRASP_MM = BLOCK_MM / 2  # the Lite6 gripper's grip point at the block's centre
 
@@ -64,7 +65,8 @@ async def handover(world: World, grippers: dict[str, Gripper], motion: MotionCli
     print(f"block at ({x:.0f}, {y:.0f}) mm")
     await pick("left", x, y)
     await place("left", *MIDDLE_MM)
-    await move("left", x, y, GRASP_MM + ABOVE_MM, "back to its side")  # out of the right arm's way
+    # out of the right arm's way: the Lite6 grippers' planning boxes are wide, so further back than MuJoCo's
+    await move("left", *LEFT_CLEAR_MM, "back to its side")
     x, y, z = await block_mm()
     print(f"left arm set it down at ({x:.0f}, {y:.0f}, {z:.0f}) mm")
     await pick("right", x, y)

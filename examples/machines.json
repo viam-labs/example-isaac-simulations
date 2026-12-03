@@ -35,6 +35,11 @@
       "machine_id": "175c6f62-a74a-4728-8ad7-a1310dc27f80",
       "config": "examples/mobile-nav/rover-nav.json",
       "env": "MOBNAV"
+    },
+    "rail-tending": {
+      "machine_id": "fd45d08a-352f-4d4e-9026-a04c1f7b5181",
+      "config": "examples/rail-tending/rail-tending.json",
+      "env": "RAIL"
     }
   }
 }
