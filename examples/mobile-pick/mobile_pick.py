@@ -7,18 +7,23 @@ Usage: uv run python examples/mobile-pick/mobile_pick.py <machine address> <api 
 Differences from the MuJoCo script: the robot is Isaac's RidgebackFranka (a holonomic base with a Franka
 Panda) instead of a Husky with a UR5e. Its base pose is in the frame system (the base-joints arm), so
 every motion.move plans in the world frame; MuJoCo's base frame stays at the spawn pose, so its script
-converts everything into the Husky's frame with odometry first. The drive is the same: forward 2000 mm,
-pick, back 400 mm, spin 90 degrees left, forward 2000 mm, place.
+converts everything into the Husky's frame with odometry first. The route is the same (forward 2000 mm,
+pick, back 400 mm, turn 90 degrees left, forward 2000 mm, place), but each leg drives to its end pose closed
+loop on the odometry with the base's SetVelocity: the motion planner moves the base's x / y / yaw joints too
+when it reaches for the block (they are in the gripper's frame chain), so legs measured from wherever the
+base stopped would drift.
 """
 
 import asyncio
+import math
 import sys
+import time
 from pathlib import Path
 
 from viam.components.base import Base
 from viam.components.gripper import Gripper
 from viam.components.movement_sensor import MovementSensor
-from viam.proto.common import GeometriesInFrame, Geometry, Pose, PoseInFrame, RectangularPrism, Transform, Vector3, WorldState
+from viam.proto.common import Geometry, Pose, Vector3, PoseInFrame, RectangularPrism, Transform, Vector3, WorldState
 from viam.services.motion import MotionClient
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
@@ -33,9 +38,11 @@ TABLES = {  # centre, size (mm)
 TABLE_TOP_MM = 450
 PLACE_MM = (-2780, 1600)  # on table B, 250 mm in from its near edge
 SPEED_MM_S = 300
-TO_TABLE_A_MM = 2000  # the Ridgeback's front (480 mm ahead of its centre) stops 50 mm short of table A
-BACK_UP_MM = 400  # then the arm clears table A while the base turns
-TO_TABLE_B_MM = 2000
+# base poses (x, y mm, heading deg counter-clockwise from world +x): MuJoCo's legs from the spawn facing +y
+AT_TABLE_A = (0, 2000, 90)  # forward 2000: the Ridgeback's front (480 mm ahead of its centre) 50 mm short of table A
+BACKED_UP = (0, 1600, 90)  # back 400, so the arm clears table A while the base turns
+TURNED = (0, 1600, 180)  # 90 degrees left
+AT_TABLE_B = (-2000, 1600, 180)  # forward 2000
 ABOVE_MM = 100
 THETA_DEG = 0  # the hand's twist about the vertical, tool pointing down
 HELD = Transform(  # the held block, centred on the grip point, a little smaller than the block
@@ -50,19 +57,47 @@ def on_table_b(x: float, y: float, z: float) -> bool:
     return abs(x - cx) < (sx - BLOCK_MM) / 2 and abs(y - cy) < (sy - BLOCK_MM) / 2 and abs(z - (TABLE_TOP_MM + BLOCK_MM / 2)) < 5
 
 
-async def mobile_pick(world: World, base: Base, odometry: MovementSensor, gripper: Gripper, motion: MotionClient):
-    tables = [
-        Geometry(center=Pose(x=c[0], y=c[1], z=c[2], o_z=1), box=RectangularPrism(dims_mm=Vector3(x=s[0], y=s[1], z=s[2])), label=name)
-        for name, (c, s) in TABLES.items()
-    ]  # also obstacle components; listed here so the planner keeps the held block clear of them too
+def wrap(deg: float) -> float:
+    return (deg + 180.0) % 360.0 - 180.0
 
+
+async def pose_of(odometry: MovementSensor) -> tuple[float, float, float]:
+    r = await odometry.get_readings()
+    p = r["sim_position_m"]
+    return p["x"] * 1000, p["y"] * 1000, float(r["yaw_deg"])
+
+
+async def drive_to(base: Base, odometry: MovementSensor, goal: tuple[float, float, float], timeout_s: float = 60) -> None:
+    """Drive the holonomic base to a world pose, closed loop on the odometry (SetVelocity: linear.y is forward,
+    linear.x right, angular.z left)."""
+    gx, gy, gh = goal
+    deadline = time.monotonic() + timeout_s
+    try:
+        while True:
+            x, y, h = await pose_of(odometry)
+            dx, dy, dh = gx - x, gy - y, wrap(gh - h)
+            if math.hypot(dx, dy) < 5 and abs(dh) < 0.5:
+                return
+            if time.monotonic() > deadline:
+                raise RuntimeError(f"drive to {goal} timed out at ({x:.0f}, {y:.0f}, {h:.0f})")
+            c, s = math.cos(math.radians(h)), math.sin(math.radians(h))
+            forward, left = dx * c + dy * s, -dx * s + dy * c  # the error in the base's axes
+            scale = min(1.0, SPEED_MM_S / max(1e-6, math.hypot(forward, left) * 1.5))
+            await base.set_velocity(Vector3(x=-left * 1.5 * scale, y=forward * 1.5 * scale), Vector3(z=max(-45, min(45, 2 * dh))))
+            await asyncio.sleep(0.05)
+    finally:
+        await base.stop()
+
+
+async def mobile_pick(world: World, base: Base, odometry: MovementSensor, gripper: Gripper, motion: MotionClient):
     async def block_mm() -> tuple[float, float, float]:
         position, _ = await world.prop_pose(BLOCK)
         x, y, z = (v * 1000 for v in position)
         return x, y, z
 
     async def move(x: float, y: float, z: float, step: str, held: bool = False) -> None:
-        state = WorldState(obstacles=[GeometriesInFrame(reference_frame="world", geometries=tables)], transforms=[HELD] if held else [])
+        # the tables are obstacle components, which the planner already keeps the arm and held block clear of
+        state = WorldState(transforms=[HELD] if held else [])
         if not await motion.move(component_name="gripper", destination=down(x, y, z, THETA_DEG), world_state=state):
             raise RuntimeError(f"motion.move failed: {step}")
 
@@ -74,7 +109,7 @@ async def mobile_pick(world: World, base: Base, odometry: MovementSensor, grippe
     await world.reset()
     await gripper.open()
     await where("start")
-    await base.move_straight(TO_TABLE_A_MM, SPEED_MM_S)
+    await drive_to(base, odometry, AT_TABLE_A)
     await where("at table A")
     x, y, z = await block_mm()
     print(f"block at ({x:.0f}, {y:.0f}, {z:.0f}) mm")
@@ -85,9 +120,10 @@ async def mobile_pick(world: World, base: Base, odometry: MovementSensor, grippe
     if not (await gripper.is_holding_something()).is_holding_something:
         raise RuntimeError("the gripper is not holding the block")
     await move(x, y, z + ABOVE_MM, "lift the block", held=True)
-    await base.move_straight(-BACK_UP_MM, SPEED_MM_S)
-    await base.spin(90, 45)  # left: now facing world -x
-    await base.move_straight(TO_TABLE_B_MM, SPEED_MM_S)
+    await where("after the pick")
+    await drive_to(base, odometry, BACKED_UP)
+    await drive_to(base, odometry, TURNED)  # left: now facing world -x
+    await drive_to(base, odometry, AT_TABLE_B)
     await where("at table B")
     x, y = PLACE_MM
     z = TABLE_TOP_MM + BLOCK_MM / 2

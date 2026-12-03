@@ -1,0 +1,9 @@
+start: base at (0, 0) mm, yaw 90 deg
+at table A: base at (-0, 1998) mm, yaw 90 deg
+block at (0, 2780, 466) mm
+after the pick: base at (538, 2029) mm, yaw 126 deg
+at table B: base at (-1998, 1600) mm, yaw 180 deg
+block at (-2835, 1642, 466) mm
+the block is on table B
+exit 0
+wall time 23 s
