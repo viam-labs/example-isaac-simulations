@@ -1,0 +1,13 @@
+  end of the lap: SLAM (207, 6, 23 deg), truth (3, -20, 1 deg)
+map: rover-pen saved after a 132 s lap
+RuntimeError: SLAM did not localize at the spawn: pose x: 210.77472186200302
+y: 34.569218628952427
+o_z: 1
+theta: 17.859946233069426
+
+RuntimeError: SLAM did not localize at the spawn: pose x: 210.77472186200302
+y: 34.569218628952427
+o_z: 1
+theta: 17.859946233069426
+
+exit 1

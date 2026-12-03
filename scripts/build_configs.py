@@ -582,8 +582,14 @@ def rover_cell(nav: bool) -> dict:
                                   "attributes": {"navigation": "nav"}})
         cfg["services"] += [
             {"name": "slam", "api": "rdk:service:slam", "model": "viam-labs:nav-stack:slam",
-             "attributes": {"base": "rover", "movement_sensor": "odometry", "lidar": "lidar", "movement_sensor_yaw_deg": 0,
+             "attributes": {"base": "rover", "movement_sensor": "odometry", "movement_sensor_yaw_deg": 0,
+                            # Isaac's lidar reports x-forward points, as nav-stack expects; left to the frame
+                            # system, nav-stack turns Viam's y-forward mount into its x-forward one and the scans
+                            # come out a quarter turn off the odometry
+                            "lidars": [{"name": "lidar", "mount": {"x": 0, "y": 0, "z": 0.15, "theta": 0}}],
                             "mode": "mapping", "maps_dir": "/tmp/nav-maps", "active_map": "rover-pen",
+                            # map from scans taken at full stops (nav-stack's advice for point-cloud lidars)
+                            "map_when_still": True,
                             # the Jetbot serves no geometry, so its size is given here
                             "footprint_length_m": 0.18, "footprint_width_m": 0.15}},
             {"name": "nav", "api": "rdk:service:navigation", "model": "viam-labs:nav-stack:navigation",

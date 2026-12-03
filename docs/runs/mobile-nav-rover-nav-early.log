@@ -1,0 +1,9 @@
+2026-12-03 10:03:28,725		[33;31mERROR[0m	viam.robot.client (client.py:288)	Unable to establish a connection to the machine. Ensure the machine is online and reachable and try again.	
+waiting for the machine to come online
+waiting for the simulation to boot (ResourceNotFoundError)
+waiting for the simulation to boot (not ready: nav, odometry, lidar, slam)
+waiting for the simulation to boot (not ready: nav, nav-view, slam)
+map: rover-pen saved after a 106 s lap
+goal: succeeded in 26 s, goal NOT reached (rover at (318, 1110) mm, 318 mm off)
+the rover did not reach the goal
+exit 1

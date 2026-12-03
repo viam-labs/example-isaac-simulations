@@ -424,11 +424,22 @@
       "attributes": {
         "base": "rover",
         "movement_sensor": "odometry",
-        "lidar": "lidar",
         "movement_sensor_yaw_deg": 0,
+        "lidars": [
+          {
+            "name": "lidar",
+            "mount": {
+              "x": 0,
+              "y": 0,
+              "z": 0.15,
+              "theta": 0
+            }
+          }
+        ],
         "mode": "mapping",
         "maps_dir": "/tmp/nav-maps",
         "active_map": "rover-pen",
+        "map_when_still": true,
         "footprint_length_m": 0.18,
         "footprint_width_m": 0.15
       }
