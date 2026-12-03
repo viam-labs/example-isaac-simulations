@@ -251,7 +251,7 @@ async def main() -> None:
     parser = base_parser(__doc__)
     parser.add_argument("--vision", choices=list(TRACKERS), default="shapes")
     args = parser.parse_args()
-    async with await connect(args) as robot:
+    async with await connect(args, need=(ARM, GRIPPER, CAMERA, *TRACKERS.values())) as robot:
         world = Generic.from_robot(robot, WORLD)
         gripper = Gripper.from_robot(robot, GRIPPER)
         cell = Cell(world, Arm.from_robot(robot, ARM), gripper, MotionClient.from_robot(robot, "builtin"),

@@ -303,7 +303,7 @@ GANTRY_PACKAGE = {
     "name": "isaac-example-gantry",
     "package": "e497f37c-0f94-45d3-9ed8-abee2497fc07/isaac-example-gantry",
     "type": "archive",
-    "version": "0.0.2",
+    "version": "0.0.3",
 }
 G_RED, G_BLUE = (0.8, 0.2, 0.2), (0.2, 0.35, 0.8)
 
@@ -338,6 +338,8 @@ def gantry_sort() -> dict:
             "world": "sim-world", "arm": "gantry",
             "joint_names": ["left_finger_joint", "right_finger_joint"],
             "open_position": 0.045, "closed_position": 0.0,
+            # the default 2000/100 squeezes too softly to lift a 0.3 kg block: it stays on the table
+            "drive_stiffness": 50000, "drive_damping": 1000,
         },
     }
     cfg = assemble(

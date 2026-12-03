@@ -1,0 +1,41 @@
+# Drafts for viam-modules/viam-isaac-sim (not filed)
+
+Found while building these examples on `viam-labs:isaac-sim` 0.0.7-rc4 in the simulation sandbox.
+
+## 1. Swapping an arm's `asset` under the same name keeps the old prim
+
+Change `pick-arm` from `"asset": "lite6"` to `"asset": "ur5e"` on a running machine. The arm fails to build:
+`arm joints ['shoulder_pan_joint', …] not found in articulation dof_names: ['joint1', …]`. `/World/pick_arm` still
+holds the Lite6. Only a module (sim) restart clears it. Expected: respawn, or the same "requires restarting the
+module" warning the world logs for world changes.
+
+## 2. UR5e + Robotiq 2F-85 stalls on folded descents at 60 deg/s
+
+Repro (no motion service, no props in the way), `max_joint_deg_s: 60`, `max_joint_deg_s2: 120`:
+
+```
+MoveToJointPositions [-200.3, -98.6, 132.5, -124.0, -90, 239.7]
+MoveToJointPositions [-200.3, -84.8, 140.05, -145.2, -90, 239.7]
+→ TimeoutError … stuck joints: j3: at -105.9 want -145.2, j4: at -93.5 want -90.0
+```
+
+wrist_1 is driven the wrong way while the shoulder lowers, the hand tilts about 36 deg and the fingertips land on
+a table 5 mm above the floor. At 30/60 the same two commands reach the target to 0.01 deg. `dynamics_metadata`:
+wrist max_effort 28 N·m, drive_damping wrist_2 3.5 and wrist_3 0.25 against stiffness 225781/57300. After a
+stall, wrist joints have been read at 43.9 rad and 5630 deg (wound up), and every later plan is refused for joint
+limits.
+
+## 3. The 2F-85 opens along the gripper frame's y
+
+`GetGeometries` serves the jaw box as 36 x 146 x 153 mm (146 along y). Consumers that assume x (for example
+`viam-labs:grasp-pose` with `opening_axis: "x"`, which is what the MuJoCo examples use) grasp 40 x 80 blocks
+across the 80 mm side. Worth a line in the README next to the TCP offset.
+
+## 4. Feature gaps for the remaining MuJoCo examples
+
+- A suction gripper (Robotiq ePick): `vision-pick-suction`, MuJoCo `gantry-sort`, `conveyor-pick`, `depalletize`.
+- A `gantry` API model. A URDF with prismatic joints loaded as an `arm` already works (see
+  `assets/gantry/gantry.urdf` here), but scripts that use `Gantry.move_to_position` cannot.
+- A `force_torque` sensor (`ur5e-pick`'s `wrist-ft`).
+- Coloured obstacles in the 3D scene: fixed props published to the store are drawn under the grey of a coincident
+  `rdk:builtin:obstacle`.

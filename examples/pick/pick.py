@@ -37,7 +37,7 @@ async def main() -> int:
     cell = CELLS[args.cell]
     surface = cell["surface_mm"]
 
-    robot = await connect(args)
+    robot = await connect(args, need=("pick-arm", "pick-gripper"))
     try:
         world = World(robot)
         gripper = Gripper.from_robot(robot, "pick-gripper")

@@ -136,7 +136,7 @@ async def main() -> None:
     parser = base_parser(__doc__)
     parser.add_argument("--direct", action="store_true", help="joint moves on the gantry instead of the motion service")
     args = parser.parse_args()
-    async with await connect(args) as robot:
+    async with await connect(args, need=(GANTRY, GRIPPER)) as robot:
         world = Generic.from_robot(robot, WORLD)
         gripper = Gripper.from_robot(robot, GRIPPER)
         cell = Cell(world, Arm.from_robot(robot, GANTRY), gripper, MotionClient.from_robot(robot, "builtin"), args.direct)

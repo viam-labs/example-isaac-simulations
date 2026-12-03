@@ -10,8 +10,8 @@ Component names match the MuJoCo cells, so the MuJoCo scripts port with few chan
 | Cell | Configs | Script | Status |
 |---|---|---|---|
 | [pick](examples/pick/) | `lite6-pick.json`, `ur5e-pick.json` | `pick.py` | verified |
-| [vision-pick](examples/vision-pick/) | `vision-pick.json` | `vision_pick.py` | TODO-STATUS |
-| [gantry-sort](examples/gantry-sort/) | | | pending: needs a suction gripper and gantry in `viam-labs:isaac-sim` (upstream PR) |
+| [vision-pick](examples/vision-pick/) | `vision-pick.json` | `vision_pick.py` | verified: 8/8 blocks in the right bin with `--vision shapes` (241 s) and `--vision pointcloud` (236 s) |
+| [gantry-sort](examples/gantry-sort/) | `gantry-sort.json` | `gantry_sort.py` | verified: 8/8 blocks in their bins (28.7 s, motion service). The gantry is a URDF arm with a two-finger hand standing in for the ePick |
 
 How these differ from the MuJoCo cells: [docs/differences-from-mujoco.md](docs/differences-from-mujoco.md).
 Starting, stopping and billing: [docs/sandbox.md](docs/sandbox.md).
@@ -70,8 +70,9 @@ MuJoCo's.
 
 - Changing the world's attributes (props) or swapping an arm's asset needs a simulation restart.
 - A simulation stops after at most 60 minutes with no arm moving.
-- There is no force-torque sensor, suction gripper or gantry in `viam-labs:isaac-sim` yet, so `ur5e-pick` has no
-  `wrist-ft` and `vision-pick-suction` and `gantry-sort` are not ported.
+- There is no force-torque sensor, suction gripper or gantry model in `viam-labs:isaac-sim` yet, so `ur5e-pick` has no
+  `wrist-ft`, `vision-pick-suction` is not ported, and `gantry-sort` uses a URDF gantry (an arm component) with a
+  two-finger hand instead of a `gantry` component with an ePick.
 - Tables and bins draw as grey obstacles in the 3D scene.
 
 The full list is in [docs/differences-from-mujoco.md](docs/differences-from-mujoco.md).

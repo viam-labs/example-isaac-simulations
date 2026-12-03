@@ -614,7 +614,9 @@
           "right_finger_joint"
         ],
         "open_position": 0.045,
-        "closed_position": 0.0
+        "closed_position": 0.0,
+        "drive_stiffness": 50000,
+        "drive_damping": 1000
       }
     },
     {
@@ -653,7 +655,7 @@
       "name": "isaac-example-gantry",
       "package": "e497f37c-0f94-45d3-9ed8-abee2497fc07/isaac-example-gantry",
       "type": "archive",
-      "version": "0.0.2"
+      "version": "0.0.3"
     }
   ]
 }

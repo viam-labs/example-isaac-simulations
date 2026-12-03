@@ -21,7 +21,8 @@ def parser(description: str) -> argparse.ArgumentParser:
     return ap
 
 
-async def connect(args) -> RobotClient:
+async def connect(args, need: tuple[str, ...] = ()) -> RobotClient:
+    """Connect, then wait until the sim is up and every resource in `need` exists and is ready."""
     opts = RobotClient.Options.with_api_key(api_key=args.api_key, api_key_id=args.api_key_id)
     opts.dial_options = DialOptions.with_api_key(args.api_key, args.api_key_id)
     opts.dial_options.timeout = 60
@@ -35,11 +36,11 @@ async def connect(args) -> RobotClient:
             await asyncio.sleep(10)
     else:
         raise ConnectionError(f"could not reach {args.address}; is the simulation running?")
-    await wait_ready(robot)
+    await wait_ready(robot, need=need)
     return robot
 
 
-async def wait_ready(robot: RobotClient, world: str = "sim-world", timeout_s: float = 600) -> None:
+async def wait_ready(robot: RobotClient, world: str = "sim-world", timeout_s: float = 600, need: tuple[str, ...] = ()) -> None:
     """Wait until Isaac has booted: the world answers `status`, and the machine has every resource it
     is configured with. A sim that just started, or whose world config just changed, takes a minute or two."""
     deadline = asyncio.get_running_loop().time() + timeout_s
@@ -54,6 +55,8 @@ async def wait_ready(robot: RobotClient, world: str = "sim-world", timeout_s: fl
                 r.name.name for r in status.resources
                 if r.state != ResourceStatus.STATE_READY and r.name.type in ("component", "service")
             )
+            present = {r.name.name for r in status.resources}
+            pending += [n for n in need if n not in present]
             if not pending:
                 return
             raise RuntimeError("not ready: " + ", ".join(pending))
