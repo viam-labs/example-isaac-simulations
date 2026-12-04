@@ -56,3 +56,12 @@ Start now: 2 (sensors, starting with `range_sensor` and `force_torque`), then 1 
 - Implementation goes to Sonnet agents, one worktree each, at most two at a time.
 - Sandbox tests run one sim at a time (the org's start rate limit), from the main session.
 - No local Isaac runs.
+
+## Status (2026-12-04)
+
+- Opened and tested in Isaac (sandbox, `viam module reload-local`), adversarial review fixed, CI green:
+  - #59 range_sensor: https://github.com/viam-modules/viam-isaac-sim/pull/59
+  - #60 force_torque: https://github.com/viam-modules/viam-isaac-sim/pull/60
+  - #61 native surface-gripper suction, stacked on #58: https://github.com/viam-modules/viam-isaac-sim/pull/61
+- Cloud `viam module reload` hung on 12-04. Use `git archive` → `make module.tar.gz` → `viam module reload-local --no-build`.
+- Next, in order: photo_eye + scale (item 2), arm mounting (5), prismatic initial pose (7), bases (4), spawner (3). ALOHA/TIAGo wait on licenses; belts wait on Avery.
