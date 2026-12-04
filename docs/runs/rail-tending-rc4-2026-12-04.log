@@ -1,0 +1,11 @@
+[2m2026-12-04T16:15:11.156086Z[0m [31mERROR[0m [2mviam_rust_utils::rpc::dial[0m[2m:[0m Error processing call response: status: NotFound, message: "requestID=bd4f1e48e88bf497e8bbd94e573ad6f6: rpc error: code = NotFound desc = host appears to be offline; ensure machine is online and try again", details: [], metadata: MetadataMap { headers: {} }
+[2m2026-12-04T16:15:11.156166Z[0m [31mERROR[0m [2mviam_rust_utils::rpc::dial[0m[2m:[0m Unable to establish webrtc connection due to error: [Couldn't connect to peer with error status: NotFound, message: "requestID=bd4f1e48e88bf497e8bbd94e573ad6f6: rpc error: code = NotFound desc = host appears to be offline; ensure machine is online and try again", details: [], metadata: MetadataMap { headers: {} }]. Attempting direct connection.
+2026-12-04 09:15:11,157		[33;36mINFO[0m	viam.rpc.dial (dial.py:386)	Connecting to socket: /tmp/proxy-n9IMrJId.sock	
+2026-12-04 09:15:11,191		[33;31mERROR[0m	viam.robot.client (client.py:288)	Unable to establish a connection to the machine. Ensure the machine is online and reachable and try again.	
+waiting for the machine to come online
+2026-12-04 09:15:22,354		[33;36mINFO[0m	viam.rpc.dial (dial.py:386)	Connecting to socket: /tmp/proxy-Ug5ZEEyT.sock	
+waiting for the simulation to boot (ResourceNotFoundError)
+waiting for the simulation to boot (not ready: sim-world)
+part 1: parts1 -> A FAILED: (<Status.UNKNOWN: 2>, 'all IK solutions failed constraints. Failures: { self-collision constraint: violation between arm:shoulder_link and arm:upper_arm_link geometries: 58.08% }, { self-collision constraint: violation between arm:forearm_link and arm:upper_arm_link geometries: 32.95% },', None)
+0/4 parts on the outfeed in 2 s; rail travel 0.3 m
+exit 1

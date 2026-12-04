@@ -8,8 +8,9 @@ cell.
 - [`rail_tending.py`](rail_tending.py): the task script.
 
 **Status: built, not passing.** The cell boots and draws in Isaac (3D scene not captured), and the arm reaches
-the parts table's transit pose. Plans time out near the parts table (with mesh planning geometry; cause open) in the
-motion service's CBiRRT planner (see the main README's [terms](../../README.md#example-isaac-simulations)).
+the parts table's transit pose. The task script's first transfer then fails planning: the motion service reports
+self-collision between the UR5e's shoulder, upper arm and forearm shapes from this URDF, and probe moves near the
+parts table time out in the CBiRRT planner (see the main README's [terms](../../README.md#example-isaac-simulations)).
 
 ## How this cell differs from MuJoCo's
 
@@ -25,8 +26,10 @@ third-party meshes are needed, and it looks simpler than the real one:
 - `gripper` is the module's Robotiq 2F-85 on the URDF's `wrist_3_link` (tool point 134 mm past the flange).
 - Each machine is one obstacle (`machine-a`, `machine-b`): a base and four walls. MuJoCo has a separate obstacle for
   each.
-- The script moves the arm to a tool-down home pose first. The module's `initial_joint_positions_deg` is for its
-  known arms only, and from the URDF's zero pose (arm straight out) the first plan timed out.
+- The config gives `arm` `initial_joint_positions_deg` (the tool-down home pose). On 0.0.7-rc4 the module ignores it
+  for an arm that shares a robot, so the arm boots straight out and the script moves it home first;
+  [viam-isaac-sim#56](https://github.com/viam-modules/viam-isaac-sim/pull/56) makes it boot there (tested with
+  `viam module reload`).
 
 ## Run
 
@@ -59,8 +62,11 @@ runs, not logged:
 - With the default box planning geometry, the move over part 1 fails at once: `self-collision constraint:
   violation between arm:shoulder_link and arm:upper_arm_link: 61.65%`. The box fitted around each link's
   primitive shapes is much bigger than the shapes, and the shoulder's and upper arm's boxes overlap in most poses.
-- With `planning_geometry: "mesh"` (each shape's hull, now in the config), that error is gone and one of four test
-  moves near the parts table planned (1.1 s). The other three still timed out after 60 s.
+- With `planning_geometry: "mesh"` (each shape's hull, now in the config), that error was gone for the probe moves,
+  and one of four probe moves near the parts table planned (1.1 s). The other three timed out after 60 s.
+- But the task script's first transfer still fails at once with the self-collision error (58% shoulder / upper
+  arm, plus forearm / upper arm), on 0.0.7-rc4 ([log](../../docs/runs/rail-tending-rc4-2026-12-04.log)) and on the
+  #55 + #56 + #58 build ([log](../../docs/runs/rail-tending-pr56.log)) alike.
 
 MuJoCo's own cell lands about 88% of transfers, because RDK executes a combined rail-and-arm plan one component at a
 time. Next: give the URDF fewer, smaller collision shapes near each joint and re-run the probe. Moving the
