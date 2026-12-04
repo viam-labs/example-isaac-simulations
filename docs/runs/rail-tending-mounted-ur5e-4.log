@@ -1,0 +1,11 @@
+2026-12-04 13:40:09,499		[33;36mINFO[0m	viam.rpc.dial (dial.py:386)	Connecting to socket: /tmp/proxy-Srmh9bco.sock	
+part 1: parts1 -> A in 81 s, on its slot (1 mm), rail 0.5 m
+part 1: A -> B in 16 s, on its slot (2 mm), rail 0.7 m
+part 2: parts2 -> A in 37 s, on its slot (1 mm), rail 0.8 m
+part 1: B -> out1 in 29 s, on its slot (5 mm), rail 1.7 m
+part 2: A -> B in 29 s, on its slot (1 mm), rail 2.1 m
+part 3: parts3 -> A in 39 s, on its slot (1 mm), rail 0.7 m
+part 2: B -> out2 in 42 s, on its slot (18 mm), rail 1.7 m
+part 3: A -> B FAILED: (<Status.UNKNOWN: 2>, 'error moving component arm to inputs [[-1.5707671642303467 -0.5427260398864746 0.7236972451210022 1.3905364274978638 -4.712396144866943 6.283188819885254]]: joint 5 needs to be within range [-360, 360.00014662169605] and cannot be moved to 360.0002012632094', None)
+2/4 parts on the outfeed in 299 s; rail travel 9.1 m
+exit 1

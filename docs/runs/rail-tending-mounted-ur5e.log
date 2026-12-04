@@ -1,0 +1,7 @@
+2026-12-04 12:59:35,514		[33;36mINFO[0m	viam.rpc.dial (dial.py:386)	Connecting to socket: /tmp/proxy-GjJd2ohd.sock	
+part 1: parts1 -> A in 27 s, on its slot (1 mm), rail 0.4 m
+part 1: A -> B in 25 s, on its slot (4 mm), rail 1.2 m
+part 2: parts2 -> A in 37 s, on its slot (1 mm), rail 1.6 m
+part 1: B -> out1 FAILED: (<Status.UNKNOWN: 2>, "error moving component arm to inputs [[-2.2669742977840914 -1.091289318893568 1.6959828264262107 -2.1754903121903397 -1.5707963702997136 2.445414790501543]]: rpc error: code = Unknown desc = TimeoutError - arm arm did not converge on final waypoint 1/1 within 30.0s (stuck joints: j3: at -99.3 want -124.6) - file_name='/root/.viam/packages-local/data/module/synthetic-isaac-sim-0_0_1/src/isaac_module/models/arm.py' func_name='move_through_joint_positions' line_num=529", None)
+0/4 parts on the outfeed in 169 s; rail travel 5.1 m
+exit 1
