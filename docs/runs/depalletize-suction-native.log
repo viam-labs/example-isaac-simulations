@@ -1,0 +1,27 @@
+2026-12-04 11:02:16,238		[33;36mINFO[0m	viam.rpc.dial (dial.py:386)	Connecting to socket: /tmp/proxy-e4JVdtRI.sock	
+carton_1 (top layer) at (410, -130, 294) mm
+  on the conveyor: (-550, 1, 510) mm
+carton_2 (top layer) at (410, 0, 294) mm
+  on the conveyor: (-550, 0, 510) mm
+carton_3 (top layer) at (410, 130, 294) mm
+  on the conveyor: (-550, 1, 510) mm
+carton_4 (top layer) at (590, -130, 294) mm
+  on the conveyor: (-550, 1, 510) mm
+carton_5 (top layer) at (590, 0, 294) mm
+  on the conveyor: (-548, -3, 510) mm
+carton_6 (top layer) at (590, 130, 294) mm
+  on the conveyor: (-550, -1, 510) mm
+carton_7 (bottom layer) at (410, -130, 194) mm
+  on the conveyor: (-550, -0, 510) mm
+carton_8 (bottom layer) at (410, -0, 194) mm
+  on the conveyor: (-550, -1, 510) mm
+carton_9 (bottom layer) at (410, 130, 194) mm
+  on the conveyor: (-550, -1, 510) mm
+carton_10 (bottom layer) at (590, -130, 194) mm
+  on the conveyor: (-550, 1, 510) mm
+carton_11 (bottom layer) at (590, 0, 194) mm
+  on the conveyor: (-550, 1, 510) mm
+carton_12 (bottom layer) at (590, 130, 194) mm
+  on the conveyor: (-550, -1, 510) mm
+all 12 cartons on the conveyor
+exit 0
