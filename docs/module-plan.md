@@ -65,3 +65,18 @@ Start now: 2 (sensors, starting with `range_sensor` and `force_torque`), then 1 
   - #61 native surface-gripper suction, stacked on #58: https://github.com/viam-modules/viam-isaac-sim/pull/61
 - Cloud `viam module reload` hung on 12-04. Use `git archive` → `make module.tar.gz` → `viam module reload-local --no-build`.
 - Next, in order: photo_eye + scale (item 2), arm mounting (5), prismatic initial pose (7), bases (4), spawner (3). ALOHA/TIAGo wait on licenses; belts wait on Avery.
+
+## Status (2026-12-04, later)
+
+All tested in Isaac through `viam module reload-local`, adversarial review fixed, CI green:
+
+| PR | What | Isaac result |
+|---|---|---|
+| #62 (on #56) | prismatic initial pose | rail boots at 1300 mm, returns after reset |
+| #63 | shared world-reset hook (before/after, user vs internal) | used by #64/#65 tests |
+| #64 | scale | 0.03 kg block reads 0.030; stable; tare; survives reconfigure |
+| #65 (on #59) | photo_eye | world beam counts fast passes; beam on a moving prop tracks it |
+| #66 | mount a known arm (mount_prim) | rail + UR5e: up to 7 transfers, 2/4 parts out; wheeled-base mount refused (broke the base) |
+| #67 | wheeled bases: wheels per side, jackal, closed loop, ackermann, footprint | Jackal Spin(90)=89.1°, MoveStraight(300)=301 mm, ackermann clamp |
+
+In progress: spawner (stacked on #63). Still blocked: ALOHA/TIAGo (downloading robot files needs Brandon's OK; licenses BSD-3 / Apache-2.0), belts (Avery). Known module issue seen in every UR5e cell: wrist joints stall at 30 deg/s.
