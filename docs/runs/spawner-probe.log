@@ -1,0 +1,7 @@
+2026-12-04 15:03:59,114		[33;36mINFO[0m	viam.rpc.dial (dial.py:386)	Connecting to socket: /tmp/proxy-xsCMHcCj.sock	
+readings {'active': 1.0, 'box_present': True, 'enabled': True, 'interval_seconds': 1.0, 'paused': False, 'pool_exhausted': False, 'seconds_until_next': 0.0, 'spawned': 2.0}
+parcels {'parcels': [{'size': [0.05150849173924502, 0.056509344730398536, 0.05072436286667543], 'name': 'feed_0', 'mass_kg': 0.15358820043066893, 'class': 'small', 'pose': {'orientation_wxyz': [0.9999846816062927, -8.22676156531088e-05, -6.758731615263969e-06, 0.005533428862690926], 'position': [0.5999979972839355, 0.3000085651874542, 0.0253603495657444]}}]}
+feed_0 pose z 0.0254
+after despawn+interval {'spawned': 3.0, 'active': 1.0, 'pool_exhausted': False, 'box_present': True}
+after user reset {'spawned': 1.0, 'active': 1.0}
+parcels after reset {'parcels': [{'size': [0.05150849173924502, 0.056509344730398536, 0.05072436286667543], 'name': 'feed_0', 'mass_kg': 0.15358820043066893, 'class': 'small', 'pose': {'orientation_wxyz': [0.9999998211860657, -4.679814537666971e-06, -8.002146932994947e-05, -0.0006217123591341078], 'position': [0.599991

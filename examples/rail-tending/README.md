@@ -7,7 +7,15 @@ cell.
 - [`rail-tending.json`](rail-tending.json): the cell.
 - [`rail_tending.py`](rail_tending.py): the task script.
 
-**Status: built, not passing.** The cell boots and draws in Isaac (3D scene not captured), and the arm reaches
+**Status: not passing on the released module; passes with two open module PRs.** On a test build with
+[viam-isaac-sim#66](https://github.com/viam-modules/viam-isaac-sim/pull/66) (a known `ur5e` mounted on a rail-only URDF,
+[`assets/rail/rail.urdf`](../../assets/rail/rail.urdf), archive package `isaac-example-rail` 0.0.1) and
+[#68](https://github.com/viam-modules/viam-isaac-sim/pull/68) (UR5e drive damping), the task put 4 of 4 parts on the
+outfeed twice, 540 s and 530 s ([log 1](../../docs/runs/rail-tending-mounted-damped-1.log),
+[log 2](../../docs/runs/rail-tending-mounted-damped-2.log)). With #66 alone the UR5e's underdamped wrist stalled
+mid-task every run (at best 2 of 4 parts). The config here moves to that setup once both PRs are released.
+
+On the released module (0.0.7-rc4), with the combined URDF below: the cell boots and draws in Isaac (3D scene not captured), and the arm reaches
 the parts table's transit pose. The task script's first transfer then fails planning: the motion service reports
 self-collision between the UR5e's shoulder, upper arm and forearm shapes from this URDF, and probe moves near the
 parts table time out in the CBiRRT planner (see the main README's [terms](../../README.md#example-isaac-simulations)).

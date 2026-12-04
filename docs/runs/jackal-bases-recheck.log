@@ -1,0 +1,10 @@
+reset: x=-0.901 y=0.900 yaw=-0.0
+after spin 90: x=-0.718 y=0.857 yaw=89.1
+after straight 300: x=-0.713 y=1.159 yaw=89.1
+A ended: (<Status.CANCELLED: 1>, 'context canceled', None)
+B running 0 s: x=-0.706 y=1.225 yaw=91.6
+B running 1.5 s (yaw should change): x=-0.682 y=1.205 yaw=104.9
+move after reset: (<Status.UNKNOWN: 2>, "RuntimeError - move was interrupted: the world was reset - file_name='/root/.
+after reset: x=-0.901 y=0.900 yaw=-0.0
+jetbot before: x=0.001 y=0.000 yaw=-0.4
+jetbot after straight 200: x=0.223 y=-0.002 yaw=-0.8

@@ -1,0 +1,15 @@
+2026-12-04 14:41:00,913		[33;36mINFO[0m	viam.rpc.dial (dial.py:386)	Connecting to socket: /tmp/proxy-Xlp2Kx3E.sock	
+part 1: parts1 -> A in 71 s, on its slot (1 mm), rail 0.7 m
+part 1: A -> B in 31 s, on its slot (1 mm), rail 0.9 m
+part 2: parts2 -> A in 66 s, on its slot (1 mm), rail 1.7 m
+part 1: B -> out1 in 43 s, on its slot (3 mm), rail 1.2 m
+part 2: A -> B in 38 s, on its slot (1 mm), rail 2.1 m
+part 3: parts3 -> A in 55 s, on its slot (4 mm), rail 1.6 m
+part 2: B -> out2 in 28 s, on its slot (2 mm), rail 1.4 m
+part 3: A -> B in 38 s, on its slot (1 mm), rail 2.1 m
+part 4: parts4 -> A in 54 s, on its slot (1 mm), rail 1.8 m
+part 3: B -> out3 in 35 s, on its slot (5 mm), rail 1.2 m
+part 4: A -> B in 38 s, on its slot (0 mm), rail 2.0 m
+part 4: B -> out4 in 25 s, on its slot (1 mm), rail 0.6 m
+4/4 parts on the outfeed in 540 s; rail travel 17.5 m
+exit 0
