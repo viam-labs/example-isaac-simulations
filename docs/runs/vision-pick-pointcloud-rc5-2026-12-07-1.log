@@ -1,0 +1,27 @@
+2026-12-07 13:13:49,955		[33;36mINFO[0m	viam.rpc.dial (dial.py:386)	Connecting to socket: /tmp/proxy-Obrky2A7.sock	
+survey 1: 2 seen, 6 missed, 7 spurious
+survey 2: 4 seen, 4 missed, 4 spurious
+survey 3: 8 seen, 0 missed, 0 spurious
+survey 4: 3 seen, 5 missed, 5 spurious
+survey 5: 6 seen, 1 missed, 0 spurious
+survey 6: 5 seen, 1 missed, 0 spurious
+survey 7: 4 seen, 1 missed, 0 spurious
+survey 8: 3 seen, 1 missed, 0 spurious
+survey 9: 0 seen, 3 missed, 2 spurious
+survey 10: 2 seen, 1 missed, 0 spurious
+survey 11: 1 seen, 1 missed, 0 spurious
+survey 12: 0 seen, 2 missed, 2 spurious
+  pick at (544, 245) failed: (<Status.UNKNOWN: 2>, 'all IK solutions failed constraints. Failures: { obstacle constraint: violation between object-1 and pick-gripper:pick-gripper geometries: 100.00% },', None)
+  pick at (551, 267) failed: (<Status.UNKNOWN: 2>, 'all IK solutions failed constraints. Failures: { obstacle constraint: violation between object-0 and pick-gripper:pick-gripper geometries: 100.00% },', None)
+stopping: 3 failures in a row
+10 picks; 6/8 blocks in the right bin in 269 s (pointcloud)
+detections: median 20.0 mm, 5.0 deg off; 26 missed, 20 spurious over 12 surveys
+  red_1: clear
+  blue_1: clear
+  red_2: table
+  blue_2: clear
+  red_3: clear
+  blue_3: clear
+  red_4: table
+  blue_4: clear
+FAILED: 6/8 blocks in the right bin (a pass needs all 8)

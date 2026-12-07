@@ -1,0 +1,30 @@
+[2m2026-12-07T20:09:17.124737Z[0m [31mERROR[0m [2mviam_rust_utils::rpc::dial[0m[2m:[0m Error processing call response: status: NotFound, message: "requestID=1578f6d4f96e8a6a1541260fae750dc5: rpc error: code = NotFound desc = host appears to be offline; ensure machine is online and try again", details: [], metadata: MetadataMap { headers: {} }
+[2m2026-12-07T20:09:17.124938Z[0m [31mERROR[0m [2mviam_rust_utils::rpc::dial[0m[2m:[0m Unable to establish webrtc connection due to error: [Couldn't connect to peer with error status: NotFound, message: "requestID=1578f6d4f96e8a6a1541260fae750dc5: rpc error: code = NotFound desc = host appears to be offline; ensure machine is online and try again", details: [], metadata: MetadataMap { headers: {} }]. Attempting direct connection.
+2026-12-07 13:09:17,125		[33;36mINFO[0m	viam.rpc.dial (dial.py:386)	Connecting to socket: /tmp/proxy-cGPD34rZ.sock	
+2026-12-07 13:09:17,162		[33;31mERROR[0m	viam.robot.client (client.py:288)	Unable to establish a connection to the machine. Ensure the machine is online and reachable and try again.	
+waiting for the machine to come online
+2026-12-07 13:09:28,900		[33;36mINFO[0m	viam.rpc.dial (dial.py:386)	Connecting to socket: /tmp/proxy-yiujsoy7.sock	
+waiting for the simulation to boot (ResourceNotFoundError)
+waiting for the simulation to boot (not ready: wrist-cam)
+waiting for the simulation to boot (not ready: object-grasps, objects, shape-grasps, shape-segments, shapes)
+survey 1: 6 seen, 2 missed, 0 spurious
+survey 2: 6 seen, 1 missed, 0 spurious
+survey 3: 6 seen, 0 missed, 0 spurious
+survey 4: 2 seen, 3 missed, 0 spurious
+survey 5: 3 seen, 2 missed, 0 spurious
+survey 6: 2 seen, 2 missed, 0 spurious
+survey 7: 2 seen, 1 missed, 0 spurious
+survey 8: 1 seen, 1 missed, 0 spurious
+survey 9: 1 seen, 0 missed, 0 spurious
+survey 10: 0 seen, 0 missed, 0 spurious
+9 picks; 8/8 blocks in the right bin in 196 s (shapes)
+detections: median 0.9 mm, 0.0 deg off; 12 missed, 0 spurious over 10 surveys
+colour right on 29/29 detections
+  red_1: red
+  blue_1: blue
+  red_2: red
+  blue_2: blue
+  red_3: red
+  blue_3: blue
+  red_4: red
+  blue_4: blue

@@ -1,0 +1,94 @@
+[2m2026-12-07T20:30:42.795656Z[0m [31mERROR[0m [2mviam_rust_utils::rpc::dial[0m[2m:[0m Error processing call response: status: NotFound, message: "requestID=ae1992adcd166fcb43ecb0829b8281e8: rpc error: code = NotFound desc = host appears to be offline; ensure machine is online and try again", details: [], metadata: MetadataMap { headers: {} }
+[2m2026-12-07T20:30:42.795859Z[0m [31mERROR[0m [2mviam_rust_utils::rpc::dial[0m[2m:[0m Unable to establish webrtc connection due to error: [Couldn't connect to peer with error status: NotFound, message: "requestID=ae1992adcd166fcb43ecb0829b8281e8: rpc error: code = NotFound desc = host appears to be offline; ensure machine is online and try again", details: [], metadata: MetadataMap { headers: {} }]. Attempting direct connection.
+2026-12-07 13:30:42,796		[33;36mINFO[0m	viam.rpc.dial (dial.py:386)	Connecting to socket: /tmp/proxy-qxvqJHXT.sock	
+2026-12-07 13:30:42,822		[33;31mERROR[0m	viam.robot.client (client.py:288)	Unable to establish a connection to the machine. Ensure the machine is online and reachable and try again.	
+waiting for the machine to come online
+2026-12-07 13:30:53,884		[33;36mINFO[0m	viam.rpc.dial (dial.py:386)	Connecting to socket: /tmp/proxy-KwW6GwOg.sock	
+waiting for the simulation to boot (ResourceNotFoundError)
+waiting for the simulation to boot (not ready: sim-world)
+carton_1 (top layer) at (410, -130, 294) mm
+  on the conveyor: (-550, 0, 510) mm
+carton_2 (top layer) at (410, 0, 294) mm
+  on the conveyor: (-550, -0, 510) mm
+carton_3 (top layer) at (410, 130, 294) mm
+  on the conveyor: (-550, 1, 510) mm
+carton_4 (top layer) at (590, -130, 294) mm
+  on the conveyor: (-549, -1, 510) mm
+carton_5 (top layer) at (590, 0, 294) mm
+2026-12-07 13:34:16,396		[33;31mERROR[0m	viam (__init__.py:34)	[ERROR] Uncaught exception	
+Traceback (most recent call last):
+  File "/home/shrews/viam/example-isaac-simulations/examples/depalletize/_suction_test.py", line 146, in <module>
+    asyncio.run(main())
+    ~~~~~~~~~~~^^^^^^^^
+  File "/home/shrews/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/home/shrews/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/shrews/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/asyncio/base_events.py", line 725, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/home/shrews/viam/example-isaac-simulations/examples/depalletize/_suction_test.py", line 136, in main
+    missed = await depalletize(World(robot), gripper, MotionClient.from_robot(robot, "builtin"))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/shrews/viam/example-isaac-simulations/examples/depalletize/_suction_test.py", line 105, in depalletize
+    await move(x, y, grip, others, held=False)
+  File "/home/shrews/viam/example-isaac-simulations/examples/depalletize/_suction_test.py", line 85, in move
+    await motion.move(component_name="pick-gripper", destination=down(x, y, z, theta), world_state=state)
+  File "/home/shrews/viam/example-isaac-simulations/.venv/lib/python3.13/site-packages/viam/services/motion/client.py", line 88, in move
+    response: MoveResponse = await self.client.Move(request, timeout=timeout, metadata=md)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/shrews/viam/example-isaac-simulations/.venv/lib/python3.13/site-packages/grpclib/client.py", line 911, in __call__
+    async with self.open(timeout=timeout, metadata=metadata) as stream:
+               ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/shrews/viam/example-isaac-simulations/.venv/lib/python3.13/site-packages/grpclib/client.py", line 564, in __aexit__
+    raise exc_val
+  File "/home/shrews/viam/example-isaac-simulations/.venv/lib/python3.13/site-packages/grpclib/client.py", line 554, in __aexit__
+    await self._maybe_finish()
+  File "/home/shrews/viam/example-isaac-simulations/.venv/lib/python3.13/site-packages/grpclib/client.py", line 524, in _maybe_finish
+    await self.recv_trailing_metadata()
+  File "/home/shrews/viam/example-isaac-simulations/.venv/lib/python3.13/site-packages/grpclib/client.py", line 485, in recv_trailing_metadata
+    self._raise_for_grpc_status(status, message, details)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/shrews/viam/example-isaac-simulations/.venv/lib/python3.13/site-packages/grpclib/client.py", line 346, in _raise_for_grpc_status
+    raise GRPCError(status, message, details)
+grpclib.exceptions.GRPCError: (<Status.UNKNOWN: 2>, "error moving component pick-arm to inputs [[0.2279181331396103 -3.7133028507232666 1.2011688947677612 0.9410967826843262 -1.570796251296997 -1.3428494930267334] [0.22794738325513733 -2.728999113641896 -1.1695602901403608 -3.95542117366454 -1.5707950081352444 -1.342853978442417]]: rpc error: code = Unknown desc = TimeoutError - arm pick-arm did not converge on final waypoint 2/2 within 30.0s (stuck joints: j3: at -201.9 want -226.6) - file_name='/root/.viam/packages/data/module/6efeb7e5-91aa-4187-8ed3-e84764726078-isaac-sim-0_0_7-rc5-linux-amd64/src/isaac_module/models/arm.py' func_name='move_through_joint_positions' line_num=477", None)
+Traceback (most recent call last):
+  File "/home/shrews/viam/example-isaac-simulations/examples/depalletize/_suction_test.py", line 146, in <module>
+    asyncio.run(main())
+    ~~~~~~~~~~~^^^^^^^^
+  File "/home/shrews/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/home/shrews/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/shrews/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/asyncio/base_events.py", line 725, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/home/shrews/viam/example-isaac-simulations/examples/depalletize/_suction_test.py", line 136, in main
+    missed = await depalletize(World(robot), gripper, MotionClient.from_robot(robot, "builtin"))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/shrews/viam/example-isaac-simulations/examples/depalletize/_suction_test.py", line 105, in depalletize
+    await move(x, y, grip, others, held=False)
+  File "/home/shrews/viam/example-isaac-simulations/examples/depalletize/_suction_test.py", line 85, in move
+    await motion.move(component_name="pick-gripper", destination=down(x, y, z, theta), world_state=state)
+  File "/home/shrews/viam/example-isaac-simulations/.venv/lib/python3.13/site-packages/viam/services/motion/client.py", line 88, in move
+    response: MoveResponse = await self.client.Move(request, timeout=timeout, metadata=md)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/shrews/viam/example-isaac-simulations/.venv/lib/python3.13/site-packages/grpclib/client.py", line 911, in __call__
+    async with self.open(timeout=timeout, metadata=metadata) as stream:
+               ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/shrews/viam/example-isaac-simulations/.venv/lib/python3.13/site-packages/grpclib/client.py", line 564, in __aexit__
+    raise exc_val
+  File "/home/shrews/viam/example-isaac-simulations/.venv/lib/python3.13/site-packages/grpclib/client.py", line 554, in __aexit__
+    await self._maybe_finish()
+  File "/home/shrews/viam/example-isaac-simulations/.venv/lib/python3.13/site-packages/grpclib/client.py", line 524, in _maybe_finish
+    await self.recv_trailing_metadata()
+  File "/home/shrews/viam/example-isaac-simulations/.venv/lib/python3.13/site-packages/grpclib/client.py", line 485, in recv_trailing_metadata
+    self._raise_for_grpc_status(status, message, details)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/shrews/viam/example-isaac-simulations/.venv/lib/python3.13/site-packages/grpclib/client.py", line 346, in _raise_for_grpc_status
+    raise GRPCError(status, message, details)
+grpclib.exceptions.GRPCError: (<Status.UNKNOWN: 2>, "error moving component pick-arm to inputs [[0.2279181331396103 -3.7133028507232666 1.2011688947677612 0.9410967826843262 -1.570796251296997 -1.3428494930267334] [0.22794738325513733 -2.728999113641896 -1.1695602901403608 -3.95542117366454 -1.5707950081352444 -1.342853978442417]]: rpc error: code = Unknown desc = TimeoutError - arm pick-arm did not converge on final waypoint 2/2 within 30.0s (stuck joints: j3: at -201.9 want -226.6) - file_name='/root/.viam/packages/data/module/6efeb7e5-91aa-4187-8ed3-e84764726078-isaac-sim-0_0_7-rc5-linux-amd64/src/isaac_module/models/arm.py' func_name='move_through_joint_positions' line_num=477", None)

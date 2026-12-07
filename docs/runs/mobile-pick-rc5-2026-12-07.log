@@ -1,0 +1,19 @@
+[2m2026-12-07T20:53:42.795898Z[0m [31mERROR[0m [2mviam_rust_utils::rpc::dial[0m[2m:[0m Error processing call response: status: NotFound, message: "requestID=c97f9c20e098d10928e0de021e3eaf56: rpc error: code = NotFound desc = host appears to be offline; ensure machine is online and try again", details: [], metadata: MetadataMap { headers: {} }
+[2m2026-12-07T20:53:42.796057Z[0m [31mERROR[0m [2mviam_rust_utils::rpc::dial[0m[2m:[0m Unable to establish webrtc connection due to error: [Couldn't connect to peer with error status: NotFound, message: "requestID=c97f9c20e098d10928e0de021e3eaf56: rpc error: code = NotFound desc = host appears to be offline; ensure machine is online and try again", details: [], metadata: MetadataMap { headers: {} }]. Attempting direct connection.
+2026-12-07 13:53:42,796		[33;36mINFO[0m	viam.rpc.dial (dial.py:386)	Connecting to socket: /tmp/proxy-wUpjRWTY.sock	
+2026-12-07 13:53:42,826		[33;31mERROR[0m	viam.robot.client (client.py:288)	Unable to establish a connection to the machine. Ensure the machine is online and reachable and try again.	
+[2m2026-12-07T20:53:58.163054Z[0m [31mERROR[0m [2mviam_rust_utils::rpc::dial[0m[2m:[0m Error processing call response: status: NotFound, message: "requestID=fcb5cb6ac97cf948689f821f55a76d5b: rpc error: code = NotFound desc = host appears to be offline; ensure machine is online and try again", details: [], metadata: MetadataMap { headers: {} }
+[2m2026-12-07T20:53:58.163213Z[0m [31mERROR[0m [2mviam_rust_utils::rpc::dial[0m[2m:[0m Unable to establish webrtc connection due to error: [Couldn't connect to peer with error status: NotFound, message: "requestID=fcb5cb6ac97cf948689f821f55a76d5b: rpc error: code = NotFound desc = host appears to be offline; ensure machine is online and try again", details: [], metadata: MetadataMap { headers: {} }]. Attempting direct connection.
+waiting for the machine to come online
+2026-12-07 13:53:58,163		[33;36mINFO[0m	viam.rpc.dial (dial.py:386)	Connecting to socket: /tmp/proxy-2t9zu04X.sock	
+2026-12-07 13:53:58,188		[33;31mERROR[0m	viam.robot.client (client.py:288)	Unable to establish a connection to the machine. Ensure the machine is online and reachable and try again.	
+2026-12-07 13:54:09,750		[33;36mINFO[0m	viam.rpc.dial (dial.py:386)	Connecting to socket: /tmp/proxy-GHRXOJGA.sock	
+waiting for the simulation to boot (ResourceNotFoundError)
+waiting for the simulation to boot (not ready: arm, base, gripper, odometry, scene-cam, table-a, table-b, world-state)
+start: base at (0, 0) mm, yaw 90 deg
+at table A: base at (-0, 1998) mm, yaw 90 deg
+block at (0, 2780, 466) mm
+after the pick: base at (-88, 1734) mm, yaw 101 deg
+at table B: base at (-1998, 1600) mm, yaw 180 deg
+block at (-2780, 1600, 466) mm
+the block is on table B

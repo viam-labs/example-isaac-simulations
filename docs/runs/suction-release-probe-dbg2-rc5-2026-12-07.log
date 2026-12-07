@@ -1,0 +1,77 @@
+2026-12-07 13:39:05,121		[33;36mINFO[0m	viam.rpc.dial (dial.py:386)	Connecting to socket: /tmp/proxy-7gkBrYmn.sock	
+carton_1 spawn [410, -130, 294]
+2026-12-07 13:39:07,160		[33;31mERROR[0m	viam (__init__.py:34)	[ERROR] Uncaught exception	
+Traceback (most recent call last):
+  File "/home/shrews/viam/example-isaac-simulations/examples/depalletize/_suction_release_probe.py", line 52, in <module>
+    asyncio.run(main())
+    ~~~~~~~~~~~^^^^^^^^
+  File "/home/shrews/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/home/shrews/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/shrews/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/asyncio/base_events.py", line 725, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/home/shrews/viam/example-isaac-simulations/examples/depalletize/_suction_release_probe.py", line 30, in main
+    x, y, top = await pick("carton_1")
+                ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/shrews/viam/example-isaac-simulations/examples/depalletize/_suction_release_probe.py", line 23, in pick
+    await g.grab(); await asyncio.sleep(0.5)
+    ^^^^^^^^^^^^^^
+  File "/home/shrews/viam/example-isaac-simulations/.venv/lib/python3.13/site-packages/viam/components/gripper/client.py", line 65, in grab
+    response: GrabResponse = await self.client.Grab(request, timeout=timeout, metadata=md)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/shrews/viam/example-isaac-simulations/.venv/lib/python3.13/site-packages/grpclib/client.py", line 911, in __call__
+    async with self.open(timeout=timeout, metadata=metadata) as stream:
+               ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/shrews/viam/example-isaac-simulations/.venv/lib/python3.13/site-packages/grpclib/client.py", line 564, in __aexit__
+    raise exc_val
+  File "/home/shrews/viam/example-isaac-simulations/.venv/lib/python3.13/site-packages/grpclib/client.py", line 554, in __aexit__
+    await self._maybe_finish()
+  File "/home/shrews/viam/example-isaac-simulations/.venv/lib/python3.13/site-packages/grpclib/client.py", line 524, in _maybe_finish
+    await self.recv_trailing_metadata()
+  File "/home/shrews/viam/example-isaac-simulations/.venv/lib/python3.13/site-packages/grpclib/client.py", line 485, in recv_trailing_metadata
+    self._raise_for_grpc_status(status, message, details)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/shrews/viam/example-isaac-simulations/.venv/lib/python3.13/site-packages/grpclib/client.py", line 346, in _raise_for_grpc_status
+    raise GRPCError(status, message, details)
+grpclib.exceptions.GRPCError: (<Status.UNKNOWN: 2>, "Exception - Failed to get rigid body transforms from backend - file_name='/opt/isaac-sim-venv/lib/python3.11/site-packages/isaacsim/extscache/omni.physics.tensors-107.3.18+107.3.1.lx64.r.cp311.u353/omni/physics/tensors/impl/api.py' func_name='get_transforms' line_num=3365", None)
+Traceback (most recent call last):
+  File "/home/shrews/viam/example-isaac-simulations/examples/depalletize/_suction_release_probe.py", line 52, in <module>
+    asyncio.run(main())
+    ~~~~~~~~~~~^^^^^^^^
+  File "/home/shrews/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/home/shrews/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/shrews/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/asyncio/base_events.py", line 725, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/home/shrews/viam/example-isaac-simulations/examples/depalletize/_suction_release_probe.py", line 30, in main
+    x, y, top = await pick("carton_1")
+                ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/shrews/viam/example-isaac-simulations/examples/depalletize/_suction_release_probe.py", line 23, in pick
+    await g.grab(); await asyncio.sleep(0.5)
+    ^^^^^^^^^^^^^^
+  File "/home/shrews/viam/example-isaac-simulations/.venv/lib/python3.13/site-packages/viam/components/gripper/client.py", line 65, in grab
+    response: GrabResponse = await self.client.Grab(request, timeout=timeout, metadata=md)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/shrews/viam/example-isaac-simulations/.venv/lib/python3.13/site-packages/grpclib/client.py", line 911, in __call__
+    async with self.open(timeout=timeout, metadata=metadata) as stream:
+               ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/shrews/viam/example-isaac-simulations/.venv/lib/python3.13/site-packages/grpclib/client.py", line 564, in __aexit__
+    raise exc_val
+  File "/home/shrews/viam/example-isaac-simulations/.venv/lib/python3.13/site-packages/grpclib/client.py", line 554, in __aexit__
+    await self._maybe_finish()
+  File "/home/shrews/viam/example-isaac-simulations/.venv/lib/python3.13/site-packages/grpclib/client.py", line 524, in _maybe_finish
+    await self.recv_trailing_metadata()
+  File "/home/shrews/viam/example-isaac-simulations/.venv/lib/python3.13/site-packages/grpclib/client.py", line 485, in recv_trailing_metadata
+    self._raise_for_grpc_status(status, message, details)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/shrews/viam/example-isaac-simulations/.venv/lib/python3.13/site-packages/grpclib/client.py", line 346, in _raise_for_grpc_status
+    raise GRPCError(status, message, details)
+grpclib.exceptions.GRPCError: (<Status.UNKNOWN: 2>, "Exception - Failed to get rigid body transforms from backend - file_name='/opt/isaac-sim-venv/lib/python3.11/site-packages/isaacsim/extscache/omni.physics.tensors-107.3.18+107.3.1.lx64.r.cp311.u353/omni/physics/tensors/impl/api.py' func_name='get_transforms' line_num=3365", None)

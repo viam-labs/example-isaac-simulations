@@ -4,7 +4,7 @@
       "type": "registry",
       "name": "isaac-sim",
       "module_id": "viam-labs:isaac-sim",
-      "version": "0.0.7-rc4",
+      "version": "0.0.7-rc5",
       "first_run_timeout": "2h0m0s"
     }
   ],
@@ -167,7 +167,7 @@
           "dummy_base_revolute_z_joint"
         ],
         "fixed_base_link": "world",
-        "kinematics_url": "https://raw.githubusercontent.com/viam-modules/viam-isaac-sim/0.0.7-rc4/kinematics/ridgeback_planar.urdf",
+        "kinematics_url": "https://raw.githubusercontent.com/viam-modules/viam-isaac-sim/0.0.7-rc5/kinematics/ridgeback_planar.urdf",
         "end_effector_prim": "/World/ridgeback/base_link"
       }
     },

@@ -1,0 +1,10 @@
+2026-12-07 13:24:10,083		[33;36mINFO[0m	viam.rpc.dial (dial.py:386)	Connecting to socket: /tmp/proxy-MUpbHLDB.sock	
+red_1 -> red bin
+blue_1 -> blue bin
+red_2 -> red bin
+blue_2 -> blue bin
+red_3 -> red bin
+blue_3 -> blue bin
+red_4 -> red bin
+blue_4 -> blue bin
+8 blocks in 28.3 s (motion service)

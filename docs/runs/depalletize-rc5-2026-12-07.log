@@ -1,0 +1,33 @@
+[2m2026-12-07T20:25:17.248672Z[0m [31mERROR[0m [2mviam_rust_utils::rpc::dial[0m[2m:[0m Error processing call response: status: NotFound, message: "requestID=204f8ee7e074c4bb4868e581ee7e77fe: rpc error: code = NotFound desc = host appears to be offline; ensure machine is online and try again", details: [], metadata: MetadataMap { headers: {} }
+[2m2026-12-07T20:25:17.248853Z[0m [31mERROR[0m [2mviam_rust_utils::rpc::dial[0m[2m:[0m Unable to establish webrtc connection due to error: [Couldn't connect to peer with error status: NotFound, message: "requestID=204f8ee7e074c4bb4868e581ee7e77fe: rpc error: code = NotFound desc = host appears to be offline; ensure machine is online and try again", details: [], metadata: MetadataMap { headers: {} }]. Attempting direct connection.
+2026-12-07 13:25:17,249		[33;36mINFO[0m	viam.rpc.dial (dial.py:386)	Connecting to socket: /tmp/proxy-NSwHsEEw.sock	
+2026-12-07 13:25:17,282		[33;31mERROR[0m	viam.robot.client (client.py:288)	Unable to establish a connection to the machine. Ensure the machine is online and reachable and try again.	
+waiting for the machine to come online
+2026-12-07 13:25:29,118		[33;36mINFO[0m	viam.rpc.dial (dial.py:386)	Connecting to socket: /tmp/proxy-bUh9hzV1.sock	
+waiting for the simulation to boot (ResourceNotFoundError)
+waiting for the simulation to boot (not ready: conveyor, pallet, pedestal, pick-gripper, scene-cam, world-state)
+carton_1 (top layer) at (410, -130, 294) mm
+  on the conveyor: (-546, 11, 510) mm
+carton_2 (top layer) at (410, 0, 294) mm
+  on the conveyor: (-547, -6, 510) mm
+carton_3 (top layer) at (410, 130, 294) mm
+  on the conveyor: (-549, 12, 510) mm
+carton_4 (top layer) at (590, -130, 294) mm
+  on the conveyor: (-551, -10, 510) mm
+carton_5 (top layer) at (590, 0, 294) mm
+  on the conveyor: (-548, 9, 510) mm
+carton_6 (top layer) at (590, 130, 294) mm
+  on the conveyor: (-544, 10, 510) mm
+carton_7 (bottom layer) at (410, -130, 194) mm
+  on the conveyor: (-551, -10, 510) mm
+carton_8 (bottom layer) at (410, 0, 194) mm
+  on the conveyor: (-554, 9, 510) mm
+carton_9 (bottom layer) at (410, 130, 194) mm
+  on the conveyor: (-547, -4, 510) mm
+carton_10 (bottom layer) at (590, -130, 194) mm
+  on the conveyor: (-550, -9, 510) mm
+carton_11 (bottom layer) at (590, 0, 194) mm
+  on the conveyor: (-551, -8, 510) mm
+carton_12 (bottom layer) at (590, 130, 194) mm
+  on the conveyor: (-552, -10, 510) mm
+all 12 cartons on the conveyor

@@ -1,0 +1,13 @@
+[2m2026-12-07T20:07:51.601019Z[0m [31mERROR[0m [2mviam_rust_utils::rpc::dial[0m[2m:[0m Error processing call response: status: NotFound, message: "requestID=8f1bda9fa89f45e3977295ca9564efff: rpc error: code = NotFound desc = host appears to be offline; ensure machine is online and try again", details: [], metadata: MetadataMap { headers: {} }
+[2m2026-12-07T20:07:51.601211Z[0m [31mERROR[0m [2mviam_rust_utils::rpc::dial[0m[2m:[0m Unable to establish webrtc connection due to error: [Couldn't connect to peer with error status: NotFound, message: "requestID=8f1bda9fa89f45e3977295ca9564efff: rpc error: code = NotFound desc = host appears to be offline; ensure machine is online and try again", details: [], metadata: MetadataMap { headers: {} }]. Attempting direct connection.
+2026-12-07 13:07:51,601		[33;36mINFO[0m	viam.rpc.dial (dial.py:386)	Connecting to socket: /tmp/proxy-ZDHeO2yw.sock	
+2026-12-07 13:07:51,629		[33;31mERROR[0m	viam.robot.client (client.py:288)	Unable to establish a connection to the machine. Ensure the machine is online and reachable and try again.	
+waiting for the machine to come online
+2026-12-07 13:08:03,447		[33;36mINFO[0m	viam.rpc.dial (dial.py:386)	Connecting to socket: /tmp/proxy-pK9nbuz3.sock	
+waiting for the simulation to boot (ResourceNotFoundError)
+reset and place the block
+block at (250, 120, 16) mm
+approach
+grab
+carry to the bin
+block IN the bin

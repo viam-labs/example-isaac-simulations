@@ -1,0 +1,12 @@
+[2m2026-12-07T20:35:38.773076Z[0m [31mERROR[0m [2mviam_rust_utils::rpc::dial[0m[2m:[0m Error processing call response: status: NotFound, message: "requestID=9b6c196122a19445b1058329f334ff2f: rpc error: code = NotFound desc = host appears to be offline; ensure machine is online and try again", details: [], metadata: MetadataMap { headers: {} }
+[2m2026-12-07T20:35:38.773284Z[0m [31mERROR[0m [2mviam_rust_utils::rpc::dial[0m[2m:[0m Unable to establish webrtc connection due to error: [Couldn't connect to peer with error status: NotFound, message: "requestID=9b6c196122a19445b1058329f334ff2f: rpc error: code = NotFound desc = host appears to be offline; ensure machine is online and try again", details: [], metadata: MetadataMap { headers: {} }]. Attempting direct connection.
+2026-12-07 13:35:38,773		[33;36mINFO[0m	viam.rpc.dial (dial.py:386)	Connecting to socket: /tmp/proxy-UU9H4Rd4.sock	
+2026-12-07 13:35:38,800		[33;31mERROR[0m	viam.robot.client (client.py:288)	Unable to establish a connection to the machine. Ensure the machine is online and reachable and try again.	
+waiting for the machine to come online
+2026-12-07 13:35:50,014		[33;36mINFO[0m	viam.rpc.dial (dial.py:386)	Connecting to socket: /tmp/proxy-a0NiIcFh.sock	
+waiting for the simulation to boot (ResourceNotFoundError)
+carton_1 spawn [410, -130, 294]
+carton_1: grabbed holding=True, lifted to [410, -130, 494]
+after reset: holding False carton_1 [410, -130, 294] spawn [410, -130, 294]
+arm moved away: carton_1 [410, -130, 294]
+GRAB AFTER RESET FAILED: (<Status.UNKNOWN: 2>, "Exception - Failed to get rigid body transforms from backend - file_name='/opt/isaac-sim-venv/lib/python3.11/site-packages/isaacsim/extscache/omni.physics.tensors-107.3.18+107.3.1.lx64.r.cp311.u353/omni/physics/tensors/impl/api.py' func_name='get_transforms' line_num=3365", No

@@ -1,0 +1,11 @@
+2026-12-07 13:37:50,741		[33;36mINFO[0m	viam.rpc.dial (dial.py:386)	Connecting to socket: /tmp/proxy-l77aSiKV.sock	
+waiting for the simulation to boot (ResourceNotFoundError)
+carton_1 spawn [410, -130, 294]
+carton_1: grabbed holding=True, lifted to [410, -130, 494]
+after reset: holding False carton_1 [410, -130, 294] spawn [410, -130, 294]
+arm moved away: carton_1 [410, -130, 294]
+carton_1: grabbed holding=True, lifted to [410, -130, 494]
+after set_prop_pose: holding False carton_1 [-450, 650, 50] target (-450, 650, 51)
+arm moved away: carton_1 [-450, 650, 50]
+carton_2: grabbed holding=True, lifted to [410, 0, 494]
+released carton_2: [412, 0, 294]

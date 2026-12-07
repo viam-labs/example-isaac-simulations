@@ -1,0 +1,32 @@
+[2m2026-12-07T20:45:28.065761Z[0m [31mERROR[0m [2mviam_rust_utils::rpc::dial[0m[2m:[0m Error processing call response: status: NotFound, message: "requestID=628135ec19139680613ffb627a548084: rpc error: code = NotFound desc = host appears to be offline; ensure machine is online and try again", details: [], metadata: MetadataMap { headers: {} }
+[2m2026-12-07T20:45:28.065971Z[0m [31mERROR[0m [2mviam_rust_utils::rpc::dial[0m[2m:[0m Unable to establish webrtc connection due to error: [Couldn't connect to peer with error status: NotFound, message: "requestID=628135ec19139680613ffb627a548084: rpc error: code = NotFound desc = host appears to be offline; ensure machine is online and try again", details: [], metadata: MetadataMap { headers: {} }]. Attempting direct connection.
+2026-12-07 13:45:28,066		[33;36mINFO[0m	viam.rpc.dial (dial.py:386)	Connecting to socket: /tmp/proxy-ggFGeFYK.sock	
+2026-12-07 13:45:28,107		[33;31mERROR[0m	viam.robot.client (client.py:288)	Unable to establish a connection to the machine. Ensure the machine is online and reachable and try again.	
+waiting for the machine to come online
+2026-12-07 13:45:39,321		[33;36mINFO[0m	viam.rpc.dial (dial.py:386)	Connecting to socket: /tmp/proxy-Ayt1Vbdj.sock	
+waiting for the simulation to boot (ResourceNotFoundError)
+waiting for the simulation to boot (not ready: conveyor, pallet, pedestal, pick-gripper, scene-cam, world-state)
+cycle 0: FAILED (<Status.UNKNOWN: 2>, "Exception - Failed to get rigid body transforms from backend - file_name='/opt/isaac-sim-venv/lib/python3.11/site-packages/isaacsim/extsc
+cycle 1: holding=True lifted=[410, -130, 354] dropped=[412, -130, 294]
+cycle 2: holding=True lifted=[413, -130, 354] dropped=[415, -130, 294]
+cycle 3: FAILED (<Status.UNKNOWN: 2>, "Exception - Failed to get rigid body transforms from backend - file_name='/opt/isaac-sim-venv/lib/python3.11/site-packages/isaacsim/extsc
+cycle 4: holding=True lifted=[410, -130, 354] dropped=[412, -130, 294]
+reset
+cycle 5: holding=True lifted=[410, -130, 354] dropped=[412, -130, 294]
+cycle 6: holding=True lifted=[412, -130, 354] dropped=[415, -131, 294]
+cycle 7: holding=True lifted=[415, -130, 354] dropped=[417, -131, 294]
+cycle 8: FAILED (<Status.UNKNOWN: 2>, "Exception - Failed to get rigid body transforms from backend - file_name='/opt/isaac-sim-venv/lib/python3.11/site-packages/isaacsim/extsc
+cycle 9: holding=True lifted=[410, -130, 354] dropped=[412, -130, 294]
+reset
+cycle 10: FAILED (<Status.UNKNOWN: 2>, "Exception - Failed to get rigid body transforms from backend - file_name='/opt/isaac-sim-venv/lib/python3.11/site-packages/isaacsim/extsc
+cycle 11: holding=True lifted=[410, -130, 354] dropped=[412, -130, 294]
+cycle 12: holding=True lifted=[413, -130, 354] dropped=[415, -130, 294]
+cycle 13: holding=True lifted=[415, -130, 354] dropped=[417, -131, 294]
+cycle 14: holding=True lifted=[417, -131, 354] dropped=[420, -131, 294]
+reset
+cycle 15: holding=True lifted=[410, -130, 354] dropped=[412, -130, 294]
+cycle 16: FAILED (<Status.UNKNOWN: 2>, "Exception - Failed to get rigid body transforms from backend - file_name='/opt/isaac-sim-venv/lib/python3.11/site-packages/isaacsim/extsc
+cycle 17: FAILED (<Status.UNKNOWN: 2>, "Exception - Failed to get rigid body transforms from backend - file_name='/opt/isaac-sim-venv/lib/python3.11/site-packages/isaacsim/extsc
+cycle 18: holding=True lifted=[410, -130, 354] dropped=[412, -130, 294]
+cycle 19: FAILED (<Status.UNKNOWN: 2>, "Exception - Failed to get rigid body transforms from backend - file_name='/opt/isaac-sim-venv/lib/python3.11/site-packages/isaacsim/extsc
+7/20 failed

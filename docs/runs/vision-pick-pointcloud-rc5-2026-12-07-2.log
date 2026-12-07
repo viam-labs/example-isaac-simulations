@@ -1,0 +1,23 @@
+2026-12-07 13:18:31,812		[33;36mINFO[0m	viam.rpc.dial (dial.py:386)	Connecting to socket: /tmp/proxy-BuJ9BIIt.sock	
+survey 1: 2 seen, 6 missed, 7 spurious
+survey 2: 4 seen, 4 missed, 4 spurious
+survey 3: 8 seen, 0 missed, 0 spurious
+survey 4: 6 seen, 1 missed, 2 spurious
+survey 5: 6 seen, 0 missed, 0 spurious
+survey 6: 5 seen, 0 missed, 0 spurious
+survey 7: 4 seen, 0 missed, 0 spurious
+survey 8: 3 seen, 0 missed, 0 spurious
+survey 9: 1 seen, 1 missed, 1 spurious
+survey 10: 2 seen, 0 missed, 0 spurious
+survey 11: 1 seen, 0 missed, 0 spurious
+survey 12: 0 seen, 0 missed, 0 spurious
+9 picks; 8/8 blocks in the right bin in 239 s (pointcloud)
+detections: median 22.1 mm, 7.0 deg off; 12 missed, 14 spurious over 12 surveys
+  red_1: clear
+  blue_1: clear
+  red_2: clear
+  blue_2: clear
+  red_3: clear
+  blue_3: clear
+  red_4: clear
+  blue_4: clear

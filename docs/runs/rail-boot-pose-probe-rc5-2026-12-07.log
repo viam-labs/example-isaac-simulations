@@ -1,0 +1,11 @@
+[2m2026-12-07T20:52:23.337894Z[0m [31mERROR[0m [2mviam_rust_utils::rpc::dial[0m[2m:[0m Error processing call response: status: NotFound, message: "requestID=6812eb4d996bb7ecbf9b2f2945bd759b: rpc error: code = NotFound desc = host appears to be offline; ensure machine is online and try again", details: [], metadata: MetadataMap { headers: {} }
+[2m2026-12-07T20:52:23.338065Z[0m [31mERROR[0m [2mviam_rust_utils::rpc::dial[0m[2m:[0m Unable to establish webrtc connection due to error: [Couldn't connect to peer with error status: NotFound, message: "requestID=6812eb4d996bb7ecbf9b2f2945bd759b: rpc error: code = NotFound desc = host appears to be offline; ensure machine is online and try again", details: [], metadata: MetadataMap { headers: {} }]. Attempting direct connection.
+2026-12-07 13:52:23,338		[33;36mINFO[0m	viam.rpc.dial (dial.py:386)	Connecting to socket: /tmp/proxy-MVMR9qBl.sock	
+2026-12-07 13:52:23,364		[33;31mERROR[0m	viam.robot.client (client.py:288)	Unable to establish a connection to the machine. Ensure the machine is online and reachable and try again.	
+waiting for the machine to come online
+2026-12-07 13:52:34,836		[33;36mINFO[0m	viam.rpc.dial (dial.py:386)	Connecting to socket: /tmp/proxy-kDKYcH55.sock	
+waiting for the simulation to boot (ResourceNotFoundError)
+waiting for the simulation to boot (not ready: arm, gripper, machine-a, machine-b, outfeed, parts-table, scene-cam, world-state)
+boot: arm [-90.0, -90.0, 90.0, -90.0, -90.0, -0.0] rail [0.0]
+moved: arm [-60.0, -100.0, 100.0, -90.0, -90.0, -0.0]
+after reset: arm [-90.0, -90.0, 90.0, -90.0, -90.0, -0.0] rail [0.0]

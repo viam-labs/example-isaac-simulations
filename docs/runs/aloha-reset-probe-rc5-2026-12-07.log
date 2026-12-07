@@ -1,0 +1,9 @@
+2026-12-07 13:51:50,041		[33;36mINFO[0m	viam.rpc.dial (dial.py:386)	Connecting to socket: /tmp/proxy-f0BTnyxD.sock	
+boot left-gripper open: False grab(empty): True {'open_m': 0.008899999782443047, 'input': 0.99981966799198, 'jaw_m': 1.604954832146177e-06, 'firm_grasp': False, 'closed_m': 0.0, 'contact_force_n': [0.0, 0.0], 'max_contact_force_n': [0.0, 0.0]} open: False
+boot right-gripper open: False grab(empty): True {'open_m': 0.008899999782443047, 'input': 0.9999904759168715, 'jaw_m': 8.47643377710483e-08, 'firm_grasp': False, 'closed_m': 0.0, 'contact_force_n': [0.0, 0.0], 'max_contact_force_n': [0.0, 0.0]} open: False
+reset {'ok': True}
+after reset 1 left-gripper open: False grab(empty): True {'open_m': 0.008899999782443047, 'input': 1.0, 'jaw_m': -2.4809687602100894e-06, 'firm_grasp': False, 'closed_m': 0.0, 'contact_force_n': [0.0, 0.0], 'max_contact_force_n': [0.0, 0.0]} open: False
+after reset 1 right-gripper open: False grab(empty): True {'open_m': 0.008899999782443047, 'input': 1.0, 'jaw_m': -2.487643541826401e-06, 'firm_grasp': False, 'closed_m': 0.0, 'contact_force_n': [0.0, 0.0], 'max_contact_force_n': [0.0, 0.0]} open: False
+reset {'ok': True}
+after reset 2 left-gripper open: False grab(empty): True {'open_m': 0.008899999782443047, 'input': 1.0, 'jaw_m': -2.477766429365147e-06, 'firm_grasp': False, 'closed_m': 0.0, 'contact_force_n': [0.0, 0.0], 'max_contact_force_n': [0.0, 0.0]} open: False
+after reset 2 right-gripper open: False grab(empty): True {'max_contact_force_n': [0.0, 0.0], 'input': 1.0, 'jaw_m': -2.487643541826401e-06, 'firm_grasp': False, 'closed_m': 0.0, 'contact_force_n': [0.0, 0.0], 'open_m': 0.008899999782443047} open: False

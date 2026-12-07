@@ -1,0 +1,26 @@
+2026-12-07 13:43:16,239		[33;36mINFO[0m	viam.rpc.dial (dial.py:386)	Connecting to socket: /tmp/proxy-IKbVMa7w.sock	
+waiting for the simulation to boot (ResourceNotFoundError)
+cycle 0: holding=True lifted=[410, -130, 354] dropped=[412, -130, 294]
+cycle 1: holding=True lifted=[412, -130, 354] dropped=[415, -131, 294]
+cycle 2: holding=True lifted=[415, -130, 354] dropped=[417, -131, 294]
+cycle 3: holding=True lifted=[417, -131, 354] dropped=[419, -131, 294]
+cycle 4: holding=True lifted=[420, -131, 354] dropped=[422, -131, 294]
+reset
+cycle 5: holding=True lifted=[410, -130, 354] dropped=[412, -130, 294]
+cycle 6: holding=True lifted=[412, -130, 354] dropped=[415, -130, 294]
+cycle 7: holding=True lifted=[415, -130, 354] dropped=[417, -131, 294]
+cycle 8: holding=True lifted=[417, -131, 354] dropped=[419, -131, 294]
+cycle 9: holding=True lifted=[420, -131, 354] dropped=[422, -132, 294]
+reset
+cycle 10: holding=True lifted=[410, -130, 354] dropped=[412, -130, 294]
+cycle 11: holding=True lifted=[413, -130, 354] dropped=[415, -130, 294]
+cycle 12: holding=True lifted=[415, -130, 354] dropped=[417, -131, 294]
+cycle 13: holding=True lifted=[417, -131, 354] dropped=[419, -131, 294]
+cycle 14: holding=True lifted=[420, -131, 354] dropped=[422, -132, 294]
+reset
+cycle 15: holding=True lifted=[410, -130, 354] dropped=[412, -130, 294]
+cycle 16: holding=True lifted=[412, -130, 354] dropped=[415, -131, 294]
+cycle 17: holding=True lifted=[415, -130, 354] dropped=[417, -131, 294]
+cycle 18: holding=True lifted=[417, -131, 354] dropped=[419, -131, 294]
+cycle 19: holding=True lifted=[420, -131, 354] dropped=[422, -132, 294]
+0/20 failed
