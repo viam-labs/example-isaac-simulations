@@ -1,0 +1,23 @@
+2026-12-07 14:15:45,146		[33;36mINFO[0m	viam.rpc.dial (dial.py:386)	Connecting to socket: /tmp/proxy-AOw88Ky9.sock	
+waiting for the simulation to boot (ResourceNotFoundError)
+cycle 0 reset: grabbed=True holding_after=False at=[410, -130, 294] after_arm_moved=[410, -130, 294] OK
+cycle 1 teleport: grabbed=True holding_after=False at=[-450, 650, 50] after_arm_moved=[-450, 650, 50] OK
+cycle 2 reset: grabbed=True holding_after=False at=[410, -130, 294] after_arm_moved=[410, -130, 294] OK
+cycle 3 teleport: grabbed=True holding_after=False at=[-450, 650, 50] after_arm_moved=[-450, 650, 50] OK
+cycle 4 reset: grabbed=True holding_after=False at=[410, -130, 294] after_arm_moved=[410, -130, 294] OK
+cycle 5 teleport: grabbed=True holding_after=False at=[-450, 650, 50] after_arm_moved=[-450, 650, 50] OK
+cycle 6 reset: grabbed=True holding_after=False at=[410, -130, 294] after_arm_moved=[410, -130, 294] OK
+cycle 7 teleport: grabbed=True holding_after=False at=[-450, 650, 50] after_arm_moved=[-450, 650, 50] OK
+cycle 8 reset: grabbed=True holding_after=False at=[410, -130, 294] after_arm_moved=[410, -130, 294] OK
+cycle 9 teleport: grabbed=True holding_after=False at=[-450, 650, 50] after_arm_moved=[-450, 650, 50] OK
+cycle 10 reset: grabbed=True holding_after=False at=[410, -130, 294] after_arm_moved=[410, -130, 294] OK
+cycle 11 teleport: grabbed=True holding_after=False at=[-450, 650, 50] after_arm_moved=[-450, 650, 50] OK
+cycle 12 reset: grabbed=True holding_after=False at=[410, -130, 294] after_arm_moved=[410, -130, 294] OK
+cycle 13 teleport: grabbed=True holding_after=False at=[-450, 650, 50] after_arm_moved=[-450, 650, 50] OK
+cycle 14 reset: grabbed=True holding_after=False at=[410, -130, 294] after_arm_moved=[410, -130, 294] OK
+cycle 15 teleport: grabbed=True holding_after=False at=[-450, 650, 50] after_arm_moved=[-450, 650, 50] OK
+cycle 16 reset: grabbed=True holding_after=False at=[410, -130, 294] after_arm_moved=[410, -130, 294] OK
+cycle 17 teleport: grabbed=True holding_after=False at=[-450, 650, 50] after_arm_moved=[-450, 650, 50] OK
+cycle 18 reset: grabbed=True holding_after=False at=[410, -130, 294] after_arm_moved=[410, -130, 294] OK
+cycle 19 teleport: grabbed=True holding_after=False at=[-450, 650, 50] after_arm_moved=[-450, 650, 50] OK
+0/20 bad
