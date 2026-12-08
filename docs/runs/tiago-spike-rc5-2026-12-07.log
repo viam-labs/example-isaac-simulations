@@ -1,0 +1,43 @@
+2026-12-08 10:55:51,754		[33;36mINFO[0m	viam.rpc.dial (dial.py:386)	Connecting to socket: /tmp/proxy-9Vg30N7a.sock	
+waiting for the simulation to boot (ResourceNotFoundError)
+waiting for the simulation to boot (not ready: head, head-cam, left-gripper, odometry, right-gripper, scene-cam, tiago-base, torso)
+--- boot
+  base-joints: [-0.0, -0.0, -0.0]
+  torso: [0.0]
+  left-arm: [-6.9, 81.4, 81.4, 126.6, -6.3, -54.4, 106.6]
+  right-arm: [-6.9, 81.4, 81.4, 126.6, -6.3, -54.4, 106.6]
+  head: [-0.0, -0.0]
+  left-gripper in world: (-517, -111, 831) mm, ov (0.14, 0.11, 0.98) th 55
+  right-gripper in world: (26, 27, 755) mm, ov (-0.16, -0.07, 0.98) th 63
+  head-cam in world: (0, 237, 1054) mm, ov (0.00, 1.00, -0.00) th -90
+--- torso to 175 mm
+  base-joints: [-0.0, -0.0, -0.0]
+  torso: [175.0]
+  left-arm: [-6.9, 81.4, 81.4, 126.6, -6.3, -54.4, 106.6]
+  right-arm: [-6.9, 81.4, 81.4, 126.6, -6.3, -54.4, 106.6]
+  head: [-0.0, -0.0]
+  left-gripper in world: (-517, -111, 1006) mm, ov (0.14, 0.11, 0.98) th 55
+  right-gripper in world: (26, 27, 930) mm, ov (-0.16, -0.07, 0.98) th 63
+  head-cam in world: (0, 237, 1229) mm, ov (0.00, 1.00, -0.00) th -90
+left open, holding: False
+left grab (empty), holding: True
+saved docs/runs/tiago-head-cam.png image/jpeg
+after 2 s forward at 300 mm/s: odometry {'sim_position_m': {'z': 0.0, 'y': 1.2799988985061646, 'x': 1.3218086678534746e-06}, 'yaw_deg': 89.99992076411777}
+--- after driving
+  base-joints: [1280.0, -0.0, -0.0]
+  torso: [175.0]
+  left-arm: [-6.9, 81.4, 81.4, 126.6, -6.3, -54.4, 106.6]
+  right-arm: [-6.9, 81.4, 81.4, 126.6, -6.3, -54.4, 106.6]
+  head: [-0.0, -40.0]
+  left-gripper in world: (-517, 1169, 1006) mm, ov (0.14, 0.11, 0.98) th 55
+  right-gripper in world: (26, 1307, 930) mm, ov (-0.16, -0.07, 0.98) th 63
+  head-cam in world: (0, 1549, 1136) mm, ov (0.00, 0.77, -0.64) th -90
+--- after reset
+  base-joints: [-0.0, -0.0, -0.0]
+  torso: [0.0]
+  left-arm: [-6.9, 81.4, 81.4, 126.6, -6.3, -54.4, 106.6]
+  right-arm: [-6.9, 81.4, 81.4, 126.6, -6.3, -54.4, 106.6]
+  head: [0.0, 0.0]
+  left-gripper in world: (-517, -111, 831) mm, ov (0.14, 0.11, 0.98) th 55
+  right-gripper in world: (26, 27, 755) mm, ov (-0.16, -0.07, 0.98) th 63
+  head-cam in world: (0, 237, 1054) mm, ov (0.00, 1.00, 0.00) th -90

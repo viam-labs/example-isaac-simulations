@@ -1,0 +1,7 @@
+2026-12-08 11:18:16,414		[33;36mINFO[0m	viam.rpc.dial (dial.py:386)	Connecting to socket: /tmp/proxy-tBmBt2eT.sock	
+waiting for the simulation to boot (ResourceNotFoundError)
+waiting for the simulation to boot (not ready: head, head-cam, left-arm, left-gripper, odometry, right-arm, right-gripper, scene-cam, tiago-base, torso)
+base-joints: format 2, 1113 bytes; end_position (-0, -0, 0) ov (0.00,0.00,1.00); frame-system world (0, -0, 0)
+torso: format 2, 724 bytes; end_position (-62, 0, 866) ov (0.00,0.00,1.00); frame-system world (-0, -62, 866)
+left-arm: format 2, 3093 bytes; end_position (262, 408, -336) ov (-0.72,0.67,-0.16); frame-system world (-408, 200, 531)
+head: format 2, 1125 bytes; end_position (187, -0, 98) ov (-0.00,-1.00,-0.00); frame-system world (0, 125, 964)

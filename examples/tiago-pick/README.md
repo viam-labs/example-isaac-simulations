@@ -1,0 +1,50 @@
+# TIAGo pick
+
+PAL Robotics' TIAGo++ drives to a low table, looks at it with its head camera, picks up a block with its left
+gripper, drives to a shelf and puts the block on it. It is the Isaac counterpart of the MuJoCo
+[tiago-pick](https://github.com/viam-labs/viam-mujoco-sim/tree/main/examples/tiago-pick) cell.
+
+- [`tiago-pick.json`](tiago-pick.json): the cell.
+- [`tiago_pick.py`](tiago_pick.py): the task script.
+- [`assets/tiago`](../../assets/tiago/): the robot, one URDF converted from the same mujoco_menagerie model
+  (Apache-2.0, PAL Robotics), shipped as the archive package `isaac-example-tiago`.
+
+## How this cell differs from MuJoCo's
+
+`viam-labs:isaac-sim` has no `robot` component, so the URDF is one articulation and each limb is an arm component
+driving its own joints, as in rail-tending:
+
+- `base-joints` (arm API) loads the URDF and reads the base's virtual x / y / yaw joints; `tiago-base` (base API)
+  drives them (`planar_joints`), like the RidgebackFranka in mobile-pick. The wheels are visual.
+- `torso` (the lift, in mm), `left-arm`, `right-arm` (7 joints each, starting at MuJoCo's `home` pose) and `head`
+  (pan, tilt) take their kinematics from the stage. `left-gripper` and `right-gripper` drive their two finger
+  joints; their frames sit at MuJoCo's grasp point between the fingertips. `head-cam` rides `head_2_link` at
+  MuJoCo's `head_camera` site; `odometry` reads `base_link`.
+- The robot is +X forward, +Y left (its chassis axes); MuJoCo's TIAGo is +Y forward.
+- The limbs hang off `tiago-base`, whose frame stays at the spawn pose, as MuJoCo's does, so the script plans in
+  the `tiago-base` frame with odometry, as MuJoCo's does. Chained to `base-joints` instead (as mobile-pick is), the
+  planner swung the base 66 degrees and backed it up 370 mm to reach the block, leaving the yaw joint near its
+  limit for the turn.
+- The script pads the block's obstacle by 40 mm while the gripper swings over it, and the table's and shelf's
+  sides by 40 mm except on the straight descents: the drives lag the streamed path, and without the margin the
+  open fingertips knocked the block away and the arm clipped the shelf's front edge. The descent, the lift and
+  the put-down are straight lines (a linear constraint), the approach height is 120 mm (MuJoCo: 80), and the
+  held block rides at the grasp point (MuJoCo's slips 25-35 mm).
+- A plan that RDK's IK ends a rounding error past a joint limit (-120.0007 against -120.00067 degrees) is refused
+  before the arm moves; the script plans again, up to 3 times.
+
+It needs a module with
+[viam-isaac-sim's stage-kinematics fix](../../docs/upstream-issues.md) (a joint frame pitched 90 degrees lost its
+yaw in the served URDF, so the frame system put the left arm's end 350 mm from where Isaac had it). On
+0.0.7-rc5 the planner's arm does not match the simulated one and the cell fails.
+
+## Run
+
+Paste the config into a machine, start its simulation (see the [Quick start](../../README.md#quick-start)), then:
+
+```sh
+uv run python examples/tiago-pick/tiago_pick.py <address> <api key id> <api key>
+```
+
+It saves the head camera's view of the table to `tiago-table.jpeg` and exits 0 if the block ends on the shelf.
+`--debug` also prints the grasp point against the block and saves head-camera views around the grasp.

@@ -24,9 +24,14 @@ Changes from the source:
 - **Meshes:** one STL per MJCF mesh under `meshes/`, with the MJCF scale applied. The mirrored arm,
   finger and wheel meshes have their winding flipped back, so the URDF has no negative scales.
 - **Collision:** as in the source, the arms (class `arm`) collide with their meshes (the importer
-  makes convex hulls), each finger with a box at its pad. The torso, head and base meshes are
-  visual only.
-- **Joints:** limits, damping and efforts (the actuators' force ranges) from the source. The
+  makes convex hulls), each finger with a box at its pad. The torso collides as viam-mujoco-sim's
+  planning boxes do: a column on `torso_fixed`, and a shell on `torso_lift_link` narrowed side to side
+  to clear the arms' shoulders (a box fitted to the shell mesh takes them in, and every plan fails).
+  The head and base meshes are visual only.
+- **Joints:** limits, damping and efforts (the actuators' force ranges) from the source, except that
+  every arm joint gets at least 100 N m (at the source's 43 down to 3 N m the shoulder and wrist lagged a
+  streamed trajectory and the cell's moves stalled 1-5 degrees short), and both finger joints of a
+  gripper get the source's one gripper actuator force (10.4 N).  The
   fingers' equality coupling is not carried over; the gripper drives both finger joints.
 
 `make_urdf.py` is checked against MuJoCo by comparing every body's pose in `base_link` at the

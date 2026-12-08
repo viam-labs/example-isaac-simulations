@@ -1,0 +1,211 @@
+2026-12-08 11:46:47,458		[33;36mINFO[0m	viam.rpc.dial (dial.py:386)	Connecting to socket: /tmp/proxy-sLqLIkb3.sock	
+[2m2026-12-08T18:48:27.750233Z[0m [31mERROR[0m [2mviam_rust_utils::rpc::dial[0m[2m:[0m error writing headers: DataChannel is not opened
+[2m2026-12-08T18:48:27.851038Z[0m [31mERROR[0m [2mviam_rust_utils::rpc::dial[0m[2m:[0m error writing headers: DataChannel is not opened
+[2m2026-12-08T18:48:27.951968Z[0m [31mERROR[0m [2mviam_rust_utils::rpc::dial[0m[2m:[0m error writing headers: DataChannel is not opened
+2026-12-08 11:48:28,052		[33;31mERROR[0m	viam.robot.client (client.py:412)	Lost connection to machine. Attempting to reconnect to isaac-example-mobile-pick-main.eayvunpqjv.viam.cloud every 1 second	
+Traceback (most recent call last):
+  File "/home/shrews/viam/example-isaac-simulations/.venv/lib/python3.13/site-packages/viam/robot/client.py", line 400, in _check_connection
+    await self._client.ResourceNames(ResourceNamesRequest(), timeout=1)
+  File "/home/shrews/viam/example-isaac-simulations/.venv/lib/python3.13/site-packages/grpclib/client.py", line 913, in __call__
+    reply = await stream.recv_message()
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/shrews/viam/example-isaac-simulations/.venv/lib/python3.13/site-packages/grpclib/client.py", line 426, in recv_message
+    await self.recv_initial_metadata()
+  File "/home/shrews/viam/example-isaac-simulations/.venv/lib/python3.13/site-packages/grpclib/client.py", line 394, in recv_initial_metadata
+    self._raise_for_grpc_status(status, message, details)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/shrews/viam/example-isaac-simulations/.venv/lib/python3.13/site-packages/grpclib/client.py", line 346, in _raise_for_grpc_status
+    raise GRPCError(status, message, details)
+grpclib.exceptions.GRPCError: (<Status.UNKNOWN: 2>, None, None)
+[2m2026-12-08T18:49:28.057814Z[0m [31mERROR[0m [2mviam_rust_utils::ffi::dial_ffi[0m[2m:[0m Error building GRPC proxy reason : deadline has elapsed
+at the table: base at (0, 2000) mm, heading 90 deg, block at (-200, 2500, 470) mm
+saved the head camera's view of the table to tiago-table.jpeg
+2026-12-08 11:49:28,058		[33;31mERROR[0m	viam (__init__.py:34)	[ERROR] Uncaught exception	
+Traceback (most recent call last):
+  File "/home/shrews/viam/example-isaac-simulations/.venv/lib/python3.13/site-packages/grpclib/client.py", line 429, in recv_message
+    message = await recv_message(self._stream, self._codec,
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                 self._recv_type)
+                                 ^^^^^^^^^^^^^^^^
+  File "/home/shrews/viam/example-isaac-simulations/.venv/lib/python3.13/site-packages/grpclib/stream.py", line 20, in recv_message
+    meta = await stream.recv_data(5)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/shrews/viam/example-isaac-simulations/.venv/lib/python3.13/site-packages/grpclib/protocol.py", line 347, in recv_data
+    return await self.buffer.read(size)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/shrews/viam/example-isaac-simulations/.venv/lib/python3.13/site-packages/grpclib/protocol.py", line 88, in read
+    data, data_size, ack_size = await self._unacked.get()
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/shrews/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/asyncio/queues.py", line 186, in get
+    await getter
+asyncio.exceptions.CancelledError
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/shrews/viam/example-isaac-simulations/examples/tiago-pick/tiago_pick.py", line 197, in main
+    x, y, z = await tiago_pick(
+              ^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "/home/shrews/viam/example-isaac-simulations/examples/tiago-pick/tiago_pick.py", line 152, in tiago_pick
+    await move(x, y, z + ABOVE_MM, pose, "above the block", box(BLOCK, (x, y, z), (BLOCK_MM,) * 3, pose))
+  File "/home/shrews/viam/example-isaac-simulations/examples/tiago-pick/tiago_pick.py", line 133, in move
+    await move_base(*to_base(x, y, pose), z, pose, step, *extra, held=held)
+  File "/home/shrews/viam/example-isaac-simulations/examples/tiago-pick/tiago_pick.py", line 120, in move_base
+    if not await motion.move(component_name="left-gripper", destination=destination, world_state=state):
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/shrews/viam/example-isaac-simulations/.venv/lib/python3.13/site-packages/viam/services/motion/client.py", line 88, in move
+    response: MoveResponse = await self.client.Move(request, timeout=timeout, metadata=md)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/shrews/viam/example-isaac-simulations/.venv/lib/python3.13/site-packages/grpclib/client.py", line 913, in __call__
+    reply = await stream.recv_message()
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/shrews/viam/example-isaac-simulations/.venv/lib/python3.13/site-packages/grpclib/client.py", line 428, in recv_message
+    with self._wrapper:
+         ^^^^^^^^^^^^^
+  File "/home/shrews/viam/example-isaac-simulations/.venv/lib/python3.13/site-packages/grpclib/utils.py", line 70, in __exit__
+    raise self._error
+grpclib.exceptions.StreamTerminatedError: Connection lost
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/shrews/viam/example-isaac-simulations/examples/tiago-pick/tiago_pick.py", line 216, in <module>
+    asyncio.run(main())
+    ~~~~~~~~~~~^^^^^^^^
+  File "/home/shrews/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/home/shrews/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/shrews/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/asyncio/base_events.py", line 725, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/home/shrews/viam/example-isaac-simulations/examples/tiago-pick/tiago_pick.py", line 203, in main
+    images, _ = await Camera.from_robot(robot, "scene-cam").get_images()
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/shrews/viam/example-isaac-simulations/.venv/lib/python3.13/site-packages/viam/components/camera/client.py", line 41, in get_images
+    response: GetImagesResponse = await self.client.GetImages(request, timeout=timeout, metadata=md)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/shrews/viam/example-isaac-simulations/.venv/lib/python3.13/site-packages/grpclib/client.py", line 912, in __call__
+    await stream.send_message(message, end=True)
+  File "/home/shrews/viam/example-isaac-simulations/.venv/lib/python3.13/site-packages/grpclib/client.py", line 242, in send_message
+    await self.send_request()
+  File "/home/shrews/viam/example-isaac-simulations/.venv/lib/python3.13/site-packages/grpclib/client.py", line 174, in send_request
+    protocol = await self._channel.__connect__()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/shrews/viam/example-isaac-simulations/.venv/lib/python3.13/site-packages/grpclib/client.py", line 748, in __connect__
+    self._protocol = await self._create_connection()
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/shrews/viam/example-isaac-simulations/.venv/lib/python3.13/site-packages/grpclib/client.py", line 715, in _create_connection
+    _, protocol = await self._loop.create_unix_connection(
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<7 lines>...
+    )
+    ^
+  File "/home/shrews/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/asyncio/unix_events.py", line 263, in create_unix_connection
+    await self.sock_connect(sock, path)
+  File "/home/shrews/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/asyncio/selector_events.py", line 645, in sock_connect
+    return await fut
+           ^^^^^^^^^
+  File "/home/shrews/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/asyncio/selector_events.py", line 653, in _sock_connect
+    sock.connect(address)
+    ~~~~~~~~~~~~^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory
+Traceback (most recent call last):
+  File "/home/shrews/viam/example-isaac-simulations/.venv/lib/python3.13/site-packages/grpclib/client.py", line 429, in recv_message
+    message = await recv_message(self._stream, self._codec,
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                 self._recv_type)
+                                 ^^^^^^^^^^^^^^^^
+  File "/home/shrews/viam/example-isaac-simulations/.venv/lib/python3.13/site-packages/grpclib/stream.py", line 20, in recv_message
+    meta = await stream.recv_data(5)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/shrews/viam/example-isaac-simulations/.venv/lib/python3.13/site-packages/grpclib/protocol.py", line 347, in recv_data
+    return await self.buffer.read(size)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/shrews/viam/example-isaac-simulations/.venv/lib/python3.13/site-packages/grpclib/protocol.py", line 88, in read
+    data, data_size, ack_size = await self._unacked.get()
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/shrews/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/asyncio/queues.py", line 186, in get
+    await getter
+asyncio.exceptions.CancelledError
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/shrews/viam/example-isaac-simulations/examples/tiago-pick/tiago_pick.py", line 197, in main
+    x, y, z = await tiago_pick(
+              ^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "/home/shrews/viam/example-isaac-simulations/examples/tiago-pick/tiago_pick.py", line 152, in tiago_pick
+    await move(x, y, z + ABOVE_MM, pose, "above the block", box(BLOCK, (x, y, z), (BLOCK_MM,) * 3, pose))
+  File "/home/shrews/viam/example-isaac-simulations/examples/tiago-pick/tiago_pick.py", line 133, in move
+    await move_base(*to_base(x, y, pose), z, pose, step, *extra, held=held)
+  File "/home/shrews/viam/example-isaac-simulations/examples/tiago-pick/tiago_pick.py", line 120, in move_base
+    if not await motion.move(component_name="left-gripper", destination=destination, world_state=state):
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/shrews/viam/example-isaac-simulations/.venv/lib/python3.13/site-packages/viam/services/motion/client.py", line 88, in move
+    response: MoveResponse = await self.client.Move(request, timeout=timeout, metadata=md)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/shrews/viam/example-isaac-simulations/.venv/lib/python3.13/site-packages/grpclib/client.py", line 913, in __call__
+    reply = await stream.recv_message()
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/shrews/viam/example-isaac-simulations/.venv/lib/python3.13/site-packages/grpclib/client.py", line 428, in recv_message
+    with self._wrapper:
+         ^^^^^^^^^^^^^
+  File "/home/shrews/viam/example-isaac-simulations/.venv/lib/python3.13/site-packages/grpclib/utils.py", line 70, in __exit__
+    raise self._error
+grpclib.exceptions.StreamTerminatedError: Connection lost
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/shrews/viam/example-isaac-simulations/examples/tiago-pick/tiago_pick.py", line 216, in <module>
+    asyncio.run(main())
+    ~~~~~~~~~~~^^^^^^^^
+  File "/home/shrews/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/home/shrews/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/shrews/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/asyncio/base_events.py", line 725, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/home/shrews/viam/example-isaac-simulations/examples/tiago-pick/tiago_pick.py", line 203, in main
+    images, _ = await Camera.from_robot(robot, "scene-cam").get_images()
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/shrews/viam/example-isaac-simulations/.venv/lib/python3.13/site-packages/viam/components/camera/client.py", line 41, in get_images
+    response: GetImagesResponse = await self.client.GetImages(request, timeout=timeout, metadata=md)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/shrews/viam/example-isaac-simulations/.venv/lib/python3.13/site-packages/grpclib/client.py", line 912, in __call__
+    await stream.send_message(message, end=True)
+  File "/home/shrews/viam/example-isaac-simulations/.venv/lib/python3.13/site-packages/grpclib/client.py", line 242, in send_message
+    await self.send_request()
+  File "/home/shrews/viam/example-isaac-simulations/.venv/lib/python3.13/site-packages/grpclib/client.py", line 174, in send_request
+    protocol = await self._channel.__connect__()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/shrews/viam/example-isaac-simulations/.venv/lib/python3.13/site-packages/grpclib/client.py", line 748, in __connect__
+    self._protocol = await self._create_connection()
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/shrews/viam/example-isaac-simulations/.venv/lib/python3.13/site-packages/grpclib/client.py", line 715, in _create_connection
+    _, protocol = await self._loop.create_unix_connection(
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<7 lines>...
+    )
+    ^
+  File "/home/shrews/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/asyncio/unix_events.py", line 263, in create_unix_connection
+    await self.sock_connect(sock, path)
+  File "/home/shrews/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/asyncio/selector_events.py", line 645, in sock_connect
+    return await fut
+           ^^^^^^^^^
+  File "/home/shrews/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/asyncio/selector_events.py", line 653, in _sock_connect
+    sock.connect(address)
+    ~~~~~~~~~~~~^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory

@@ -19,6 +19,10 @@ HERE = Path(__file__).resolve().parent
 PLANAR_LIMIT_M = 50.0
 VIRTUAL_MASS = 0.01
 VIRTUAL_INERTIA = 1e-5
+# The source's arm actuators cap at 43 (shoulder) down to 3 N m (wrist). In Isaac they saturate and lag a
+# streamed trajectory: the cell's moves stalled 1-5 degrees short on arm_left_2 (holding the outstretched
+# arm up), arm_left_5 and arm_left_6. Every arm joint gets at least this much.
+ARM_EFFORT_FLOOR_NM = 100.0
 
 
 # ---- small maths ----
@@ -250,6 +254,14 @@ def main(src):
         for m in root.find("asset").findall("material"):
             materials[m.get("name")] = vec(m, "rgba", (1.0, 1.0, 1.0, 1.0))
     efforts = efforts_of(base) | efforts_of(upper)
+    for joint in efforts:
+        if joint.startswith("arm_"):
+            efforts[joint] = max(efforts[joint], ARM_EFFORT_FLOOR_NM)
+    # The source drives each gripper's two fingers with one actuator on one finger joint (an equality couples
+    # the other). Here each finger joint has its own drive, so both get that actuator's force: left at the
+    # default, the right finger overpowered the left and shoved the block out of the grasp.
+    for side in ("left", "right"):
+        efforts[f"gripper_{side}_right_finger_joint"] = efforts[f"gripper_{side}_left_finger_joint"]
     w = Writer(meshes, materials)
     ident = (1.0, 0.0, 0.0, 0.0)
     zero = (0.0, 0.0, 0.0)
@@ -299,6 +311,17 @@ def main(src):
     w.link("torso_fixed", torso, False)
     for child in torso.findall("body"):
         w.body_tree(child, "torso_fixed", efforts)
+    # The torso's meshes are visual only in the source; collide as viam-mujoco-sim's planning boxes do (its
+    # tiago_torso_kinematics.json, in these axes): the column on torso_fixed from just above the base, and
+    # the shell on torso_lift_link narrowed side to side (+-106 mm) to clear the arms' shoulders at +-190 mm.
+    # A box fitted to the shell mesh takes in the shoulders, and every plan fails on arm_left_2 vs the torso.
+    for link, size, xyz in (("torso_fixed", (0.180, 0.200, 0.352), (-0.062, 0.0, 0.6452)),
+                            ("torso_lift_link", (0.401, 0.212, 0.464), (0.03855, 0.0, -0.229))):
+        i = next(k for k, text in enumerate(w.links) if text.startswith(f'<link name="{link}">'))
+        w.links[i] = w.links[i].replace(
+            "</link>",
+            f'  <collision><origin xyz="{fmt(xyz)}" rpy="0 0 0"/><geometry><box size="{fmt(size)}"/></geometry></collision>\n</link>',
+        )
     w.write(HERE / "tiago.urdf")
     print(f"wrote {HERE / 'tiago.urdf'}: {len(w.links)} links, {len(w.joints)} joints, {len(meshes)} meshes")
 

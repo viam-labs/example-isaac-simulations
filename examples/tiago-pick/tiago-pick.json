@@ -178,6 +178,18 @@
       "depends_on": [
         "base-joints"
       ],
+      "frame": {
+        "parent": "world",
+        "orientation": {
+          "type": "ov_degrees",
+          "value": {
+            "x": 0,
+            "y": 0,
+            "z": 1,
+            "th": 90
+          }
+        }
+      },
       "attributes": {
         "world": "sim-world",
         "prim_path": "/World/tiago",
@@ -198,7 +210,7 @@
         "base-joints"
       ],
       "frame": {
-        "parent": "base-joints"
+        "parent": "tiago-base"
       },
       "attributes": {
         "world": "sim-world",
@@ -434,7 +446,7 @@
       "name": "isaac-example-tiago",
       "package": "e497f37c-0f94-45d3-9ed8-abee2497fc07/isaac-example-tiago",
       "type": "archive",
-      "version": "0.0.1"
+      "version": "0.0.4"
     }
   ]
 }

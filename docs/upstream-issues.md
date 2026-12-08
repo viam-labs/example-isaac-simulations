@@ -69,6 +69,12 @@ block (jaw stops at the block, `is_holding_something` true) but the block stays 
   Husky); today that needs one URDF / USD holding both.
 - A starting pose for URDF arms: `initial_joint_positions_deg` is for known assets only, so a URDF arm spawns at
   zero joints (rail-tending's UR5e lies straight out, and the first plan from there times out).
-- Robot presets for the multi-limb cells: ALOHA (two ViperX 300 S) and TIAGo++.
+- Robot presets for the multi-limb cells: ALOHA (two ViperX 300 S). TIAGo++ is ported from a URDF in this repo
+  (`assets/tiago`), one arm component per limb.
+- Stage kinematics lose the yaw of a joint frame pitched 90 degrees: `stage_geometry._rpy` tests `|r20| < 1 - 1e-9`,
+  but float32 stage transforms give `1 - 1e-7`, so `asin` reads the pitch 0.03 degrees off and the yaw comes from
+  `atan2` of rounding noise. TIAGo++'s `arm_left_4/5/6` were served as `0 -89.97 0` (URDF `0 -90 +-90`), putting the
+  left arm's end 350 mm from Isaac's. Fixed on viam-isaac-sim branch `fix/stage-rpy-gimbal` (local, not yet a
+  PR): pitch from `atan2(-r20, hypot(r00, r10))`, gimbal branch below a 1e-6 cosine; tiago-pick passes with it.
 - Coloured obstacles in the 3D scene: fixed props published to the store are drawn under the grey of a coincident
   `rdk:builtin:obstacle`.

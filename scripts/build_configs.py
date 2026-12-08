@@ -305,7 +305,7 @@ DEFAULT_ASSET_ORG = "e497f37c-0f94-45d3-9ed8-abee2497fc07"  # Education
 # ISAAC_EXAMPLES_ASSET_ORG=<org id> regenerates the configs to read the assets from your own organization's
 # packages (see "Robot files (assets)" in the README). --check ignores it and compares against the default.
 ASSET_ORG = os.environ.get("ISAAC_EXAMPLES_ASSET_ORG") or DEFAULT_ASSET_ORG
-ASSETS = {"gantry": "0.0.3", "rail-ur5e": "0.0.1", "tiago": "0.0.1"}  # assets/<name>/ -> package isaac-example-<name> version
+ASSETS = {"gantry": "0.0.3", "rail-ur5e": "0.0.1", "tiago": "0.0.4"}  # assets/<name>/ -> package isaac-example-<name> version
 
 
 def asset(name: str) -> dict:
@@ -684,9 +684,12 @@ def rail_tending() -> dict:
 # MuJoCo's cell is TIAGo++ (two 7-joint arms, a torso lift, a pan-tilt head) on PAL's base: a `robot`
 # component whose limbs are arms. Here one URDF (assets/tiago, converted from the same mujoco_menagerie
 # model, Apache-2.0) is one articulation, and each limb is an arm component driving its own joints, as in
-# rail-tending. The base rides virtual x / y / yaw joints like the RidgebackFranka in mobile-pick: the
-# base-joints arm owns them, so the limbs' frames follow the base in the frame system. The robot is +X
-# forward (the chassis axes); every limb's kinematics come from the stage.
+# rail-tending. The base rides virtual x / y / yaw joints like the RidgebackFranka in mobile-pick (the
+# base-joints arm loads the URDF and reads them). Unlike mobile-pick, the limbs hang off tiago-base, whose
+# frame stays at the spawn pose as MuJoCo's does: chained to base-joints, the motion planner swung the base
+# 66 degrees and backed it up 370 mm to reach the block, leaving the yaw joint near its +-360 degree limit.
+# The script plans in the tiago-base frame with odometry, as MuJoCo's does. The robot is +X forward (the
+# chassis axes); every limb's kinematics come from the stage.
 TIAGO_PRIM = "/World/tiago"
 TIAGO_PLANAR = ["base_x_joint", "base_y_joint", "base_yaw_joint"]
 TIAGO_HOME_DEG = [-6.9, 81.4, 81.4, 126.6, -6.3, -54.4, 106.6]  # MuJoCo's home keyframe, each arm
@@ -723,12 +726,13 @@ def tiago_pick() -> dict:
         "api": "rdk:component:base",
         "model": "viam-labs:isaac-sim:base",
         "depends_on": ["base-joints"],
+        "frame": {"parent": "world", "orientation": YAW_90},
         "attributes": {"world": "sim-world", "prim_path": TIAGO_PRIM, "planar_joints": TIAGO_PLANAR,
                        "max_linear_mps": 0.5, "max_angular_rps": 1.0},
     }
     arm_attrs = {"max_joint_deg_s": 60, "planning_geometry": "mesh", "visual_models": True,
                  "initial_joint_positions_deg": TIAGO_HOME_DEG}
-    torso = tiago_arm("torso", ["torso_lift_joint"], "torso_lift_link", "base-joints", visual_models=True)
+    torso = tiago_arm("torso", ["torso_lift_joint"], "torso_lift_link", "tiago-base", visual_models=True)
     left = tiago_arm("left-arm", [f"arm_left_{i}_joint" for i in range(1, 8)], "arm_left_7_link", "torso", **arm_attrs)
     right = tiago_arm("right-arm", [f"arm_right_{i}_joint" for i in range(1, 8)], "arm_right_7_link", "torso",
                       **arm_attrs)

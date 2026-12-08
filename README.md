@@ -28,10 +28,11 @@ chain.
 | [aloha-handover](examples/aloha-handover/) | `aloha-handover.json` | `aloha_handover.py` | verified: the block made it across (1 logged run, 2 more not logged). Two Lite6 arms stand in for the ALOHA |
 | [mobile-pick](examples/mobile-pick/) | `ridgeback-franka.json` | `mobile_pick.py` | verified: the block on table B, twice. Isaac's RidgebackFranka stands in for the Husky + UR5e |
 | [mobile-nav](examples/mobile-nav/) | `rover-lidar.json`, `rover-nav.json` | `rover_nav.py` | partly verified, passes 1 run in 3: SLAM's heading after the mapping lap varies 13–76 degrees, and only small errors localize and reach the goal |
+| [tiago-pick](examples/tiago-pick/) | `tiago-pick.json` | `tiago_pick.py` | verified on a test build with the module's stage-kinematics fix (not yet in a release): the block on the shelf, 5 runs in a row. Fails on 0.0.7-rc5 (see the cell README) |
 | [rail-tending](examples/rail-tending/) | `rail-tending.json` | `rail_tending.py` | not passing on the released module (0.0.7-rc4): the combined rail + UR5e URDF fails planning. With two open module PRs ([#66](https://github.com/viam-modules/viam-isaac-sim/pull/66) mounts a real UR5e on the rail, [#68](https://github.com/viam-modules/viam-isaac-sim/pull/68) damps its drives) it passed 4/4 parts twice on a test build |
 
 Not ported, because `viam-labs:isaac-sim` 0.0.7-rc4 has no conveyor belt, parcel spawner, photo-eye, scale or
-suction gripper: `conveyor-pick` and `parcel-sort`. Not ported, no TIAGo asset: `tiago-pick`. The module gaps are
+suction gripper: `conveyor-pick` and `parcel-sort`. The module gaps are
 drafted in [docs/upstream-issues.md](docs/upstream-issues.md).
 
 How these differ from the MuJoCo cells: [docs/differences-from-mujoco.md](docs/differences-from-mujoco.md).

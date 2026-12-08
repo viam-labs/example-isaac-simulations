@@ -5,7 +5,7 @@ diffing each config's names against MuJoCo's): gantry-sort's `hand` replaces `cu
 aloha-handover has no `aloha` robot component (two separate arms) and no `builtin` motion service entry (the
 builtin service is always present); mobile-pick has `base` and `base-joints` where MuJoCo has `husky`, no
 `torso-imu`, and adds a `world-state` service; rail-tending has `machine-a` and `machine-b`, one obstacle each,
-where MuJoCo has a base and four walls per machine (`machine-a-base`, `machine-a-back` and so on). Cells not ported: `conveyor-pick`, `parcel-sort` and `tiago-pick` (see the end).
+where MuJoCo has a base and four walls per machine (`machine-a-base`, `machine-a-back` and so on). Cells not ported: `conveyor-pick` and `parcel-sort` (see the end).
 
 | Difference | Isaac | MuJoCo | Reason |
 |---|---|---|---|
@@ -39,4 +39,5 @@ where MuJoCo has a base and four walls per machine (`machine-a-base`, `machine-a
 | mobile-nav runs | `rover-lidar.json`, `rover-nav.json`: map lap (MuJoCo's continuous lap) and goal run to (0, 1100) mm (MuJoCo: 1200); explicit lidar mount | also rover-avoid (bumpers, depth, surprise), husky-lidar, car-nav | No range sensor (bumpers), Husky or ackermann drive in the module |
 | rail-tending robot | `assets/rail-ur5e/rail_ur5e.urdf`: a rail and a UR5e built from its DH parameters out of primitive shapes, one articulation; `rail` and `arm` drive its joints | `rail` gantry carrying the UR5e asset | A known arm cannot be mounted on a rail; the UR5e looks simpler than the real one |
 | `conveyor-pick`, `parcel-sort` | not ported | belt, spawner, photo-eye, scale, ePick | None of these exist in the module (drafts in [upstream-issues.md](upstream-issues.md)) |
-| `tiago-pick` | not ported | TIAGo++ | No TIAGo asset; mobile-pick covers mobile manipulation |
+| tiago-pick robot | `assets/tiago/tiago.urdf` (converted from the same mujoco_menagerie model), one articulation; each limb an arm component on its joints; the base on virtual x / y / yaw joints; +X forward | a `robot` component with arm limbs on a diff-drive base; +Y forward | The module has no `robot` component. Arm efforts are raised to at least 100 N m and both finger joints get the gripper's force (see `assets/tiago/README.md`) |
+| tiago-pick script | the block and the table / shelf padded 40 mm on approach, straight descents, 120 mm approach height, replans a plan ending a rounding error past a joint limit | bare obstacles, 80 mm | The drives lag the streamed path; RDK's IK can overshoot a limit by 0.0004 degrees |
