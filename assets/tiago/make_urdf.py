@@ -19,8 +19,8 @@ HERE = Path(__file__).resolve().parent
 PLANAR_LIMIT_M = 50.0
 VIRTUAL_MASS = 0.01
 VIRTUAL_INERTIA = 1e-5
-# The source's arm actuators cap at 43 (shoulder) down to 3 N m (wrist). In Isaac they saturate and lag a
-# streamed trajectory: the cell's moves stalled 1-5 degrees short on arm_left_2 (holding the outstretched
+# The source's arm actuators cap at 43 (shoulder) down to 3 N m (wrist). With them the cell's moves stalled
+# 1-5 degrees short (targets set directly were held exactly; saturation vs contact not isolated) on arm_left_2 (holding the outstretched
 # arm up), arm_left_5 and arm_left_6. Every arm joint gets at least this much.
 ARM_EFFORT_FLOOR_NM = 100.0
 
@@ -259,7 +259,7 @@ def main(src):
             efforts[joint] = max(efforts[joint], ARM_EFFORT_FLOOR_NM)
     # The source drives each gripper's two fingers with one actuator on one finger joint (an equality couples
     # the other). Here each finger joint has its own drive, so both get that actuator's force: left at the
-    # default, the right finger overpowered the left and shoved the block out of the grasp.
+    # default (100 N against the left's 10.4 N); the two should match.
     for side in ("left", "right"):
         efforts[f"gripper_{side}_right_finger_joint"] = efforts[f"gripper_{side}_left_finger_joint"]
     w = Writer(meshes, materials)

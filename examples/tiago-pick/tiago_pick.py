@@ -52,11 +52,13 @@ BACK_UP_MM = 400
 TO_SHELF_MM = 2000
 PLACE_MM = (-2500, 1400)  # on the shelf, 100 mm in from its near edge
 ABOVE_MM = 120
-# the block's obstacle while the gripper swings over it, padded on every side: the drives lag the streamed
-# path, and with the bare block the open fingertips clipped it and knocked it 60-130 mm away
+# the block's obstacle while the gripper swings over it, padded on every side: with the bare block the open
+# fingertips knocked it 60-130 mm away on the approach (cause not isolated; this margin and the straight
+# descent stopped it)
 BLOCK_CLEARANCE_MM = 40
 # the table and the shelf get the same margin on their sides, except for the straight descents: swinging up
-# over the shelf's front edge, the arm clipped it, stalled 18 degrees short and dropped the block
+# over the shelf's front edge, the arm clipped it, stalled 18 degrees short and dropped the block (2 runs of 3;
+# cause not isolated)
 TABLE_CLEARANCE_MM = 40
 DOWN = {"o_x": 0, "o_y": 0, "o_z": -1, "theta": 0}
 CARRY_MM = (300, 250, 750)  # the carry pose in the tiago-base frame (+x forward): pulled in, to the left

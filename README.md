@@ -159,7 +159,7 @@ MuJoCo's. Run logs from the sandbox are in [docs/runs](docs/runs/).
 - Changing the world's attributes (props) or swapping an arm's asset needs a simulation restart.
 - The idle stop and billing are in [docs/sandbox.md](docs/sandbox.md).
 - There is no force-torque sensor, suction gripper, gantry, conveyor, spawner, photo-eye, scale, range sensor,
-  Husky, ALOHA or TIAGo in `viam-labs:isaac-sim` yet. Each cell's README says what stands in.
+  Husky or ALOHA in `viam-labs:isaac-sim` yet (TIAGo++ ships as a URDF in this repo). Each cell's README says what stands in.
 - Starting simulations can return "rate limit exceeded". On 2026-12-03 a second start in the same organization kept
   returning it until the running simulation was stopped; on 2026-12-02 about three ran at once before it appeared.
 - Tables and bins draw as grey obstacles in the 3D scene.

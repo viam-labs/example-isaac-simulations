@@ -29,8 +29,9 @@ Changes from the source:
   to clear the arms' shoulders (a box fitted to the shell mesh takes them in, and every plan fails).
   The head and base meshes are visual only.
 - **Joints:** limits, damping and efforts (the actuators' force ranges) from the source, except that
-  every arm joint gets at least 100 N m (at the source's 43 down to 3 N m the shoulder and wrist lagged a
-  streamed trajectory and the cell's moves stalled 1-5 degrees short), and both finger joints of a
+  every arm joint gets at least 100 N m (at the source's 43 down to 3 N m the cell's moves stalled 1-5
+  degrees short on the shoulder and wrist; the same targets set directly were held exactly, so the cause,
+  saturation or contact, is not isolated), and both finger joints of a
   gripper get the source's one gripper actuator force (10.4 N).  The
   fingers' equality coupling is not carried over; the gripper drives both finger joints.
 

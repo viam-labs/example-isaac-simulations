@@ -26,17 +26,22 @@ driving its own joints, as in rail-tending:
   planner swung the base 66 degrees and backed it up 370 mm to reach the block, leaving the yaw joint near its
   limit for the turn.
 - The script pads the block's obstacle by 40 mm while the gripper swings over it, and the table's and shelf's
-  sides by 40 mm except on the straight descents: the drives lag the streamed path, and without the margin the
-  open fingertips knocked the block away and the arm clipped the shelf's front edge. The descent, the lift and
+  sides by 40 mm except on the straight descents: without the margin the open fingertips knocked the block away
+  on the approach and the arm clipped the shelf's front edge. Why the arm comes closer than its plan is not
+  isolated (open questions: whether the planner keeps the fingers' closed geometry from boot, contact, or the
+  limbs' moves running one after another rather than together); the margins gave 5 passes in a row. The descent, the lift and
   the put-down are straight lines (a linear constraint), the approach height is 120 mm (MuJoCo: 80), and the
   held block rides at the grasp point (MuJoCo's slips 25-35 mm).
+- The torso starts at 0 mm, not MuJoCo's 175 (a prismatic starting pose needs viam-isaac-sim#62); the planner
+  raises it as needed.
 - A plan that RDK's IK ends a rounding error past a joint limit (-120.0007 against -120.00067 degrees) is refused
   before the arm moves; the script plans again, up to 3 times.
 
 It needs a module with
 [viam-isaac-sim's stage-kinematics fix](../../docs/upstream-issues.md) (a joint frame pitched 90 degrees lost its
 yaw in the served URDF, so the frame system put the left arm's end 350 mm from where Isaac had it). On
-0.0.7-rc5 the planner's arm does not match the simulated one and the cell fails.
+0.0.7-rc5 the cell is expected to fail (not run end to end there): the spike on rc5 put the planner's arm
+350 mm from the simulated one.
 
 ## Run
 
