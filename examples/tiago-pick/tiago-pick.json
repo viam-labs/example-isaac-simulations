@@ -1,0 +1,440 @@
+{
+  "modules": [
+    {
+      "type": "registry",
+      "name": "isaac-sim",
+      "module_id": "viam-labs:isaac-sim",
+      "version": "0.0.7-rc5",
+      "first_run_timeout": "2h0m0s"
+    }
+  ],
+  "components": [
+    {
+      "name": "sim-world",
+      "api": "rdk:component:generic",
+      "model": "viam-labs:isaac-sim:world",
+      "attributes": {
+        "headless": true,
+        "livestream": false,
+        "world_state_store": "world-state",
+        "props": [
+          {
+            "name": "block",
+            "type": "cube",
+            "position": [
+              -0.2,
+              2.5,
+              0.47
+            ],
+            "size": 0.04,
+            "mass": 0.05,
+            "color": [
+              1,
+              0,
+              0
+            ],
+            "static_friction": 1.5,
+            "dynamic_friction": 1.5
+          },
+          {
+            "name": "table",
+            "type": "cube",
+            "fixed": true,
+            "size": 1,
+            "scale": [
+              0.8,
+              0.5,
+              0.45
+            ],
+            "position": [
+              0.0,
+              2.65,
+              0.225
+            ],
+            "color": [
+              0.55,
+              0.45,
+              0.35
+            ],
+            "world_state": false
+          },
+          {
+            "name": "shelf",
+            "type": "cube",
+            "fixed": true,
+            "size": 1,
+            "scale": [
+              0.5,
+              0.8,
+              0.8
+            ],
+            "position": [
+              -2.65,
+              1.3,
+              0.4
+            ],
+            "color": [
+              0.35,
+              0.45,
+              0.55
+            ],
+            "world_state": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "table",
+      "api": "rdk:component:generic",
+      "model": "rdk:builtin:obstacle",
+      "frame": {
+        "parent": "world",
+        "translation": {
+          "x": 0,
+          "y": 2650,
+          "z": 225
+        }
+      },
+      "attributes": {
+        "geometries": [
+          {
+            "type": "box",
+            "x": 800,
+            "y": 500,
+            "z": 450,
+            "label": "table",
+            "translation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "shelf",
+      "api": "rdk:component:generic",
+      "model": "rdk:builtin:obstacle",
+      "frame": {
+        "parent": "world",
+        "translation": {
+          "x": -2650,
+          "y": 1300,
+          "z": 400
+        }
+      },
+      "attributes": {
+        "geometries": [
+          {
+            "type": "box",
+            "x": 500,
+            "y": 800,
+            "z": 800,
+            "label": "shelf",
+            "translation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "base-joints",
+      "api": "rdk:component:arm",
+      "model": "viam-labs:isaac-sim:arm",
+      "frame": {
+        "parent": "world",
+        "orientation": {
+          "type": "ov_degrees",
+          "value": {
+            "x": 0,
+            "y": 0,
+            "z": 1,
+            "th": 90
+          }
+        }
+      },
+      "attributes": {
+        "world": "sim-world",
+        "usd_path": "${packages.archive.isaac-example-tiago}/tiago.urdf",
+        "prim_path": "/World/tiago",
+        "urdf_fix_base": true,
+        "joint_names": [
+          "base_x_joint",
+          "base_y_joint",
+          "base_yaw_joint"
+        ],
+        "end_effector_prim": "/World/tiago/base_link",
+        "visual_models": true
+      }
+    },
+    {
+      "name": "tiago-base",
+      "api": "rdk:component:base",
+      "model": "viam-labs:isaac-sim:base",
+      "depends_on": [
+        "base-joints"
+      ],
+      "attributes": {
+        "world": "sim-world",
+        "prim_path": "/World/tiago",
+        "planar_joints": [
+          "base_x_joint",
+          "base_y_joint",
+          "base_yaw_joint"
+        ],
+        "max_linear_mps": 0.5,
+        "max_angular_rps": 1.0
+      }
+    },
+    {
+      "name": "torso",
+      "api": "rdk:component:arm",
+      "model": "viam-labs:isaac-sim:arm",
+      "depends_on": [
+        "base-joints"
+      ],
+      "frame": {
+        "parent": "base-joints"
+      },
+      "attributes": {
+        "world": "sim-world",
+        "prim_path": "/World/tiago",
+        "joint_names": [
+          "torso_lift_joint"
+        ],
+        "end_effector_prim": "/World/tiago/torso_lift_link",
+        "visual_models": true
+      }
+    },
+    {
+      "name": "left-arm",
+      "api": "rdk:component:arm",
+      "model": "viam-labs:isaac-sim:arm",
+      "depends_on": [
+        "base-joints"
+      ],
+      "frame": {
+        "parent": "torso"
+      },
+      "attributes": {
+        "world": "sim-world",
+        "prim_path": "/World/tiago",
+        "joint_names": [
+          "arm_left_1_joint",
+          "arm_left_2_joint",
+          "arm_left_3_joint",
+          "arm_left_4_joint",
+          "arm_left_5_joint",
+          "arm_left_6_joint",
+          "arm_left_7_joint"
+        ],
+        "end_effector_prim": "/World/tiago/arm_left_7_link",
+        "max_joint_deg_s": 60,
+        "planning_geometry": "mesh",
+        "visual_models": true,
+        "initial_joint_positions_deg": [
+          -6.9,
+          81.4,
+          81.4,
+          126.6,
+          -6.3,
+          -54.4,
+          106.6
+        ]
+      }
+    },
+    {
+      "name": "right-arm",
+      "api": "rdk:component:arm",
+      "model": "viam-labs:isaac-sim:arm",
+      "depends_on": [
+        "base-joints"
+      ],
+      "frame": {
+        "parent": "torso"
+      },
+      "attributes": {
+        "world": "sim-world",
+        "prim_path": "/World/tiago",
+        "joint_names": [
+          "arm_right_1_joint",
+          "arm_right_2_joint",
+          "arm_right_3_joint",
+          "arm_right_4_joint",
+          "arm_right_5_joint",
+          "arm_right_6_joint",
+          "arm_right_7_joint"
+        ],
+        "end_effector_prim": "/World/tiago/arm_right_7_link",
+        "max_joint_deg_s": 60,
+        "planning_geometry": "mesh",
+        "visual_models": true,
+        "initial_joint_positions_deg": [
+          -6.9,
+          81.4,
+          81.4,
+          126.6,
+          -6.3,
+          -54.4,
+          106.6
+        ]
+      }
+    },
+    {
+      "name": "head",
+      "api": "rdk:component:arm",
+      "model": "viam-labs:isaac-sim:arm",
+      "depends_on": [
+        "base-joints"
+      ],
+      "frame": {
+        "parent": "torso"
+      },
+      "attributes": {
+        "world": "sim-world",
+        "prim_path": "/World/tiago",
+        "joint_names": [
+          "head_1_joint",
+          "head_2_joint"
+        ],
+        "end_effector_prim": "/World/tiago/head_2_link",
+        "visual_models": true
+      }
+    },
+    {
+      "name": "left-gripper",
+      "api": "rdk:component:gripper",
+      "model": "viam-labs:isaac-sim:gripper",
+      "frame": {
+        "parent": "left-arm",
+        "translation": {
+          "x": 0,
+          "y": 0,
+          "z": -276.575
+        },
+        "orientation": {
+          "type": "ov_degrees",
+          "value": {
+            "x": 0,
+            "y": 0,
+            "z": -1,
+            "th": 0
+          }
+        }
+      },
+      "attributes": {
+        "world": "sim-world",
+        "arm": "left-arm",
+        "joint_names": [
+          "gripper_left_left_finger_joint",
+          "gripper_left_right_finger_joint"
+        ],
+        "open_position": 0.045,
+        "closed_position": 0.0
+      }
+    },
+    {
+      "name": "right-gripper",
+      "api": "rdk:component:gripper",
+      "model": "viam-labs:isaac-sim:gripper",
+      "frame": {
+        "parent": "right-arm",
+        "translation": {
+          "x": 0,
+          "y": 0,
+          "z": 276.575
+        }
+      },
+      "attributes": {
+        "world": "sim-world",
+        "arm": "right-arm",
+        "joint_names": [
+          "gripper_right_left_finger_joint",
+          "gripper_right_right_finger_joint"
+        ],
+        "open_position": 0.045,
+        "closed_position": 0.0
+      }
+    },
+    {
+      "name": "head-cam",
+      "api": "rdk:component:camera",
+      "model": "viam-labs:isaac-sim:camera",
+      "frame": {
+        "parent": "head",
+        "translation": {
+          "x": 112,
+          "y": 90,
+          "z": 0
+        },
+        "orientation": {
+          "type": "quaternion",
+          "value": {
+            "w": 0,
+            "x": 0.7071068,
+            "y": 0,
+            "z": 0.7071068
+          }
+        }
+      },
+      "attributes": {
+        "world": "sim-world",
+        "parent_prim": "/World/tiago/head_2_link",
+        "width": 640,
+        "height": 480
+      }
+    },
+    {
+      "name": "odometry",
+      "api": "rdk:component:movement_sensor",
+      "model": "viam-labs:isaac-sim:movement_sensor",
+      "attributes": {
+        "world": "sim-world",
+        "prim_path": "/World/tiago/base_link",
+        "velocity_frame": "base"
+      }
+    },
+    {
+      "name": "scene-cam",
+      "api": "rdk:component:camera",
+      "model": "viam-labs:isaac-sim:camera",
+      "frame": {
+        "parent": "world",
+        "translation": {
+          "x": 1500,
+          "y": -1500,
+          "z": 3000
+        }
+      },
+      "attributes": {
+        "world": "sim-world",
+        "target": [
+          -1.2,
+          1.6,
+          0.5
+        ],
+        "width": 1280,
+        "height": 720
+      }
+    }
+  ],
+  "services": [
+    {
+      "name": "world-state",
+      "api": "rdk:service:world_state_store",
+      "model": "rdk:builtin:builtin"
+    }
+  ],
+  "packages": [
+    {
+      "name": "isaac-example-tiago",
+      "package": "e497f37c-0f94-45d3-9ed8-abee2497fc07/isaac-example-tiago",
+      "type": "archive",
+      "version": "0.0.1"
+    }
+  ]
+}

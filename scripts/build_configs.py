@@ -305,7 +305,7 @@ DEFAULT_ASSET_ORG = "e497f37c-0f94-45d3-9ed8-abee2497fc07"  # Education
 # ISAAC_EXAMPLES_ASSET_ORG=<org id> regenerates the configs to read the assets from your own organization's
 # packages (see "Robot files (assets)" in the README). --check ignores it and compares against the default.
 ASSET_ORG = os.environ.get("ISAAC_EXAMPLES_ASSET_ORG") or DEFAULT_ASSET_ORG
-ASSETS = {"gantry": "0.0.3", "rail-ur5e": "0.0.1"}  # assets/<name>/ -> package isaac-example-<name> version
+ASSETS = {"gantry": "0.0.3", "rail-ur5e": "0.0.1", "tiago": "0.0.1"}  # assets/<name>/ -> package isaac-example-<name> version
 
 
 def asset(name: str) -> dict:
@@ -679,6 +679,109 @@ def rail_tending() -> dict:
     return cfg
 
 
+# ---------------------------------------------------------------- tiago-pick
+
+# MuJoCo's cell is TIAGo++ (two 7-joint arms, a torso lift, a pan-tilt head) on PAL's base: a `robot`
+# component whose limbs are arms. Here one URDF (assets/tiago, converted from the same mujoco_menagerie
+# model, Apache-2.0) is one articulation, and each limb is an arm component driving its own joints, as in
+# rail-tending. The base rides virtual x / y / yaw joints like the RidgebackFranka in mobile-pick: the
+# base-joints arm owns them, so the limbs' frames follow the base in the frame system. The robot is +X
+# forward (the chassis axes); every limb's kinematics come from the stage.
+TIAGO_PRIM = "/World/tiago"
+TIAGO_PLANAR = ["base_x_joint", "base_y_joint", "base_yaw_joint"]
+TIAGO_HOME_DEG = [-6.9, 81.4, 81.4, 126.6, -6.3, -54.4, 106.6]  # MuJoCo's home keyframe, each arm
+TIAGO_GRASP_MM = 276.575  # arm_*_7_link to the grasp point between the fingertips (MuJoCo's grasp site)
+
+
+def tiago_arm(name, joints, ee_link, parent, **attrs) -> dict:
+    return {
+        "name": name,
+        "api": "rdk:component:arm",
+        "model": "viam-labs:isaac-sim:arm",
+        "depends_on": ["base-joints"],
+        "frame": {"parent": parent},
+        "attributes": {"world": "sim-world", "prim_path": TIAGO_PRIM, "joint_names": joints,
+                       "end_effector_prim": f"{TIAGO_PRIM}/{ee_link}", **attrs},
+    }
+
+
+def tiago_pick() -> dict:
+    base_joints = {
+        "name": "base-joints",
+        "api": "rdk:component:arm",
+        "model": "viam-labs:isaac-sim:arm",
+        # spawned facing world +y, like MuJoCo's TIAGo
+        "frame": {"parent": "world", "orientation": YAW_90},
+        "attributes": {
+            "world": "sim-world", "usd_path": asset_path("tiago", "tiago.urdf"), "prim_path": TIAGO_PRIM,
+            "urdf_fix_base": True, "joint_names": TIAGO_PLANAR,
+            "end_effector_prim": TIAGO_PRIM + "/base_link", "visual_models": True,
+        },
+    }
+    base = {
+        "name": "tiago-base",
+        "api": "rdk:component:base",
+        "model": "viam-labs:isaac-sim:base",
+        "depends_on": ["base-joints"],
+        "attributes": {"world": "sim-world", "prim_path": TIAGO_PRIM, "planar_joints": TIAGO_PLANAR,
+                       "max_linear_mps": 0.5, "max_angular_rps": 1.0},
+    }
+    arm_attrs = {"max_joint_deg_s": 60, "planning_geometry": "mesh", "visual_models": True,
+                 "initial_joint_positions_deg": TIAGO_HOME_DEG}
+    torso = tiago_arm("torso", ["torso_lift_joint"], "torso_lift_link", "base-joints", visual_models=True)
+    left = tiago_arm("left-arm", [f"arm_left_{i}_joint" for i in range(1, 8)], "arm_left_7_link", "torso", **arm_attrs)
+    right = tiago_arm("right-arm", [f"arm_right_{i}_joint" for i in range(1, 8)], "arm_right_7_link", "torso",
+                      **arm_attrs)
+    head = tiago_arm("head", ["head_1_joint", "head_2_joint"], "head_2_link", "torso", visual_models=True)
+
+    def gripper(side, arm_name, frame) -> dict:
+        return {
+            "name": f"{side}-gripper",
+            "api": "rdk:component:gripper",
+            "model": "viam-labs:isaac-sim:gripper",
+            "frame": {"parent": arm_name, **frame},
+            "attributes": {
+                "world": "sim-world", "arm": arm_name,
+                "joint_names": [f"gripper_{side}_left_finger_joint", f"gripper_{side}_right_finger_joint"],
+                "open_position": 0.045, "closed_position": 0.0,
+            },
+        }
+
+    # the grasp point is along arm_left_7_link's -z and arm_right_7_link's +z (the arms are mirror images);
+    # the gripper frame's +z points out of the fingers
+    left_gripper = gripper("left", "left-arm", {
+        "translation": {"x": 0, "y": 0, "z": -TIAGO_GRASP_MM},
+        "orientation": {"type": "ov_degrees", "value": {"x": 0, "y": 0, "z": -1, "th": 0}},
+    })
+    right_gripper = gripper("right", "right-arm", {"translation": {"x": 0, "y": 0, "z": TIAGO_GRASP_MM}})
+    head_cam = {
+        "name": "head-cam",
+        "api": "rdk:component:camera",
+        "model": "viam-labs:isaac-sim:camera",
+        # MuJoCo's head_camera site on head_2_link: +Z along the view, +Y down
+        "frame": {"parent": "head", "translation": {"x": 112, "y": 90, "z": 0},
+                  "orientation": {"type": "quaternion", "value": {"w": 0, "x": 0.7071068, "y": 0, "z": 0.7071068}}},
+        "attributes": {"world": "sim-world", "parent_prim": TIAGO_PRIM + "/head_2_link", "width": 640, "height": 480},
+    }
+    odometry = {
+        "name": "odometry",
+        "api": "rdk:component:movement_sensor",
+        "model": "viam-labs:isaac-sim:movement_sensor",
+        "attributes": {"world": "sim-world", "prim_path": TIAGO_PRIM + "/base_link", "velocity_frame": "base"},
+    }
+    cfg = assemble(
+        [block("block", (-0.2, 2.5, 0.47), 0.04, RED, 0.05, friction=1.5)],
+        [
+            table("table", (0, 2650, 225), (800, 500, 450), TABLE_BROWN),
+            table("shelf", (-2650, 1300, 400), (500, 800, 800), (0.35, 0.45, 0.55)),
+        ],
+        [base_joints, base, torso, left, right, head, left_gripper, right_gripper, head_cam, odometry,
+         camera("scene-cam", (1500, -1500, 3000), (-1.2, 1.6, 0.5))],
+    )
+    cfg["packages"] = [asset("tiago")]
+    return cfg
+
+
 CONFIGS = {
     "examples/pick/lite6-pick.json": lite6_pick,
     "examples/pick/ur5e-pick.json": ur5e_pick,
@@ -688,6 +791,7 @@ CONFIGS = {
     "examples/aloha-handover/aloha-handover.json": aloha_handover,
     "examples/mobile-pick/ridgeback-franka.json": mobile_pick,
     "examples/rail-tending/rail-tending.json": rail_tending,
+    "examples/tiago-pick/tiago-pick.json": tiago_pick,
     "examples/mobile-nav/rover-lidar.json": lambda: rover_cell(False),
     "examples/mobile-nav/rover-nav.json": lambda: rover_cell(True),
 }
