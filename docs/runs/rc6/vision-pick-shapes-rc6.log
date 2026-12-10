@@ -1,0 +1,28 @@
+[2m2026-12-10T03:29:15.172240Z[0m [31mERROR[0m [2mviam_rust_utils::rpc::dial[0m[2m:[0m Error processing call response: status: NotFound, message: "requestID=1337795976cf094ab0c3d9ba19b26716: rpc error: code = NotFound desc = host appears to be offline; ensure machine is online and try again", details: [], metadata: MetadataMap { headers: {} }
+[2m2026-12-10T03:29:15.172439Z[0m [31mERROR[0m [2mviam_rust_utils::rpc::dial[0m[2m:[0m Unable to establish webrtc connection due to error: [Couldn't connect to peer with error status: NotFound, message: "requestID=1337795976cf094ab0c3d9ba19b26716: rpc error: code = NotFound desc = host appears to be offline; ensure machine is online and try again", details: [], metadata: MetadataMap { headers: {} }]. Attempting direct connection.
+2026-12-09 20:29:15,172		[33;36mINFO[0m	viam.rpc.dial (dial.py:386)	Connecting to socket: /tmp/proxy-Wv6uozGX.sock	
+2026-12-09 20:29:15,201		[33;31mERROR[0m	viam.robot.client (client.py:288)	Unable to establish a connection to the machine. Ensure the machine is online and reachable and try again.	
+waiting for the machine to come online
+2026-12-09 20:29:26,210		[33;36mINFO[0m	viam.rpc.dial (dial.py:386)	Connecting to socket: /tmp/proxy-Sc3RwVrA.sock	
+waiting for the simulation to boot (ResourceNotFoundError)
+waiting for the simulation to boot (not ready: wrist-cam)
+survey 1: 6 seen, 2 missed, 0 spurious
+survey 2: 6 seen, 1 missed, 0 spurious
+survey 3: 4 seen, 2 missed, 0 spurious
+survey 4: 4 seen, 1 missed, 0 spurious
+survey 5: 3 seen, 1 missed, 0 spurious
+survey 6: 2 seen, 1 missed, 0 spurious
+survey 7: 1 seen, 1 missed, 0 spurious
+survey 8: 1 seen, 0 missed, 0 spurious
+survey 9: 0 seen, 0 missed, 0 spurious
+8 picks; 8/8 blocks in the right bin in 186 s (shapes)
+detections: median 0.6 mm, 0.0 deg off; 9 missed, 0 spurious over 9 surveys
+colour right on 27/27 detections
+  red_1: red
+  blue_1: blue
+  red_2: red
+  blue_2: blue
+  red_3: red
+  blue_3: blue
+  red_4: red
+  blue_4: blue

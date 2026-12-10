@@ -1,0 +1,14 @@
+2026-12-09 19:30:39,591		[33;36mINFO[0m	viam.rpc.dial (dial.py:386)	Connecting to socket: /tmp/proxy-zanvFexU.sock	
+connected to isaac-example-pick-main.eayvunpqjv.viam.cloud; the world is up
+PASS 01 arm joints read the initial pose - joints [0.0, -90.0, 90.0, -90.0, -90.0, -0.0] deg, worst error 0.00 deg [0.1 s]
+PASS 02 force_torque reads finite values and tares - force before [-1.0635433201314981e-06, 1.889467254814012e-05, 1.8432954090713163] N; after tare [0.0, 0.0, 0.0] N [0.1 s]
+PASS 03 scale weighs the cube - 0.2000 kg for a 0.2 kg cube [0.0 s]
+FAIL 04 range_sensor reads the wall distance - reads 1.182 m, expected 1.140 m +/- 0.02 m [0.1 s]
+PASS 05 jetbot move_straight changes the range by the distance driven - range 1.182 -> 0.980 m (202 mm for 200 mm) [0.9 s]
+PASS 06 suction picks the cube with motion.move - grab() True, held_prop 'payload'; scale reads 0.0000 kg once lifted [6.6 s]
+PASS 07 a dropped cube trips the photo_eye - count 1.0 -> 2.0; the cube settles on the scale at 0.2000 kg [0.8 s]
+PASS 08 spawner spawns, readings change, clear works - spawned feed_0; readings spawned 0 -> 1.0, active 0 -> 1.0; cleared 1 [0.3 s]
+PASS 09 world reset restores the arm; scale and photo_eye keep working - joints back within 0.00 deg; scale 0.2000 kg; photo_eye blocked, count 1.0 [1.0 s]
+PASS 10 camera serves an image - 1 image(s), 56257 bytes in the first [0.2 s]
+
+9 of 10 checks passed

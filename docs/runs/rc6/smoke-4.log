@@ -1,0 +1,19 @@
+[2m2026-12-10T02:44:16.133854Z[0m [31mERROR[0m [2mviam_rust_utils::rpc::dial[0m[2m:[0m Error processing call response: status: NotFound, message: "requestID=9b9c8957680dfba053a195aca8cbea56: rpc error: code = NotFound desc = host appears to be offline; ensure machine is online and try again", details: [], metadata: MetadataMap { headers: {} }
+[2m2026-12-10T02:44:16.133913Z[0m [31mERROR[0m [2mviam_rust_utils::rpc::dial[0m[2m:[0m Unable to establish webrtc connection due to error: [Couldn't connect to peer with error status: NotFound, message: "requestID=9b9c8957680dfba053a195aca8cbea56: rpc error: code = NotFound desc = host appears to be offline; ensure machine is online and try again", details: [], metadata: MetadataMap { headers: {} }]. Attempting direct connection.
+2026-12-09 19:44:16,134		[33;36mINFO[0m	viam.rpc.dial (dial.py:386)	Connecting to socket: /tmp/proxy-YYj1QCWf.sock	
+2026-12-09 19:44:16,162		[33;31mERROR[0m	viam.robot.client (client.py:288)	Unable to establish a connection to the machine. Ensure the machine is online and reachable and try again.	
+waiting for the machine to come online
+2026-12-09 19:44:32,479		[33;36mINFO[0m	viam.rpc.dial (dial.py:386)	Connecting to socket: /tmp/proxy-YSVgA4ZF.sock	
+connected to isaac-example-pick-main.eayvunpqjv.viam.cloud; the world is up
+PASS 01 arm joints read the initial pose - joints [0.0, -90.0, 90.0, -90.0, -90.0, -0.0] deg, worst error 0.00 deg [0.0 s]
+PASS 02 force_torque reads finite values and tares - force before [-1.0635433201314981e-06, 1.889467254814012e-05, 1.8432954090713163] N; after tare [0.0, 0.0, 0.0] N [0.1 s]
+PASS 03 scale weighs the cube - 0.2000 kg for a 0.2 kg cube [0.0 s]
+PASS 04 range_sensor reads the wall distance - 1.184 m (expected 1.183 m, chassis link at x 0.957 m) [0.1 s]
+PASS 05 jetbot move_straight changes the range by the distance driven - range 1.184 -> 0.984 m (201 mm for 200 mm) [0.9 s]
+PASS 06 suction picks the cube with motion.move - grab() True, held_prop 'payload'; scale reads 0.0000 kg once lifted [6.7 s]
+PASS 07 a dropped cube trips the photo_eye - count 1.0 -> 2.0; the cube settles on the scale at 0.2000 kg [0.8 s]
+PASS 08 spawner spawns, readings change, clear works - spawned feed_0; readings spawned 0 -> 1.0, active 0 -> 1.0; cleared 1 [0.2 s]
+PASS 09 world reset restores the arm; scale and photo_eye keep working - joints back within 0.00 deg; scale 0.2000 kg; photo_eye blocked, count 1.0 [1.0 s]
+PASS 10 camera serves an image - 1 image(s), 56357 bytes in the first [0.5 s]
+
+10 of 10 checks passed

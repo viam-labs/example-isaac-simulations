@@ -1,0 +1,15 @@
+2026-12-09 19:51:31,718		[33;36mINFO[0m	viam.rpc.dial (dial.py:386)	Connecting to socket: /tmp/proxy-xQ35t0mx.sock	
+at the table: base at (0, 2000) mm, heading 90 deg, block at (-200, 2500, 470) mm
+saved the head camera's view of the table to tiago-table.jpeg
+above the block: torso 0 -> 0 mm
+down to the block: torso 0 -> 9 mm
+after the grab: block at (-200, 2500, 470) mm
+lift the block: torso 9 -> 43 mm
+after the lift: block at (-200, 2500, 590) mm
+pull in: torso 43 -> 169 mm
+at the shelf: base at (-2000, 1600) mm, heading 180 deg
+above the shelf: torso 169 -> 317 mm
+down onto the shelf: torso 317 -> 312 mm
+retreat from the shelf: torso 312 -> 317 mm
+block at (-2500, 1400, 820) mm
+the block is on the shelf

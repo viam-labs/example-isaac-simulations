@@ -1,0 +1,17 @@
+2026-12-09 19:54:47,542		[33;36mINFO[0m	viam.rpc.dial (dial.py:386)	Connecting to socket: /tmp/proxy-tJd6moI2.sock	
+at the table: base at (0, 2000) mm, heading 90 deg, block at (-200, 2500, 470) mm
+saved the head camera's view of the table to tiago-table.jpeg
+above the block: torso 0 -> 0 mm
+down to the block: plan ended past a joint limit by a rounding error, planning again
+down to the block: plan ended past a joint limit by a rounding error, planning again
+down to the block: torso 0 -> 3 mm
+after the grab: block at (-200, 2500, 470) mm
+lift the block: torso 3 -> 47 mm
+after the lift: block at (-201, 2500, 590) mm
+pull in: torso 47 -> 169 mm
+at the shelf: base at (-2000, 1600) mm, heading -180 deg
+above the shelf: torso 169 -> 307 mm
+down onto the shelf: torso 307 -> 300 mm
+retreat from the shelf: torso 300 -> 307 mm
+block at (-2500, 1399, 820) mm
+the block is on the shelf

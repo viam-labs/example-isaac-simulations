@@ -1,0 +1,23 @@
+[2m2026-12-10T02:46:19.990289Z[0m [31mERROR[0m [2mviam_rust_utils::rpc::dial[0m[2m:[0m Error processing call response: status: NotFound, message: "requestID=624ea1e852790aae377f39c6c40742b9: rpc error: code = NotFound desc = host appears to be offline; ensure machine is online and try again", details: [], metadata: MetadataMap { headers: {} }
+[2m2026-12-10T02:46:19.990472Z[0m [31mERROR[0m [2mviam_rust_utils::rpc::dial[0m[2m:[0m Unable to establish webrtc connection due to error: [Couldn't connect to peer with error status: NotFound, message: "requestID=624ea1e852790aae377f39c6c40742b9: rpc error: code = NotFound desc = host appears to be offline; ensure machine is online and try again", details: [], metadata: MetadataMap { headers: {} }]. Attempting direct connection.
+2026-12-09 19:46:19,990		[33;36mINFO[0m	viam.rpc.dial (dial.py:386)	Connecting to socket: /tmp/proxy-ce21SG9y.sock	
+2026-12-09 19:46:20,017		[33;31mERROR[0m	viam.robot.client (client.py:288)	Unable to establish a connection to the machine. Ensure the machine is online and reachable and try again.	
+waiting for the machine to come online
+2026-12-09 19:46:31,860		[33;36mINFO[0m	viam.rpc.dial (dial.py:386)	Connecting to socket: /tmp/proxy-UZqvb6eV.sock	
+waiting for the simulation to boot (ResourceNotFoundError)
+waiting for the simulation to boot (not ready: head, head-cam, left-gripper, odometry, right-gripper, scene-cam, shelf, table, tiago-base, torso, world-state)
+at the table: base at (0, 2000) mm, heading 90 deg, block at (-200, 2500, 470) mm
+saved the head camera's view of the table to tiago-table.jpeg
+above the block: torso 0 -> 0 mm
+down to the block: plan ended past a joint limit by a rounding error, planning again
+down to the block: torso 0 -> 6 mm
+after the grab: block at (-200, 2500, 470) mm
+lift the block: torso 6 -> 23 mm
+after the lift: block at (-200, 2500, 590) mm
+pull in: torso 23 -> 235 mm
+at the shelf: base at (-2000, 1600) mm, heading 180 deg
+above the shelf: torso 235 -> 301 mm
+down onto the shelf: torso 301 -> 291 mm
+retreat from the shelf: torso 291 -> 301 mm
+block at (-2500, 1400, 820) mm
+the block is on the shelf

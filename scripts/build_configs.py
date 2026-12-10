@@ -305,7 +305,7 @@ DEFAULT_ASSET_ORG = "e497f37c-0f94-45d3-9ed8-abee2497fc07"  # Education
 # ISAAC_EXAMPLES_ASSET_ORG=<org id> regenerates the configs to read the assets from your own organization's
 # packages (see "Robot files (assets)" in the README). --check ignores it and compares against the default.
 ASSET_ORG = os.environ.get("ISAAC_EXAMPLES_ASSET_ORG") or DEFAULT_ASSET_ORG
-ASSETS = {"gantry": "0.0.3", "rail-ur5e": "0.0.1", "tiago": "0.0.4"}  # assets/<name>/ -> package isaac-example-<name> version
+ASSETS = {"gantry": "0.0.3", "rail-ur5e": "0.0.1", "rail": "0.0.1", "tiago": "0.0.4"}  # assets/<name>/ -> package isaac-example-<name> version
 
 
 def asset(name: str) -> dict:
@@ -634,25 +634,22 @@ def rail_tending() -> dict:
         # the rail's start on the floor; it runs along +x to x = 1300
         "frame": {"parent": "world", "translation": {"x": -1300, "y": 0, "z": 0}},
         "attributes": {
-            "world": "sim-world", "usd_path": asset_path("rail-ur5e", "rail_ur5e.urdf"), "prim_path": RAIL_PRIM,
+            "world": "sim-world", "usd_path": asset_path("rail", "rail.urdf"), "prim_path": RAIL_PRIM,
             "urdf_fix_base": True, "joint_names": ["rail_joint"], "end_effector_prim": RAIL_PRIM + "/carriage",
             "max_joint_deg_s": 30, "visual_models": True,
         },
     }
+    # a known UR5e mounted on the rail's carriage (viam-isaac-sim#66, 0.0.7-rc6): the asset's own
+    # kinematics and its default damping (#68), instead of one URDF holding both robots
     ur5e = {
         "name": "arm",
         "api": "rdk:component:arm",
         "model": "viam-labs:isaac-sim:arm",
-        "depends_on": ["rail"],
-        "frame": {"parent": "rail"},
+        "frame": {"parent": "rail"},  # the UR's base sits at the carriage origin
         "attributes": {
-            "world": "sim-world", "prim_path": RAIL_PRIM, "joint_names": UR_JOINTS,
-            "end_effector_prim": RAIL_PRIM + "/wrist_3_link",
-            # the links' convex hulls, not a box fitted to each: the shoulder's and upper arm's boxes overlap in
-            # most poses ("self-collision ... shoulder_link and upper_arm_link: 62%") and every plan timed out
-            "planning_geometry": "mesh",
-            "max_joint_deg_s": 30, "max_joint_deg_s2": 60, "visual_models": True,
-            # spawn tool-down at the script's home pose (needs viam-isaac-sim#56; ignored before it)
+            "world": "sim-world", "asset": "ur5e", "mount_prim": RAIL_PRIM + "/carriage",
+            "max_joint_deg_s": 30, "max_joint_deg_s2": 60,
+            # spawn tool-down at the script's home pose
             "initial_joint_positions_deg": [-90, -90, 90, -90, -90, 0],
         },
     }
@@ -661,7 +658,7 @@ def rail_tending() -> dict:
         "api": "rdk:component:gripper",
         "model": "viam-labs:isaac-sim:gripper",
         "frame": {"parent": "arm", "translation": {"x": 0, "y": 0, "z": 134}},
-        "attributes": {"world": "sim-world", "arm": "arm", "asset": "robotiq_2f_85", "parent_prim": RAIL_PRIM + "/wrist_3_link"},
+        "attributes": {"world": "sim-world", "arm": "arm", "asset": "robotiq_2f_85", "parent_prim": RAIL_PRIM + "/arm/wrist_3_link"},
     }
     parts = [block(f"part_{k}", (x, 0.56, 0.47), 0.04, PART_GREY, 0.1, friction=1.5)
              for k, x in enumerate((-1.28, -1.16, -1.04, -0.92), start=1)]
@@ -675,7 +672,7 @@ def rail_tending() -> dict:
         ],
         [rail, ur5e, hand, camera("scene-cam", (0, -2600, 2000), (0, 0.4, 0.4))],
     )
-    cfg["packages"] = [asset("rail-ur5e")]
+    cfg["packages"] = [asset("rail")]
     return cfg
 
 
