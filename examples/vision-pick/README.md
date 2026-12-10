@@ -50,6 +50,11 @@ differently; see [differences from MuJoCo](../../docs/differences-from-mujoco.md
 
 ## Verified runs
 
+Status by mode: `--vision shapes` put 8 of 8 blocks in the right bin on 0.0.7-rc6 ([summary](../../docs/runs/rc6-2026-12-09.md),
+log `vision-pick-shapes-rc6.log` there) and on rc5 ([summary](../../docs/runs/rc5-2026-12-07.md)). `--vision pointcloud`
+is less reliable: 6 of 8 and then 8 of 8 on rc5, and 7 of 8 on the shipped config in the runs below. The first four
+runs below came before rc5.
+
 The 8/8 runs (the first two) used 5 mm bin walls. The shipped config scales the walls with the bin (7.5 mm), as
 MuJoCo's mesh does, and got 7/8 on both of its runs: 7/8 twice on the shipped config.
 
@@ -61,11 +66,11 @@ MuJoCo's mesh does, and got 7/8 on both of its runs: 7/8 twice on the shipped co
 | `--vision pointcloud` | shipped | 7/8: one descent stalled (the UR5e wrist, see [docs/upstream-issues.md](../../docs/upstream-issues.md) #2) and `blue_3` was dropped beside the clear bin | [pointcloud-2](../../docs/runs/vision-pick-pointcloud-2.log) |
 
 `vision_pick.py` passes (exit 0) only when all 8 blocks end in the right bin, and exits non-zero with a message
-otherwise. Both runs on the shipped config would have failed that check; the cell is partly verified. The two
+otherwise. Both pre-rc5 runs on the shipped config would have failed that check. The two
 failures differ (a survey that missed a block, a stalled UR5e wrist descent), so a run can end at 7/8 for either. Isaac and the 3D scene at the end of pointcloud-2 (blocks colour-coded in both):
 
 | Isaac | 3D scene |
 |---|---|
-| ![](../../docs/img/vision-pick-isaac.jpg) | ![](../../docs/img/vision-pick-3d-scene.png) |
+| ![Isaac Sim view of vision-pick](../../docs/img/vision-pick-isaac.jpg) | ![Viam 3D scene of vision-pick](../../docs/img/vision-pick-3d-scene.png) |
 
 Before running: paste `vision-pick.json` and start the simulation as in the [Quick start](../../README.md#quick-start).

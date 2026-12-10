@@ -9,7 +9,7 @@ cell.
 
 ## How this cell differs from MuJoCo's
 
-`viam-labs:isaac-sim` has no suction gripper, so the UR5e carries its Robotiq 2F-85 instead of an ePick:
+This cell does not use the module's `suction` gripper (added in 0.0.7) yet, so the UR5e carries its Robotiq 2F-85 instead of an ePick:
 
 - The 2F-85 opens to 85 mm, so the cartons are 160 x 60 x 100 mm, 0.3 kg (MuJoCo: 190 x 150 x 150 mm, 1 kg) and the
   hand grips each one across its 60 mm side, 35 mm below its top. Larger, heavier cartons (190 x 70 x 150 mm at
@@ -48,7 +48,7 @@ planning capsules, the gripper's jaw box in blue, the pedestal, pallet and conve
 
 | Isaac | 3D scene |
 |---|---|
-| ![](../../docs/img/depalletize-isaac.jpg) | ![](../../docs/img/depalletize-3d-scene.jpg) |
+| ![Isaac Sim view of depalletize](../../docs/img/depalletize-isaac.jpg) | ![Viam 3D scene of depalletize](../../docs/img/depalletize-3d-scene.jpg) |
 
 Over the conveyor the hand turns half a turn (`CONVEYOR_THETA_DEG = 180`): with the hand's twist held at 0 the
 shoulder's 180 degree swing made the planner unwind the wrist by up to 310 degrees, and the wrist stalled.

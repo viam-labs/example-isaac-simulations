@@ -40,7 +40,7 @@ table and bin as grey obstacles, and the block in its colour.
 
 | | Isaac | 3D scene |
 |---|---|---|
-| `lite6-pick.json` | ![](../../docs/img/lite6-pick-isaac.jpg) | ![](../../docs/img/lite6-pick-3d-scene.png) |
-| `ur5e-pick.json` | ![](../../docs/img/ur5e-pick-isaac.jpg) | ![](../../docs/img/ur5e-pick-3d-scene.png) |
+| `lite6-pick.json` | ![Isaac Sim view of lite6-pick](../../docs/img/lite6-pick-isaac.jpg) | ![Viam 3D scene of lite6-pick](../../docs/img/lite6-pick-3d-scene.png) |
+| `ur5e-pick.json` | ![Isaac Sim view of ur5e-pick](../../docs/img/ur5e-pick-isaac.jpg) | ![Viam 3D scene of ur5e-pick](../../docs/img/ur5e-pick-3d-scene.png) |
 
 Logs: [lite6](../../docs/runs/lite6-pick.log), [ur5e](../../docs/runs/ur5e-pick.log).

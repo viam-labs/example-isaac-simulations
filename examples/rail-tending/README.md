@@ -7,7 +7,7 @@ cell.
 - [`rail-tending.json`](rail-tending.json): the cell.
 - [`rail_tending.py`](rail_tending.py): the task script.
 
-**Status: partly passing on 0.0.7-rc6 (the same build as 0.0.7), 2 of 4 parts.** With a known `ur5e` mounted on the
+**Status: experimental. On 0.0.7-rc6 (the same build as 0.0.7) it put 2 of 4 parts out twice, then 4 of 4 once.** With a known `ur5e` mounted on the
 rail-only URDF ([`assets/rail/rail.urdf`](../../assets/rail/rail.urdf), File `isaac-floor-rail-urdf` 0.0.1;
 [viam-isaac-sim#66](https://github.com/viam-modules/viam-isaac-sim/pull/66)) and its drive damping
 ([#68](https://github.com/viam-modules/viam-isaac-sim/pull/68)), both released, two runs put 2 of 4 parts on the
@@ -16,7 +16,9 @@ Both stop at the same move, part 4 into machine A: the shoulder stalls about 2.5
 limit. It is tracked in [issue #1](https://github.com/viam-labs/example-isaac-simulations/issues/1); details in
 [rc6-2026-12-09.md](../../docs/runs/rc6-2026-12-09.md). A pre-release test build of #66 and #68 had put 4 of 4 parts
 out twice ([log 1](../../docs/runs/rail-tending-mounted-damped-1.log),
-[log 2](../../docs/runs/rail-tending-mounted-damped-2.log)); the released build has not reproduced that.
+[log 2](../../docs/runs/rail-tending-mounted-damped-2.log)). On 2026-12-10 the released build, with the same config, also put 4 of 4 parts on the
+outfeed in 462 s ([log](../../docs/runs/files/rail-tending-files.log), [summary](../../docs/runs/files-2026-12-10.md)),
+so the stall is not reproducible every run.
 
 History: on 0.0.7-rc4, with an earlier combined rail-and-UR5e URDF (since replaced), the first transfer failed
 planning with self-collision between the UR5e's shoulder, upper arm and forearm shapes
@@ -62,7 +64,7 @@ uv run python examples/rail-tending/rail_tending.py <address> <api key id> <api 
 The 0.0.7-rc6 runs are under Status above. Isaac with the arm at the home pose (the script's first move, from the
 earlier combined-URDF cell):
 
-![](../../docs/img/rail-tending-isaac.jpg)
+![Isaac Sim view of rail-tending](../../docs/img/rail-tending-isaac.jpg)
 
 ## Earlier runs (combined rail-and-UR5e URDF, 0.0.7-rc4)
 

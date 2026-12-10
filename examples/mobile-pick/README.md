@@ -9,7 +9,7 @@ cell.
 
 ## How this cell differs from MuJoCo's
 
-`viam-labs:isaac-sim` has no Husky and cannot mount a known arm on a moving base, so the robot is Isaac's
+`viam-labs:isaac-sim` has no Husky asset, and this cell does not mount a known arm on the base (`mount_prim`, added in 0.0.7, can), so the robot is Isaac's
 RidgebackFranka (a holonomic Clearpath Ridgeback with a Franka Panda and its two-finger hand), loaded from the
 Isaac asset server:
 
@@ -21,7 +21,7 @@ Isaac asset server:
   in the frame system and the 3D scene. MuJoCo's arm frame stays at the spawn pose, so its script converts
   every target into the Husky's frame first; this script plans in the world frame.
 - `gripper` is the Franka hand (its two finger joints); `odometry` reads the base link's pose and velocity.
-- No `torso-imu` and no `sensor_check.py` (no force-torque sensor in the module).
+- No `torso-imu` and no `sensor_check.py` (the module's `force_torque` sensor arrived in 0.0.7; this cell does not use it yet).
 
 Because the base's joints are in the gripper's frame chain, the motion planner moves the base too when it reaches
 for the block (in the verified runs, by about 540 mm and 36 degrees). So instead of MuJoCo's relative legs
@@ -46,4 +46,4 @@ orange and the Franka from its visual models), table A on the right:
 
 | Isaac | 3D scene |
 |---|---|
-| ![](../../docs/img/mobile-pick-isaac.jpg) | ![](../../docs/img/mobile-pick-3d-scene.jpg) |
+| ![Isaac Sim view of mobile-pick](../../docs/img/mobile-pick-isaac.jpg) | ![Viam 3D scene of mobile-pick](../../docs/img/mobile-pick-3d-scene.jpg) |

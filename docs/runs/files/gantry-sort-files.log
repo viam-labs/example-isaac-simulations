@@ -1,0 +1,16 @@
+[2m2026-12-10T20:23:38.368721Z[0m [31mERROR[0m [2mviam_rust_utils::rpc::dial[0m[2m:[0m Error processing call response: status: NotFound, message: "requestID=25c9dcbf534235464decab406d7b3fb9: rpc error: code = NotFound desc = host appears to be offline; ensure machine is online and try again", details: [], metadata: MetadataMap { headers: {} }
+[2m2026-12-10T20:23:38.368850Z[0m [31mERROR[0m [2mviam_rust_utils::rpc::dial[0m[2m:[0m Unable to establish webrtc connection due to error: [Couldn't connect to peer with error status: NotFound, message: "requestID=25c9dcbf534235464decab406d7b3fb9: rpc error: code = NotFound desc = host appears to be offline; ensure machine is online and try again", details: [], metadata: MetadataMap { headers: {} }]. Attempting direct connection.
+2026-12-10 13:23:38,369		[33;36mINFO[0m	viam.rpc.dial (dial.py:386)	Connecting to socket: /tmp/proxy-facg8TqA.sock	
+2026-12-10 13:23:38,399		[33;31mERROR[0m	viam.robot.client (client.py:288)	Unable to establish a connection to the machine. Ensure the machine is online and reachable and try again.	
+waiting for the machine to come online
+2026-12-10 13:23:49,660		[33;36mINFO[0m	viam.rpc.dial (dial.py:386)	Connecting to socket: /tmp/proxy-JezWwbx8.sock	
+waiting for the simulation to boot (ResourceNotFoundError)
+red_1 -> red bin
+blue_1 -> blue bin
+red_2 -> red bin
+blue_2 -> blue bin
+red_3 -> red bin
+blue_3 -> blue bin
+red_4 -> red bin
+blue_4 -> blue bin
+8 blocks in 28.4 s (motion service)
