@@ -29,7 +29,7 @@ The *stage* is Isaac Sim's scene, the 3D world its physics and cameras run in. A
 | Textures, skybox, directional light | none | present | The module has `lighting` (the same config as MuJoCo's) and a `visual_material` attribute (`wood`, `brushed_metal`) for props and obstacles; these cells use neither yet and keep Isaac's default lights |
 | `scene-pick.json` | not ported | MJCF workbench scene | It is specific to MJCF |
 | `vision-pick-suction.json` | not ported | present | The module has a `suction` gripper (0.0.7); no cell uses it yet |
-| `gantry-sort` gantry | `assets/gantry/gantry.urdf` loaded as an `arm` (3 prismatic joints), delivered as the Education File `isaac-gantry-urdf` | `gantry` component | No gantry model in the module; scripts use `arm.move_to_joint_positions` (mm) where MuJoCo's `--direct` uses `Gantry.move_to_position` |
+| `gantry-sort` gantry | `assets/gantry/gantry.urdf` loaded as an `arm` (3 prismatic joints), delivered as the public File `isaac-gantry-urdf` | `gantry` component | No gantry model in the module; scripts use `arm.move_to_joint_positions` (mm) where MuJoCo's `--direct` uses `Gantry.move_to_position` |
 | `gantry-sort` gripper | two-finger `hand` (URDF finger joints, `joint_names` gripper) grips the block's upper half | ePick `cup` stops on the block's top | The module has a `suction` gripper (0.0.7); this cell does not use it yet |
 | Module version | pinned to 0.0.7-rc6 (the same build as 0.0.7) | local module | Registry module, pinned rather than `latest` |
 | Robotiq 2F-85 `sensorless` | not set (contact sensing) | `true` | Isaac's 2F-85 reports holding from contact and jaw position, which the scripts use |

@@ -6,21 +6,12 @@ of the MuJoCo [gantry-sort](https://github.com/viam-labs/viam-mujoco-sim/tree/ma
 - [`gantry-sort.json`](gantry-sort.json): the cell.
 - [`gantry_sort.py`](gantry_sort.py): the task script.
 
-## Before you paste the config
+## The robot file
 
-`gantry-sort.json` names the gantry's URDF as version 0.0.3 of the File `isaac-gantry-urdf` in the Education
-organization (`e497f37c-0f94-45d3-9ed8-abee2497fc07/isaac-gantry-urdf`), which other organizations cannot read. The
-File holds `gantry.urdf` only. Outside that organization: upload your own copy (the Files page's "Create files" in
-the app, selecting `gantry.urdf` itself, or the script below), regenerate with the env var, paste. The details are in the main README's
-[Robot files (Files)](../../README.md#robot-files-files) section:
-
-```sh
-uv run python scripts/upload_assets.py gantry 0.0.3 --org-id <your org id>
-ISAAC_EXAMPLES_ASSET_ORG=<your org id> uv run python scripts/build_configs.py
-```
-
-Paste the regenerated `examples/gantry-sort/gantry-sort.json`, then follow the [Quick start](../../README.md#quick-start).
-If you skip the upload the gantry cannot be built.
+`gantry-sort.json` names the gantry's URDF as version 0.0.3 of the File `isaac-gantry-urdf` in Viam's Education
+organization. The File is public, so the config works from any organization and the machine downloads it when it
+starts. The File holds `gantry.urdf` only. To use your own copy, see the main README's
+[Robot files (Files)](../../README.md#robot-files-files) section.
 
 ## How this cell differs from MuJoCo's
 

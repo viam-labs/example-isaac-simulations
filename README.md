@@ -28,12 +28,12 @@ cells pin `viam-labs:isaac-sim` 0.0.7-rc6, which is the same build as 0.0.7.
 | Cell | Robot | Needs | Config |
 |---|---|---|---|
 | [pick](#pick) | UFactory Lite 6, or UR5e with a Robotiq 2F-85 | nothing extra | [lite6](examples/pick/lite6-pick.json), [ur5e](examples/pick/ur5e-pick.json) |
-| [gantry-sort](#gantry-sort) | XYZ gantry with a two-finger hand | a File | [gantry-sort.json](examples/gantry-sort/gantry-sort.json) |
+| [gantry-sort](#gantry-sort) | XYZ gantry with a two-finger hand | a public File | [gantry-sort.json](examples/gantry-sort/gantry-sort.json) |
 | [depalletize](#depalletize) | UR5e on a pedestal | nothing extra | [depalletize.json](examples/depalletize/depalletize.json) |
 | [mobile-pick](#mobile-pick) | Ridgeback base with a Franka arm | nothing extra | [ridgeback-franka.json](examples/mobile-pick/ridgeback-franka.json) |
-| [tiago-pick](#tiago-pick) | TIAGo++ | a File | [tiago-pick.json](examples/tiago-pick/tiago-pick.json) |
+| [tiago-pick](#tiago-pick) | TIAGo++ | a public File | [tiago-pick.json](examples/tiago-pick/tiago-pick.json) |
 | [aloha-handover](#aloha-handover) | two Lite 6 arms | nothing extra | [aloha-handover.json](examples/aloha-handover/aloha-handover.json) |
-| [vision-pick](#vision-pick) | UR5e, wrist camera, four vision modules | four registry modules | [vision-pick.json](examples/vision-pick/vision-pick.json) |
+| [vision-pick](#vision-pick) | UR5e with a wrist camera | four registry modules | [vision-pick.json](examples/vision-pick/vision-pick.json) |
 
 Every block below has two links to the config. **Config** opens the file on GitHub; use GitHub's **Copy raw file**
 button there. **Raw** is the plain-text address, for `curl` or a browser's select-all. The Raw links point at the
@@ -64,9 +64,8 @@ sliding joints, loaded as an arm.
 - Walkthrough: [examples/gantry-sort](examples/gantry-sort/README.md)
 - Status: 8 of 8 blocks in their bins on 0.0.7-rc6 ([rc6-2026-12-09.md](docs/runs/rc6-2026-12-09.md)), and again
   on 2026-12-10 ([files-2026-12-10.md](docs/runs/files-2026-12-10.md)).
-- Needs: the File `isaac-gantry-urdf`. The config names the copy in the Education organization, which other
-  organizations cannot read. Outside that organization, upload your own copy first: see
-  [Robot files (Files)](#robot-files-files).
+- Needs: the public File `isaac-gantry-urdf` (downloaded automatically from Viam's Education organization).
+  To use your own copy, see [Robot files (Files)](#robot-files-files).
 
 ### depalletize
 
@@ -104,13 +103,12 @@ gripper, drives to a shelf and puts the block on it.
 - Walkthrough: [examples/tiago-pick](examples/tiago-pick/README.md)
 - Status: the block on the shelf, 3 runs in a row on 0.0.7-rc6 ([rc6-2026-12-09.md](docs/runs/rc6-2026-12-09.md)),
   and once more on 2026-12-10 ([files-2026-12-10.md](docs/runs/files-2026-12-10.md)). It needs 0.0.7-rc6 or later.
-- Needs: the File `isaac-tiago-dual-urdf`. The config names the copy in the Education organization, which other
-  organizations cannot read. Outside that organization, upload your own copy first: see
-  [Robot files (Files)](#robot-files-files).
+- Needs: the public File `isaac-tiago-dual-urdf` (downloaded automatically from Viam's Education organization).
+  To use your own copy, see [Robot files (Files)](#robot-files-files).
 
 ### aloha-handover
 
-<img src="docs/img/aloha-handover-isaac.jpg" width="480" alt="Isaac Sim view of two white Lite 6 arms on either side of a wooden table, a red block between them">
+<img src="docs/img/aloha-handover-isaac.jpg" width="480" alt="Isaac Sim view of two white Lite 6 arms standing on a wooden table, a red block between them">
 
 Two arms pass a block across a table: the left arm sets it down in the middle, and the right arm picks it up from
 there. Two Lite 6 arms stand in for the ALOHA.
@@ -148,9 +146,8 @@ picture: the one we have shows an older version of this cell.
 - Status: 4 of 4 parts on 2026-12-10 ([files-2026-12-10.md](docs/runs/files-2026-12-10.md)). 2 of 4 twice on
   2026-12-09, same build ([rc6-2026-12-09.md](docs/runs/rc6-2026-12-09.md)). Tracked in
   [issue #1](https://github.com/viam-labs/example-isaac-simulations/issues/1).
-- Needs: the File `isaac-floor-rail-urdf`. The config names the copy in the Education organization, which other
-  organizations cannot read. Outside that organization, upload your own copy first: see
-  [Robot files (Files)](#robot-files-files).
+- Needs: the public File `isaac-floor-rail-urdf` (downloaded automatically from Viam's Education organization).
+  To use your own copy, see [Robot files (Files)](#robot-files-files).
 
 ### mobile-nav
 
@@ -163,8 +160,8 @@ lap varies from run to run, and the robot reaches the goal only when that error 
   and [rover-lidar.json](examples/mobile-nav/rover-lidar.json) without navigation
 - Script: [rover_nav.py](examples/mobile-nav/rover_nav.py)
 - Walkthrough: [examples/mobile-nav](examples/mobile-nav/README.md)
-- Status: passes 1 run in 3 ([rc5-2026-12-07.md](docs/runs/rc5-2026-12-07.md), baseline column). SLAM did not
-  localize on 0.0.7-rc5 or rc6 ([rc6-2026-12-09.md](docs/runs/rc6-2026-12-09.md)).
+- Status: on the pinned build SLAM did not localize (0.0.7-rc5 and rc6, [rc6-2026-12-09.md](docs/runs/rc6-2026-12-09.md)).
+  On 0.0.7-rc4 it passed 1 run in 3 ([rc5-2026-12-07.md](docs/runs/rc5-2026-12-07.md), baseline column).
 - Needs: the registry module `viam-labs:nav-stack` 1.3.1, which the config installs.
 
 ## Quick start
@@ -181,12 +178,9 @@ need nothing else.
    ```sh
    curl -L https://raw.githubusercontent.com/viam-labs/example-isaac-simulations/main/examples/pick/lite6-pick.json
    ```
-
-   For gantry-sort, rail-tending and tiago-pick outside the Education organization, first do
-   [Robot files (Files)](#robot-files-files).
 3. Open the machine's CONFIGURE tab, click **JSON** at the top of the left sidebar, replace the contents with the
    cell's JSON and click Save.
-4. Start the simulation. A new machine: in the setup wizard choose to simulate the machine, then use the
+4. Start the simulation. A new machine: in the setup banner choose to simulate the machine, then use the
    simulation's start button. A machine that has run a simulation before: use the start button in the machine's
    header. While it starts the header shows **PROVISIONING**. The first boot takes about 1 to 2 minutes;
    vision-pick takes longer because it also downloads four modules.
@@ -195,6 +189,7 @@ need nothing else.
 6. Run the cell's script:
 
    ```sh
+   git clone https://github.com/viam-labs/example-isaac-simulations && cd example-isaac-simulations
    uv sync
    uv run python examples/<cell>/<script>.py <address> <api key id> <api key>
    ```
@@ -212,8 +207,8 @@ the simulation. The module builds the stage at boot.
 
 Three cells load their robot from a URDF in [`assets/`](assets/): the gantry, the floor rail and TIAGo. Isaac's URDF
 importer reads local files only, so each URDF reaches the machine as a File, an archive package that you can see
-under Fleet > Files in the Viam app. The configs use these Files in the Education organization, which other
-organizations cannot read today.
+under Fleet > Files in the Viam app. The three Files are public, in Viam's Education organization. The configs
+download them automatically, so they work from any organization as they are.
 
 | Asset folder | File | Version | Used by |
 |---|---|---|---|
@@ -221,15 +216,14 @@ organizations cannot read today.
 | `assets/rail` | `isaac-floor-rail-urdf` | 0.0.1 | rail-tending |
 | `assets/tiago` | `isaac-tiago-dual-urdf` | 0.0.4 | tiago-pick |
 
-Outside the Education organization, upload your own copy of each File you need and regenerate the config:
+To change the robot file or keep your own versions, upload your own copy and regenerate the config (needs the `viam` CLI, logged in):
 
 ```sh
 uv run python scripts/upload_assets.py gantry 0.0.3 --org-id <your org id>
 ISAAC_EXAMPLES_ASSET_ORG=<your org id> uv run python scripts/build_configs.py
 ```
 
-Paste the regenerated JSON from `examples/<cell>/`. If you skip this, the module cannot find the URDF and that cell
-fails to build. The other cells are unaffected. The full procedure, the app route for single-file URDFs and how a
+Paste the regenerated JSON from `examples/<cell>/`. You do not need this to run the cells. The full procedure, the app route for single-file URDFs and how a
 config names a File are in [docs/files.md](docs/files.md).
 
 ## Build your own sim
@@ -276,8 +270,8 @@ More: [differences from the MuJoCo cells](docs/differences-from-mujoco.md) (also
 - Changing the world's attributes or an arm's asset needs a simulation restart. When in doubt, restart.
 - A simulation bills per minute and stops after 60 minutes unless an arm moved. Stop it yourself. Details in
   [docs/sandbox.md](docs/sandbox.md).
-- gantry-sort, rail-tending and tiago-pick need a File that only the Education organization can read today; see
-  [Robot files (Files)](#robot-files-files).
+- gantry-sort, rail-tending and tiago-pick download a public File from Viam's Education organization when the
+  machine starts; see [Robot files (Files)](#robot-files-files).
 - The module has no conveyor belt yet, so `conveyor-pick` and `parcel-sort` are not ported. Other module features
   that arrived in 0.0.7 (suction gripper, force-torque sensor, range sensor) are not used by these cells yet.
 - Tables and bins draw grey in the 3D scene.

@@ -5,9 +5,9 @@ Three cells load a robot from a URDF in [`assets/`](../assets/): the gantry (gan
 machine as a File: an archive package that the Viam app lists under Fleet > Files, with a name and versions. The
 machine downloads the File and unpacks it into a folder.
 
-The configs use these Files in the Education organization (`e497f37c-0f94-45d3-9ed8-abee2497fc07`). Other
-organizations cannot read them today, so outside the Education organization you upload your own copy and
-regenerate the config, as below.
+The three Files are public, in Viam's Education organization (`e497f37c-0f94-45d3-9ed8-abee2497fc07`). The configs
+download them automatically, so they work from any organization as they are. You only need the steps below to change
+the robot file or keep your own versions.
 
 | Asset folder | File | Version | Used by |
 |---|---|---|---|
@@ -23,7 +23,7 @@ folder with `${packages.archive.isaac-gantry-urdf}/gantry.urdf`. The `archive` p
 `${packages.NAME}` means an ML model package. The placeholder's NAME must equal the packages entry's `name`; these
 configs use the File's name for both. URDF meshes resolve relative to the URDF.
 
-## Use your own organization
+## Use your own copy (optional)
 
 1. Upload. For `gantry` and `rail`, each a single `.urdf` file, you can use the Viam app (Fleet > Files > Create
    files: select the `.urdf` file itself, not its folder, name the File as in the table and give it the version).
@@ -44,8 +44,6 @@ configs use the File's name for both. URDF meshes resolve relative to the URDF.
 
    `build_configs.py --check` ignores the variable and compares against the Education organization.
 
-If you skip this, the config's package cannot be downloaded: the module cannot find the URDF, and that cell fails
-to build. The other cells are unaffected.
 
 ## For maintainers
 

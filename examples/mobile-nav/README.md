@@ -9,7 +9,7 @@ and `rover-nav` configs.
 - [`rover-nav.json`](rover-nav.json): the same plus nav-stack (`slam`, `nav`, `nav-view`), pinned to 1.3.1.
 - [`rover_nav.py`](rover_nav.py): the map run and the goal run.
 
-**Status: partly verified, passes 1 run in 3.** The base, lidar and odometry work, and nav-stack builds a map and
+**Status: experimental. On the pinned build SLAM did not localize (0.0.7-rc5 and rc6); on 0.0.7-rc4 it passed 1 run in 3.** The base, lidar and odometry work, and nav-stack builds a map and
 navigates in it. But SLAM's heading at the end of the mapping lap is off by 13–76 degrees from run to run (see
 [Runs](#runs)). Only when it is small does SLAM localize at the spawn and the rover reach the goal.
 

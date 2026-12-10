@@ -18,7 +18,7 @@ sandbox. No real hardware.
    replaces the whole config, so use a machine of your own.
 4. Start it: `start_simulation`. Wait: `read_simulation` and `read_machine_status` until the machine is online.
    Boot takes 1 to 2 minutes. Check `read_machine_logs` for errors from `sim-world` or `isaac-sim`.
-5. Test it with `run_docommand` on `sim-world`: `status`, `get_prop_pose`, `set_prop_pose`, `park_props`, `reset`.
+5. Test it with `run_docommand` on `sim-world`: `{"command": "status"}`, `{"command": "get_prop_pose", "prop": "<name>"}`, `set_prop_pose`, `park_props`, `reset`.
    Then run a script that uses the Viam SDK, or use the CONTROL tab.
 6. Stop it: `stop_simulation`. Do this every time, including after a failure.
 
@@ -26,8 +26,9 @@ Starting from nothing, a config needs:
 
 - One `viam-labs:isaac-sim:world` component named `sim-world`.
 - Every other `viam-labs:isaac-sim` component has `"world": "sim-world"`.
-- A world state store service (`"api": "rdk:service:world_state_store"`, `"model": "rdk:builtin:builtin"`), and the
-  world's `world_state_store` attribute set to its name. Without them, props do not show in the 3D scene.
+- A world state store service (`"api": "rdk:service:world_state_store"`, `"model": "rdk:builtin:builtin"`), Without it, props do not show in the 3D
+  scene. The world finds a store named `world_state_store` by default; set the world's `world_state_store` attribute
+  only for another name (these configs use `world-state`).
 - The module, pinned to an exact version (`viam-labs:isaac-sim`, as in `MODULE` in `scripts/build_configs.py`).
 
 Known assets for the `asset` attribute: arms `lite6`, `ur3e`, `ur5e`, `ur10`, `ur10e`, `ur16e`, `ur20`, `franka`;
@@ -46,6 +47,8 @@ URDF) or `prim_path`. Every attribute is in the module README,
 - `common/`: `connect()` (retries, then waits for every resource and for `sim-world` to answer `status`, so you can
   start a script right after starting the simulation), `World` (prop poses, reset), `down()` for a gripper-down
   pose, `parser()`.
+- `assets/`: URDFs that ship as Files. `docs/`: sandbox, differences from MuJoCo, Files, runs.
+- `tests/test_configs.py`: offline checks.
 
 Run a script (the address, key ID and key are on the machine's CONNECT tab):
 
@@ -53,8 +56,6 @@ Run a script (the address, key ID and key are on the machine's CONNECT tab):
 uv sync
 uv run python examples/<cell>/<script>.py <address> <api key id> <api key>
 ```
-- `assets/`: URDFs that ship as Files. `docs/`: sandbox, differences from MuJoCo, Files, runs.
-- `tests/test_configs.py`: offline checks.
 
 ## Checks a new cell must pass
 
@@ -79,7 +80,7 @@ Restarts. Changing these needs a simulation restart: world attributes including 
 
 What each side sees. Props are in physics, in camera images and in the world state store (so the 3D scene), but not
 in the frame system. The motion planner does not see them unless your script passes them as `WorldState` obstacles.
-Depalletize, gantry-sort and vision-pick do this. Obstacles: in this repo use the generator's mirrored pattern, an
+For example depalletize, gantry-sort, vision-pick, mobile-pick and tiago-pick do this. Obstacles: in this repo use the generator's mirrored pattern, an
 `rdk:builtin:obstacle` plus a fixed prop with `"world_state": false`. For a standalone sim,
 `viam-labs:isaac-sim:obstacle` does both from one definition (frame parent `world`; box, sphere or capsule; `color`;
 live edits). That is per the module README and untested in this repo.
@@ -87,10 +88,10 @@ live edits). That is per the module README and untested in this repo.
 Arms that do not converge ("did not converge", "stuck joints"). The levers are:
 
 - `drive_damping`. The module's default for `ur5e` applies only to the known asset, not to a `usd_path` arm.
-- `max_joint_deg_s`. This repo uses 30 for every arm.
+- `max_joint_deg_s`: the single arms here use 30 and TIAGo's arms use 60.
 - Effort limits in a URDF. TIAGo needs at least 100 N m.
 - `path_tolerance_delta_deg`, an attribute that is in the source and not in the module README (default 0.5 degrees).
-  Treat it as undocumented. A wall-mounted arm under gravity may need 0.8.
+  Treat it as undocumented. A wall-mounted Lite 6 under gravity was reported to need 0.8; we have not measured that here.
 
 Files. In a config, `${packages.archive.NAME}/file.urdf` points into a File. NAME is the `name` of the `packages`
 entry, and that entry needs `"type": "archive"`. URDF meshes resolve relative to the URDF.

@@ -45,15 +45,8 @@ earlier version put a hand-built UR5e in the same URDF; `assets/rail-ur5e/` keep
 ## Run
 
 Paste the config into a machine and start its simulation (see the [Quick start](../../README.md#quick-start)).
-Outside the Education organization: upload your own copy of the File, regenerate with the env var, paste (version
-0.0.1 of `isaac-floor-rail-urdf`; see the main README's [Robot files (Files)](../../README.md#robot-files-files)):
-
-```sh
-uv run python scripts/upload_assets.py rail 0.0.1 --org-id <your org id>
-ISAAC_EXAMPLES_ASSET_ORG=<your org id> uv run python scripts/build_configs.py
-```
-
-Without the upload the rail cannot be built. Then:
+The config downloads the public File `isaac-floor-rail-urdf` (0.0.1) from Viam's Education organization. To use your
+own copy, see the main README's [Robot files (Files)](../../README.md#robot-files-files). Then:
 
 ```sh
 uv run python examples/rail-tending/rail_tending.py <address> <api key id> <api key> [--parts N]

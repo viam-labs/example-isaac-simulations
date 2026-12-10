@@ -8,11 +8,10 @@ gripper, drives to a shelf and puts the block on it. It is the Isaac counterpart
 
 - [`tiago-pick.json`](tiago-pick.json): the cell.
 - [`tiago_pick.py`](tiago_pick.py): the task script.
-
 - [`assets/tiago`](../../assets/tiago/): the robot, one URDF converted from the same mujoco_menagerie model
   (Apache-2.0, PAL Robotics), shipped as the File `isaac-tiago-dual-urdf` (0.0.4). It holds everything in `assets/tiago/`: `tiago.urdf`, `meshes/`, `LICENSE`, `README.md` and `make_urdf.py`; the
-  config's `usd_path` is `${packages.archive.isaac-tiago-dual-urdf}/tiago.urdf`. Outside the Education organization,
-  upload your own copy with `uv run python scripts/upload_assets.py tiago 0.0.4 --org-id <your org id>` (not the
+  config's `usd_path` is `${packages.archive.isaac-tiago-dual-urdf}/tiago.urdf`. The File is public, so the config works from any
+  organization. To use your own copy, upload it with `uv run python scripts/upload_assets.py tiago 0.0.4 --org-id <your org id>` (not the
   app's Create files: it keeps a dropped folder's top folder in the path) and regenerate the config with `ISAAC_EXAMPLES_ASSET_ORG`; see the main README's
   [Robot files (Files)](../../README.md#robot-files-files).
 
