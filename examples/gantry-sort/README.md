@@ -11,7 +11,7 @@ of the MuJoCo [gantry-sort](https://github.com/viam-labs/viam-mujoco-sim/tree/ma
 `gantry-sort.json` names the gantry's URDF as version 0.0.3 of the File `isaac-gantry-urdf` in the Education
 organization (`e497f37c-0f94-45d3-9ed8-abee2497fc07/isaac-gantry-urdf`), which other organizations cannot read. The
 File holds `gantry.urdf` only. Outside that organization: upload your own copy (the Files page's "Create files" in
-the app, or the script below), regenerate with the env var, paste. The details are in the main README's
+the app, selecting `gantry.urdf` itself, or the script below), regenerate with the env var, paste. The details are in the main README's
 [Robot files (Files)](../../README.md#robot-files-files) section:
 
 ```sh

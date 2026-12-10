@@ -5,8 +5,9 @@
 <name> is gantry, rail or tiago; ASSETS in scripts/build_configs.py maps it to a File name (isaac-gantry-urdf,
 isaac-floor-rail-urdf, isaac-tiago-dual-urdf) and version. The upload creates that File, or adds a version to it,
 in the organization; it is listed in the Viam app under Fleet > Files. The Files page's "Create files" is the
-browser alternative: select the files inside the folder, not the folder itself, so the paths in the archive match
-(gantry.urdf at the top, not gantry/gantry.urdf), and name the File as above.
+browser alternative for single-file assets (gantry, rail): select the .urdf file itself and name the File as above.
+The browser keeps a dropped folder's top folder in the path (tiago/tiago.urdf), so tiago must be uploaded with this
+script.
 
 Needs the viam CLI, logged in. Upload the version ASSETS lists for that asset. With --org-id, regenerate the
 configs afterwards so they point at your organization:

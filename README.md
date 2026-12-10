@@ -4,7 +4,7 @@ Isaac Sim counterparts of the cells in
 [viam-labs/viam-mujoco-sim/examples](https://github.com/viam-labs/viam-mujoco-sim/tree/main/examples).
 Each cell is a machine config you paste into a Viam machine and, where it has one, a task script. They run in
 the Viam simulation sandbox, which starts an Isaac Sim environment from the machine's saved config, using the
-registry module [`viam-labs:isaac-sim`](https://app.viam.com/module/viam-labs/isaac-sim) (pinned to 0.0.7-rc6; results in [docs/runs/rc6-2026-12-09.md](docs/runs/rc6-2026-12-09.md)).
+registry module [`viam-labs:isaac-sim`](https://app.viam.com/module/viam-labs/isaac-sim) (pinned to 0.0.7-rc6, the same build as 0.0.7; results in [docs/runs/rc6-2026-12-09.md](docs/runs/rc6-2026-12-09.md)).
 Component and service names match the MuJoCo cells except where a part differs, so the MuJoCo scripts port with
 few changes. The differences: gantry-sort's `hand` is MuJoCo's `cup`; `ur5e-pick` has no `wrist-ft`;
 aloha-handover has no `aloha` robot component (two separate arms) and no `builtin` motion service entry (the
@@ -112,14 +112,16 @@ File and unpacks it into a folder. The configs use these Files in the Education 
 A config names a File twice. Its `packages` entry has `"name": "isaac-gantry-urdf"`, `"type": "archive"`, the
 `"package"` (`<org id>/isaac-gantry-urdf`) and the version. The arm's `usd_path` then points into the unpacked
 folder with `${packages.archive.isaac-gantry-urdf}/gantry.urdf` (the `archive` part is required: a bare
-`${packages.NAME}` means an ML model package). The entry's `name` must equal the File's name for the placeholder to
-resolve.
+`${packages.NAME}` means an ML model package). The placeholder's NAME must equal the packages entry's `name`; these
+configs use the File's name for both.
 
 Outside the Education organization, upload your own copy of each File you need, then regenerate the configs:
 
-1. Upload. Either in the Viam app (Fleet > Files > Create files: select the files inside the asset folder, not the
-   folder, name the File as in the table and give it the version), or with the [`viam` CLI](https://docs.viam.com/dev/tools/cli/)
-   logged in (`viam login`; `viam organizations list` shows your organization ID):
+1. Upload. For `gantry` and `rail`, each a single `.urdf` file, you can use the Viam app (Fleet > Files > Create
+   files: select the `.urdf` file itself, not its folder, name the File as in the table and give it the version). The
+   app keeps a dropped folder's top folder in the path, so `tiago` (which has a `meshes/` subfolder) must use the
+   script. The script needs the [`viam` CLI](https://docs.viam.com/dev/tools/cli/) logged in (`viam login`;
+   `viam organizations list` shows your organization ID):
 
    ```sh
    uv run python scripts/upload_assets.py gantry 0.0.3 --org-id <your org id>
@@ -137,7 +139,7 @@ Outside the Education organization, upload your own copy of each File you need, 
 If you skip this, the config's package cannot be downloaded: the module cannot find the URDF, and that cell fails
 to build. The other cells are unaffected.
 
-`ASSETS`, `asset()` and `asset_path()` in `scripts/build_configs.py` are the only places that name the Files.
+`ASSETS`, `asset()` and `asset_path()` in `scripts/build_configs.py` are the only places in the config generator that name the Files.
 Maintainers: after uploading a new version, set it in `ASSETS` there and regenerate.
 
 ## Keeping machines and the repo in step (maintainers)
