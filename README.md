@@ -4,7 +4,7 @@ Isaac Sim counterparts of the cells in
 [viam-labs/viam-mujoco-sim/examples](https://github.com/viam-labs/viam-mujoco-sim/tree/main/examples).
 Each cell is a machine config you paste into a Viam machine and, where it has one, a task script. They run in
 the Viam simulation sandbox, which starts an Isaac Sim environment from the machine's saved config, using the
-registry module [`viam-labs:isaac-sim`](https://app.viam.com/module/viam-labs/isaac-sim) (pinned to 0.0.7-rc4).
+registry module [`viam-labs:isaac-sim`](https://app.viam.com/module/viam-labs/isaac-sim) (pinned to 0.0.7-rc6; results in [docs/runs/rc6-2026-12-09.md](docs/runs/rc6-2026-12-09.md)).
 Component and service names match the MuJoCo cells except where a part differs, so the MuJoCo scripts port with
 few changes. The differences: gantry-sort's `hand` is MuJoCo's `cup`; `ur5e-pick` has no `wrist-ft`;
 aloha-handover has no `aloha` robot component (two separate arms) and no `builtin` motion service entry (the
@@ -28,11 +28,11 @@ chain.
 | [aloha-handover](examples/aloha-handover/) | `aloha-handover.json` | `aloha_handover.py` | verified: the block made it across (1 logged run, 2 more not logged). Two Lite6 arms stand in for the ALOHA |
 | [mobile-pick](examples/mobile-pick/) | `ridgeback-franka.json` | `mobile_pick.py` | verified: the block on table B, twice. Isaac's RidgebackFranka stands in for the Husky + UR5e |
 | [mobile-nav](examples/mobile-nav/) | `rover-lidar.json`, `rover-nav.json` | `rover_nav.py` | partly verified, passes 1 run in 3: SLAM's heading after the mapping lap varies 13–76 degrees, and only small errors localize and reach the goal |
-| [tiago-pick](examples/tiago-pick/) | `tiago-pick.json` | `tiago_pick.py` | verified on a test build with the module's stage-kinematics fix (not yet in a release): the block on the shelf, 5 runs in a row. Fails on 0.0.7-rc5 (see the cell README) |
-| [rail-tending](examples/rail-tending/) | `rail-tending.json` | `rail_tending.py` | not passing on the released module (0.0.7-rc4): the combined rail + UR5e URDF fails planning. With two open module PRs ([#66](https://github.com/viam-modules/viam-isaac-sim/pull/66) mounts a real UR5e on the rail, [#68](https://github.com/viam-modules/viam-isaac-sim/pull/68) damps its drives) it passed 4/4 parts twice on a test build |
+| [tiago-pick](examples/tiago-pick/) | `tiago-pick.json` | `tiago_pick.py` | verified on 0.0.7-rc6: the block on the shelf, 3 runs in a row (needs viam-isaac-sim#79, in rc6) |
+| [rail-tending](examples/rail-tending/) | `rail-tending.json` | `rail_tending.py` | partly passing on 0.0.7-rc6: a known UR5e mounted on the rail-only URDF (viam-isaac-sim#66, #68) puts 2 of 4 parts out, twice; the shoulder then stalls on the same move ([issue #1](https://github.com/viam-labs/example-isaac-simulations/issues/1)) |
 
-Not ported, because `viam-labs:isaac-sim` 0.0.7-rc4 has no conveyor belt, parcel spawner, photo-eye, scale or
-suction gripper: `conveyor-pick` and `parcel-sort`. The module gaps are
+Not ported yet: `conveyor-pick` and `parcel-sort`. `viam-labs:isaac-sim` 0.0.7-rc6 has the spawner, photo-eye,
+scale and suction gripper they need, but no conveyor belt. The module gaps are
 drafted in [docs/upstream-issues.md](docs/upstream-issues.md).
 
 How these differ from the MuJoCo cells: [docs/differences-from-mujoco.md](docs/differences-from-mujoco.md).
@@ -158,8 +158,9 @@ MuJoCo's. Run logs from the sandbox are in [docs/runs](docs/runs/).
 
 - Changing the world's attributes (props) or swapping an arm's asset needs a simulation restart.
 - The idle stop and billing are in [docs/sandbox.md](docs/sandbox.md).
-- There is no force-torque sensor, suction gripper, gantry, conveyor, spawner, photo-eye, scale, range sensor,
-  Husky or ALOHA in `viam-labs:isaac-sim` yet (TIAGo++ ships as a URDF in this repo). Each cell's README says what stands in.
+- There is no gantry, conveyor, Husky or ALOHA in `viam-labs:isaac-sim` yet (TIAGo++ ships as a URDF in this repo).
+  Each cell's README says what stands in. The force-torque sensor, suction gripper, spawner, photo-eye, scale and
+  range sensor arrived in 0.0.7-rc6; the cells don't use them yet.
 - Starting simulations can return "rate limit exceeded". On 2026-12-03 a second start in the same organization kept
   returning it until the running simulation was stopped; on 2026-12-02 about three ran at once before it appeared.
 - Tables and bins draw as grey obstacles in the 3D scene.
