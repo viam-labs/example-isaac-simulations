@@ -17,7 +17,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-MODULE_VERSION = "0.0.7-rc5"
+MODULE_VERSION = "0.0.7-rc6"
 
 MODULE = {
     "type": "registry",

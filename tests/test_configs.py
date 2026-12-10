@@ -70,6 +70,11 @@ MUJOCO_NAMES = {
     # MuJoCo's machine-a-base and its four wall obstacles are one obstacle, machine-a, here (same for b)
     "rail-tending": {"sim-world", "rail", "arm", "gripper", "scene-cam", "world-state", "parts-table", "outfeed"},
     "mobile-nav": {"sim-world", "rover", "lidar", "wall-n", "wall-s", "wall-e", "wall-w", "box-a", "box-b"},
+    # MuJoCo's "tiago" robot component is base-joints (an arm over the planar joints) here
+    "tiago-pick": {
+        "sim-world", "table", "shelf", "tiago-base", "torso", "left-arm", "right-arm", "head",
+        "left-gripper", "right-gripper", "head-cam", "odometry", "scene-cam", "world-state",
+    },
 }
 MUJOCO_NAV = {"odometry", "slam", "nav", "nav-view"}
 
