@@ -159,7 +159,7 @@
       },
       "attributes": {
         "world": "sim-world",
-        "usd_path": "${packages.archive.isaac-example-tiago}/tiago.urdf",
+        "usd_path": "${packages.archive.isaac-tiago-dual-urdf}/tiago.urdf",
         "prim_path": "/World/tiago",
         "urdf_fix_base": true,
         "joint_names": [
@@ -443,8 +443,8 @@
   ],
   "packages": [
     {
-      "name": "isaac-example-tiago",
-      "package": "e497f37c-0f94-45d3-9ed8-abee2497fc07/isaac-example-tiago",
+      "name": "isaac-tiago-dual-urdf",
+      "package": "e497f37c-0f94-45d3-9ed8-abee2497fc07/isaac-tiago-dual-urdf",
       "type": "archive",
       "version": "0.0.4"
     }

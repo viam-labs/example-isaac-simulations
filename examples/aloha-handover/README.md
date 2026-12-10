@@ -18,8 +18,7 @@ ViperX 300 S limbs:
   middle and ends 100 mm right of it (MuJoCo: 200).
 - While the right arm works, the left gripper waits further back than MuJoCo's, at (-200, 150, 250) mm: the Lite6
   grippers' planning boxes are wide, and 100 mm apart the planner reports them colliding.
-- The Lite6 gripper's `IsHoldingSomething` errors in 0.0.7-rc4, so the script checks each grasp by the block's
-  height after the lift.
+- The script checks each grasp by the block's height after the lift.
 
 ## Run
 
@@ -45,4 +44,4 @@ the third run (arms as planning capsules, grippers as jaw boxes, the table as a 
 
 | Isaac | 3D scene |
 |---|---|
-| ![](../../docs/img/aloha-handover-isaac.jpg) | ![](../../docs/img/aloha-handover-3d-scene.jpg) |
+| ![Isaac Sim view of aloha-handover](../../docs/img/aloha-handover-isaac.jpg) | ![Viam 3D scene of aloha-handover](../../docs/img/aloha-handover-3d-scene.jpg) |

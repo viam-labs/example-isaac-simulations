@@ -1,10 +1,13 @@
 # Gaps and bugs in viam-modules/viam-isaac-sim
 
-Draft PRs (offline tests only, not yet run in Isaac): [#55](https://github.com/viam-modules/viam-isaac-sim/pull/55)
-(item 4), [#56](https://github.com/viam-modules/viam-isaac-sim/pull/56) (starting pose for an arm that shares a robot),
-[#57](https://github.com/viam-modules/viam-isaac-sim/pull/57) (item 3), [#58](https://github.com/viam-modules/viam-isaac-sim/pull/58)
-(suction gripper). Item 1: main now warns that the prim stays until a restart. Items 2 and 5 and the other gaps have
-no PR or issue.
+The PRs [#55](https://github.com/viam-modules/viam-isaac-sim/pull/55) (item 4),
+[#56](https://github.com/viam-modules/viam-isaac-sim/pull/56) (starting pose for an arm that shares a robot),
+[#57](https://github.com/viam-modules/viam-isaac-sim/pull/57) (item 3),
+[#58](https://github.com/viam-modules/viam-isaac-sim/pull/58) (suction gripper) and
+[#79](https://github.com/viam-modules/viam-isaac-sim/pull/79) (the stage-kinematics fix below) are merged. Item 1: main now warns
+that the prim stays until a restart. Items 2 and 5 and the other gaps have no PR or issue. Item 6 below was written
+against 0.0.7-rc4: 0.0.7 has since added the suction gripper, force-torque sensor, range sensor, photo-eye, scale,
+spawner, jackal base, ackermann kinematics and `mount_prim`. The conveyor belt is the one gap left.
 
 Found while building these examples on `viam-labs:isaac-sim` 0.0.7-rc4 in the simulation sandbox.
 
@@ -74,7 +77,6 @@ block (jaw stops at the block, `is_holding_something` true) but the block stays 
 - Stage kinematics lose the yaw of a joint frame pitched 90 degrees: `stage_geometry._rpy` tests `|r20| < 1 - 1e-9`,
   but float32 stage transforms give `1 - 1e-7`, so `asin` reads the pitch 0.03 degrees off and the yaw comes from
   `atan2` of rounding noise. TIAGo++'s `arm_left_4/5/6` were served as `0 -89.97 0` (URDF `0 -90 +-90`), putting the
-  left arm's end 350 mm from Isaac's. Fixed on viam-isaac-sim branch `fix/stage-rpy-gimbal` (local, not yet a
-  PR): pitch from `atan2(-r20, hypot(r00, r10))`, gimbal branch below a 1e-6 cosine; tiago-pick passes with it.
+  left arm's end 350 mm from Isaac's. Fixed by viam-isaac-sim#79 (released in 0.0.7-rc6; found on branch `fix/stage-rpy-gimbal`): pitch from `atan2(-r20, hypot(r00, r10))`, gimbal branch below a 1e-6 cosine; tiago-pick passes with it.
 - Coloured obstacles in the 3D scene: fixed props published to the store are drawn under the grey of a coincident
   `rdk:builtin:obstacle`.

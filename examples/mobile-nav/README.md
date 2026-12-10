@@ -9,13 +9,13 @@ and `rover-nav` configs.
 - [`rover-nav.json`](rover-nav.json): the same plus nav-stack (`slam`, `nav`, `nav-view`), pinned to 1.3.1.
 - [`rover_nav.py`](rover_nav.py): the map run and the goal run.
 
-**Status: partly verified, passes 1 run in 3.** The base, lidar and odometry work, and nav-stack builds a map and
+**Status: experimental. On the pinned build SLAM did not localize (0.0.7-rc5 and rc6); on 0.0.7-rc4 it passed 1 run in 3.** The base, lidar and odometry work, and nav-stack builds a map and
 navigates in it. But SLAM's heading at the end of the mapping lap is off by 13–76 degrees from run to run (see
 [Runs](#runs)). Only when it is small does SLAM localize at the spawn and the rover reach the goal.
 
 ## How this cell differs from MuJoCo's
 
-- The rover is NVIDIA's Jetbot, the module's only wheeled preset. It spawns facing world +x (MuJoCo's rover faces +y),
+- The rover is NVIDIA's Jetbot (the module's `jackal` base is also available since 0.0.7; this cell does not use it). It spawns facing world +x (MuJoCo's rover faces +y),
   so nav-stack's map frame is the world frame.
 - The walls and boxes are fixed props (Isaac, which the lidar's rays hit) and obstacles (the 3D scene).
 - `slam` gives the lidar's mount explicitly (`x`-forward, 150 mm up). Isaac's lidar reports x-forward points
@@ -27,8 +27,9 @@ navigates in it. But SLAM's heading at the end of the mapping lap is off by 13�
   drifted 5–9 degrees per turn and it never passed.
 - The goal is (0, 1100) mm (MuJoCo: 1200).
 - The world runs at real time (`real_time: true`), since SLAM integrates the odometry over the wall clock.
-- Not ported: `rover-avoid` (no range sensor for the bumpers in the module), `husky-lidar` (no Husky), `car-nav`
-  (no ackermann drive).
+- Not ported: `rover-avoid` (the module's `range_sensor` arrived in 0.0.7; this cell does not use it yet), `husky-lidar`
+  (the module has no Husky asset; its `jackal` base stands in) and `car-nav` (ackermann kinematics arrived in 0.0.7;
+  this cell does not use them yet).
 
 ## Run
 
@@ -75,6 +76,6 @@ quarter turn, or the Jetbot's turning) is still open.
 
 | Isaac | 3D scene |
 |---|---|
-| ![](../../docs/img/mobile-nav-isaac.jpg) | ![](../../docs/img/mobile-nav-3d-scene.jpg) |
+| ![Isaac Sim view of mobile-nav](../../docs/img/mobile-nav-isaac.jpg) | ![Viam 3D scene of mobile-nav](../../docs/img/mobile-nav-3d-scene.jpg) |
 
 The cell has no arm, so its simulation stops after 60 minutes however much the rover drives.

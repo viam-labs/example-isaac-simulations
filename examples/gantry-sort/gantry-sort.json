@@ -588,7 +588,7 @@
       },
       "attributes": {
         "world": "sim-world",
-        "usd_path": "${packages.archive.isaac-example-gantry}/gantry.urdf",
+        "usd_path": "${packages.archive.isaac-gantry-urdf}/gantry.urdf",
         "urdf_fix_base": true,
         "joint_names": [
           "x_joint",
@@ -652,8 +652,8 @@
   ],
   "packages": [
     {
-      "name": "isaac-example-gantry",
-      "package": "e497f37c-0f94-45d3-9ed8-abee2497fc07/isaac-example-gantry",
+      "name": "isaac-gantry-urdf",
+      "package": "e497f37c-0f94-45d3-9ed8-abee2497fc07/isaac-gantry-urdf",
       "type": "archive",
       "version": "0.0.3"
     }

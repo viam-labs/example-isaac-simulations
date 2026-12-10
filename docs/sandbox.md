@@ -20,7 +20,7 @@ arm moved in that time, so stop it when you finish rather than relying on the li
 | Change | Takes effect |
 |---|---|
 | The world's attributes, including `props` | after a restart |
-| An arm's `asset`, `usd_path` (including a new gantry package version) or `initial_joint_positions_deg` | after a restart |
+| An arm's `asset`, `usd_path` (including a new File version, such as the gantry's) or `initial_joint_positions_deg` | after a restart |
 | A gripper's `drive_stiffness` / `drive_damping` | after a restart (a live save did not change grip force) |
 | Camera frame or `target`, arm `max_joint_deg_s`, services, obstacles | live, within about 25 s of saving |
 

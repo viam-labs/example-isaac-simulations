@@ -7,50 +7,46 @@ cell.
 - [`rail-tending.json`](rail-tending.json): the cell.
 - [`rail_tending.py`](rail_tending.py): the task script.
 
-**Status: not passing on the released module; passes with two open module PRs.** On a test build with
-[viam-isaac-sim#66](https://github.com/viam-modules/viam-isaac-sim/pull/66) (a known `ur5e` mounted on a rail-only URDF,
-[`assets/rail/rail.urdf`](../../assets/rail/rail.urdf), archive package `isaac-example-rail` 0.0.1) and
-[#68](https://github.com/viam-modules/viam-isaac-sim/pull/68) (UR5e drive damping), the task put 4 of 4 parts on the
-outfeed twice, 540 s and 530 s ([log 1](../../docs/runs/rail-tending-mounted-damped-1.log),
-[log 2](../../docs/runs/rail-tending-mounted-damped-2.log)). With #66 alone the UR5e's underdamped wrist stalled
-mid-task every run (at best 2 of 4 parts). The config here moves to that setup once both PRs are released.
+**Status: experimental. On 0.0.7-rc6 (the same build as 0.0.7) it put 2 of 4 parts out twice, then 4 of 4 once.** With a known `ur5e` mounted on the
+rail-only URDF ([`assets/rail/rail.urdf`](../../assets/rail/rail.urdf), File `isaac-floor-rail-urdf` 0.0.1;
+[viam-isaac-sim#66](https://github.com/viam-modules/viam-isaac-sim/pull/66)) and its drive damping
+([#68](https://github.com/viam-modules/viam-isaac-sim/pull/68)), both released, two runs put 2 of 4 parts on the
+outfeed (267 s for [run 1](../../docs/runs/rc6/rail-tending-rc6-1.log); [run 2](../../docs/runs/rc6/rail-tending-rc6-2.log)).
+Both stop at the same move, part 4 into machine A: the shoulder stalls about 2.5 degrees short at its 150 N m effort
+limit. It is tracked in [issue #1](https://github.com/viam-labs/example-isaac-simulations/issues/1); details in
+[rc6-2026-12-09.md](../../docs/runs/rc6-2026-12-09.md). A pre-release test build of #66 and #68 had put 4 of 4 parts
+out twice ([log 1](../../docs/runs/rail-tending-mounted-damped-1.log),
+[log 2](../../docs/runs/rail-tending-mounted-damped-2.log)). On 2026-12-10 the released build, with the same config, also put 4 of 4 parts on the
+outfeed in 462 s ([log](../../docs/runs/files/rail-tending-files.log), [summary](../../docs/runs/files-2026-12-10.md)),
+so the stall is not reproducible every run.
 
-On the released module (0.0.7-rc4), with the combined URDF below: the cell boots and draws in Isaac (3D scene not captured), and the arm reaches
-the parts table's transit pose. The task script's first transfer then fails planning: the motion service reports
-self-collision between the UR5e's shoulder, upper arm and forearm shapes from this URDF, and probe moves near the
-parts table time out in the CBiRRT planner (see the main README's [terms](../../README.md#example-isaac-simulations)).
+History: on 0.0.7-rc4, with an earlier combined rail-and-UR5e URDF (since replaced), the first transfer failed
+planning with self-collision between the UR5e's shoulder, upper arm and forearm shapes
+([log](../../docs/runs/rail-tending-rc4-2026-12-04.log)). The "Earlier runs" section below keeps those notes.
 
 ## How this cell differs from MuJoCo's
 
-`viam-labs:isaac-sim` cannot mount a known arm on a moving rail, so
-[`assets/rail-ur5e/rail_ur5e.urdf`](../../assets/rail-ur5e/rail_ur5e.urdf) holds both: a prismatic rail
-(0–2600 mm) and a UR5e. The UR5e is built from its published DH parameters out of primitive shapes, so no
-third-party meshes are needed, and it looks simpler than the real one:
+`viam-labs:isaac-sim` has no gantry model, so the rail is a URDF with one prismatic joint
+([`assets/rail/rail.urdf`](../../assets/rail/rail.urdf), 0–2600 mm) and a UR5e is mounted on its carriage. (An
+earlier version put a hand-built UR5e in the same URDF; `assets/rail-ur5e/` keeps it, but nothing uses it.)
 
-- `rail` (arm API) loads the URDF (archive package `isaac-example-rail-ur5e`, through `asset()` in
-  `scripts/build_configs.py`) and drives `rail_joint`, in mm. MuJoCo's `rail` is a gantry.
-- `arm` drives the six UR joints of the same articulation and is framed on `rail`, so RDK plans the rail and the
-  arm as one chain, as in MuJoCo.
-- `gripper` is the module's Robotiq 2F-85 on the URDF's `wrist_3_link` (tool point 134 mm past the flange).
+- `rail` (arm API) loads the URDF and drives `rail_joint`, in mm. MuJoCo's `rail` is a gantry. The URDF is the File
+  `isaac-floor-rail-urdf` (0.0.1), and `usd_path` is `${packages.archive.isaac-floor-rail-urdf}/rail.urdf`. It
+  holds the rail only (no meshes), so it is the one file in the File.
+- `arm` is the module's known `ur5e`, mounted on the rail's carriage and framed on `rail`, so RDK plans the rail and
+  the arm as one chain, as in MuJoCo.
+- `gripper` is the module's Robotiq 2F-85 on the UR5e's `wrist_3_link` (tool point 134 mm past the flange).
 - Each machine is one obstacle (`machine-a`, `machine-b`): a base and four walls. MuJoCo has a separate obstacle for
   each.
-- The config gives `arm` `initial_joint_positions_deg` (the tool-down home pose). On 0.0.7-rc4 the module ignores it
-  for an arm that shares a robot, so the arm boots straight out and the script moves it home first;
-  [viam-isaac-sim#56](https://github.com/viam-modules/viam-isaac-sim/pull/56) makes it boot there (tested with
-  `viam module reload`).
+- The config gives `arm` `initial_joint_positions_deg` (the tool-down home pose). On 0.0.7-rc4 the module ignored it
+  for an arm that shares a robot, so the arm booted straight out and the script moved it home first;
+  [viam-isaac-sim#56](https://github.com/viam-modules/viam-isaac-sim/pull/56) made it boot there.
 
 ## Run
 
 Paste the config into a machine and start its simulation (see the [Quick start](../../README.md#quick-start)).
-Outside the Education organization: upload, regenerate with the env var, paste (version 0.0.1 of
-`isaac-example-rail-ur5e`; commands in the main README's [Robot files (assets)](../../README.md#robot-files-assets)):
-
-```sh
-uv run python scripts/upload_assets.py rail-ur5e 0.0.1 --org-id <your org id>
-ISAAC_EXAMPLES_ASSET_ORG=<your org id> uv run python scripts/build_configs.py
-```
-
-Without the upload the rail and arm cannot be built. Then:
+The config downloads the public File `isaac-floor-rail-urdf` (0.0.1) from Viam's Education organization. To use your
+own copy, see the main README's [Robot files (Files)](../../README.md#robot-files-files). Then:
 
 ```sh
 uv run python examples/rail-tending/rail_tending.py <address> <api key id> <api key> [--parts N]
@@ -58,25 +54,25 @@ uv run python examples/rail-tending/rail_tending.py <address> <api key id> <api 
 
 ## Runs
 
-[Log](../../docs/runs/rail-tending.log): the first transfer's plan timed out. Isaac with the arm at the home pose (the script's first move):
+The 0.0.7-rc6 runs are under Status above. Isaac with the arm at the home pose (the script's first move, from the
+earlier combined-URDF cell):
 
-![](../../docs/img/rail-tending-isaac.jpg)
+![Isaac Sim view of rail-tending](../../docs/img/rail-tending-isaac.jpg)
 
-Probed one move at a time (from the home pose, tool down, gripper to world poses). These results are from probe
-runs, not logged:
+## Earlier runs (combined rail-and-UR5e URDF, 0.0.7-rc4)
 
-- The rail moves 300 mm in 0.3 s, and repeating the transit pose plans in 0.5 s. Neither speed nor a no-op goal is
-  the problem.
-- With the default box planning geometry, the move over part 1 fails at once: `self-collision constraint:
-  violation between arm:shoulder_link and arm:upper_arm_link: 61.65%`. The box fitted around each link's
-  primitive shapes is much bigger than the shapes, and the shoulder's and upper arm's boxes overlap in most poses.
-- With `planning_geometry: "mesh"` (each shape's hull, now in the config), that error was gone for the probe moves,
-  and one of four probe moves near the parts table planned (1.1 s). The other three timed out after 60 s.
-- But the task script's first transfer still fails at once with the self-collision error (58% shoulder / upper
-  arm, plus forearm / upper arm), on 0.0.7-rc4 ([log](../../docs/runs/rail-tending-rc4-2026-12-04.log)) and on the
-  #55 + #56 + #58 build ([log](../../docs/runs/rail-tending-pr56.log)) alike.
+History only: these used `assets/rail-ur5e/`, which no config uses now. The first transfer's plan timed out
+([log](../../docs/runs/rail-tending.log)). Probed one move at a time (from the home pose, tool down, gripper to
+world poses; not logged):
 
-MuJoCo's own cell lands about 88% of transfers, because RDK executes a combined rail-and-arm plan one component at a
-time. Next: give the URDF fewer, smaller collision shapes near each joint and re-run the probe. Moving the
-rail first and then planning the arm alone does not avoid this, since `arm` is framed on `rail` and the planner moves
-every joint in the gripper's frame chain (as in mobile-pick).
+- The rail moves 300 mm in 0.3 s, and repeating the transit pose plans in 0.5 s.
+- With the default box planning geometry, the move over part 1 failed at once: `self-collision constraint:
+  violation between arm:shoulder_link and arm:upper_arm_link: 61.65%`.
+- With `planning_geometry: "mesh"` that error was gone for the probe moves, and one of four probe moves near the
+  parts table planned (1.1 s). The other three timed out after 60 s.
+- The task script's first transfer still failed at once with the self-collision error, on 0.0.7-rc4
+  ([log](../../docs/runs/rail-tending-rc4-2026-12-04.log)) and on the #55 + #56 + #58 build
+  ([log](../../docs/runs/rail-tending-pr56.log)).
+
+Moving the rail first and then planning the arm alone does not avoid a stall like the current one, since `arm` is
+framed on `rail` and the planner moves every joint in the gripper's frame chain (as in mobile-pick).

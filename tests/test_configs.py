@@ -156,8 +156,16 @@ def test_asset_org_env_var():
     code = "import build_configs as b; print(b.asset('gantry')['package'])"
     env = {**__import__("os").environ, "ISAAC_EXAMPLES_ASSET_ORG": "my-org-id"}
     out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, cwd=ROOT / "scripts", env=env)
-    assert out.stdout.strip() == "my-org-id/isaac-example-gantry", out.stdout + out.stderr
+    assert out.stdout.strip() == "my-org-id/isaac-gantry-urdf", out.stdout + out.stderr
     # --check ignores the variable and compares against the default organization
     check = subprocess.run([sys.executable, str(ROOT / "scripts" / "build_configs.py"), "--check"],
                            capture_output=True, text=True, cwd=ROOT, env=env)
     assert check.returncode == 0, check.stdout + check.stderr
+
+
+def test_asset_file_names_are_not_the_old_scheme():
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import build_configs
+    for folder, (name, _version) in build_configs.ASSETS.items():
+        assert not name.startswith("isaac-example-"), folder
+        assert (ROOT / "assets" / folder).is_dir(), folder

@@ -1,171 +1,282 @@
 # example-isaac-simulations
 
-Isaac Sim counterparts of the cells in
-[viam-labs/viam-mujoco-sim/examples](https://github.com/viam-labs/viam-mujoco-sim/tree/main/examples).
-Each cell is a machine config you paste into a Viam machine and, where it has one, a task script. They run in
-the Viam simulation sandbox, which starts an Isaac Sim environment from the machine's saved config, using the
-registry module [`viam-labs:isaac-sim`](https://app.viam.com/module/viam-labs/isaac-sim) (pinned to 0.0.7-rc6; results in [docs/runs/rc6-2026-12-09.md](docs/runs/rc6-2026-12-09.md)).
-Component and service names match the MuJoCo cells except where a part differs, so the MuJoCo scripts port with
-few changes. The differences: gantry-sort's `hand` is MuJoCo's `cup`; `ur5e-pick` has no `wrist-ft`;
-aloha-handover has no `aloha` robot component (two separate arms) and no `builtin` motion service entry (the
-builtin service is always present); mobile-pick has `base` and `base-joints` where MuJoCo has `husky`, no
-`torso-imu`, and a `world-state` service; rail-tending has one obstacle per machine (`machine-a`, `machine-b`)
-where MuJoCo has a base and four walls each.
+Ready-to-run robot cells for NVIDIA Isaac Sim on Viam. You paste a machine config into a Viam machine, start its
+simulation, and run a Python script that does the task. They use the registry module
+[`viam-labs:isaac-sim`](https://app.viam.com/module/viam-labs/isaac-sim) and are the Isaac counterparts of the
+[MuJoCo examples](https://github.com/viam-labs/viam-mujoco-sim/tree/main/examples).
 
-Terms used below. The *stage* is Isaac Sim's scene, the 3D world its physics and cameras run in. A *prim* is one
-object on that stage (an arm link, a block, a table). The *TCP* (tool centre point) is the point on the gripper
-that is meant to touch the object; `tcp z` in a config is its offset from the flange. *CBiRRT* is the motion
-service's default planner, a sampling planner that grows trees of arm poses from the start and the goal. The
-*frame chain* of a component is the list of frames from the world to it; the planner moves every joint in that
-chain.
+New here? Pick a cell in the [gallery](#example-gallery), then follow the [Quick start](#quick-start). Want to make
+your own? See [Build your own sim](#build-your-own-sim) and [CLAUDE.md](CLAUDE.md).
 
-| Cell | Configs | Script | Status |
+## Contents
+
+- [Example gallery](#example-gallery): [pick](#pick), [gantry-sort](#gantry-sort), [depalletize](#depalletize),
+  [mobile-pick](#mobile-pick), [tiago-pick](#tiago-pick), [aloha-handover](#aloha-handover),
+  [vision-pick](#vision-pick)
+- [Experimental cells](#experimental-cells): [rail-tending](#rail-tending), [mobile-nav](#mobile-nav)
+- [Quick start](#quick-start)
+- [Robot files (Files)](#robot-files-files)
+- [Build your own sim](#build-your-own-sim)
+- [Limits](#limits)
+- [License](#license)
+
+## Example gallery
+
+These cells have a run that finished the task. Each status names the file under `docs/runs/` that records it. All
+cells pin `viam-labs:isaac-sim` 0.0.7-rc6, which is the same build as 0.0.7.
+
+| Cell | Robot | Needs | Config |
 |---|---|---|---|
-| [pick](examples/pick/) | `lite6-pick.json`, `ur5e-pick.json` | `pick.py` | verified: block in the bin with both arms ([logs](docs/runs/)) |
-| [vision-pick](examples/vision-pick/) | `vision-pick.json` | `vision_pick.py` | partly verified: 7/8 twice on the shipped config (one survey miss, one UR5e wrist stall); 8/8 twice with 5 mm bin walls. A pass is all 8 blocks in the right bin |
-| [gantry-sort](examples/gantry-sort/) | `gantry-sort.json` | `gantry_sort.py` | verified: 8/8 blocks in their bins, motion service and `--direct`. The gantry is a URDF arm with a two-finger hand standing in for the ePick |
-| [depalletize](examples/depalletize/) | `depalletize.json` | `depalletize.py` | verified: 12/12 cartons on the conveyor, twice. A 2F-85 stands in for the ePick, with narrower cartons |
-| [aloha-handover](examples/aloha-handover/) | `aloha-handover.json` | `aloha_handover.py` | verified: the block made it across (1 logged run, 2 more not logged). Two Lite6 arms stand in for the ALOHA |
-| [mobile-pick](examples/mobile-pick/) | `ridgeback-franka.json` | `mobile_pick.py` | verified: the block on table B, twice. Isaac's RidgebackFranka stands in for the Husky + UR5e |
-| [mobile-nav](examples/mobile-nav/) | `rover-lidar.json`, `rover-nav.json` | `rover_nav.py` | partly verified, passes 1 run in 3: SLAM's heading after the mapping lap varies 13–76 degrees, and only small errors localize and reach the goal |
-| [tiago-pick](examples/tiago-pick/) | `tiago-pick.json` | `tiago_pick.py` | verified on 0.0.7-rc6: the block on the shelf, 3 runs in a row (needs viam-isaac-sim#79, in rc6) |
-| [rail-tending](examples/rail-tending/) | `rail-tending.json` | `rail_tending.py` | partly passing on 0.0.7-rc6: a known UR5e mounted on the rail-only URDF (viam-isaac-sim#66, #68) puts 2 of 4 parts out, twice; the shoulder then stalls on the same move ([issue #1](https://github.com/viam-labs/example-isaac-simulations/issues/1)) |
+| [pick](#pick) | UFactory Lite 6, or UR5e with a Robotiq 2F-85 | nothing extra | [lite6](examples/pick/lite6-pick.json), [ur5e](examples/pick/ur5e-pick.json) |
+| [gantry-sort](#gantry-sort) | XYZ gantry with a two-finger hand | a public File | [gantry-sort.json](examples/gantry-sort/gantry-sort.json) |
+| [depalletize](#depalletize) | UR5e on a pedestal | nothing extra | [depalletize.json](examples/depalletize/depalletize.json) |
+| [mobile-pick](#mobile-pick) | Ridgeback base with a Franka arm | nothing extra | [ridgeback-franka.json](examples/mobile-pick/ridgeback-franka.json) |
+| [tiago-pick](#tiago-pick) | TIAGo++ | a public File | [tiago-pick.json](examples/tiago-pick/tiago-pick.json) |
+| [aloha-handover](#aloha-handover) | two Lite 6 arms | nothing extra | [aloha-handover.json](examples/aloha-handover/aloha-handover.json) |
+| [vision-pick](#vision-pick) | UR5e with a wrist camera | four registry modules | [vision-pick.json](examples/vision-pick/vision-pick.json) |
 
-Not ported yet: `conveyor-pick` and `parcel-sort`. `viam-labs:isaac-sim` 0.0.7-rc6 has the spawner, photo-eye,
-scale and suction gripper they need, but no conveyor belt. The module gaps are
-drafted in [docs/upstream-issues.md](docs/upstream-issues.md).
+Every block below has two links to the config. **Config** opens the file on GitHub; use GitHub's **Copy raw file**
+button there. **Raw** is the plain-text address, for `curl` or a browser's select-all. The Raw links point at the
+`main` branch.
 
-How these differ from the MuJoCo cells: [docs/differences-from-mujoco.md](docs/differences-from-mujoco.md).
-Starting, stopping and billing: [docs/sandbox.md](docs/sandbox.md).
+### pick
 
-## Before you start
+<img src="docs/img/ur5e-pick-isaac.jpg" width="480" alt="Isaac Sim view into a blue bin with a red block in it, a Robotiq two-finger gripper above it">
 
-- A Viam organization with the simulation sandbox enabled (the sandbox bills that organization per minute). If
-  the machine page offers no way to simulate a machine, ask your Viam contact to enable the sandbox for your
-  organization.
-- To run the scripts: this repository cloned, Python 3.11 or later, and [uv](https://docs.astral.sh/uv/)
-  (`curl -LsSf https://astral.sh/uv/install.sh | sh`).
-- For gantry-sort and rail-tending outside the Education organization: upload each cell's URDF to your
-  organization once and regenerate its config; see [Robot files (assets)](#robot-files-assets). The other cells
-  need no upload.
+An arm picks up a red block and drops it in a bin. The Lite 6 version is the smallest complete cell in
+the repo. The picture is the UR5e version at the end of a run.
+
+- Config: [lite6-pick.json](examples/pick/lite6-pick.json) ([raw](https://raw.githubusercontent.com/viam-labs/example-isaac-simulations/main/examples/pick/lite6-pick.json)),
+  [ur5e-pick.json](examples/pick/ur5e-pick.json) ([raw](https://raw.githubusercontent.com/viam-labs/example-isaac-simulations/main/examples/pick/ur5e-pick.json))
+- Script: [pick.py](examples/pick/pick.py) (`--cell ur5e` for the UR5e)
+- Walkthrough: [examples/pick](examples/pick/README.md)
+- Status: both arms put the block in the bin on 0.0.7-rc6 ([rc6-2026-12-09.md](docs/runs/rc6-2026-12-09.md)).
+
+### gantry-sort
+
+<img src="docs/img/gantry-sort-isaac.jpg" width="480" alt="Isaac Sim view of a table with a red bin and a blue bin, under a gantry frame whose hand is over the blue bin">
+
+An XYZ gantry sorts eight blocks from a table into the bin of their colour. The gantry is a URDF with three
+sliding joints, loaded as an arm.
+
+- Config: [gantry-sort.json](examples/gantry-sort/gantry-sort.json) ([raw](https://raw.githubusercontent.com/viam-labs/example-isaac-simulations/main/examples/gantry-sort/gantry-sort.json))
+- Script: [gantry_sort.py](examples/gantry-sort/gantry_sort.py) (add `--direct` to skip the motion service)
+- Walkthrough: [examples/gantry-sort](examples/gantry-sort/README.md)
+- Status: 8 of 8 blocks in their bins on 0.0.7-rc6 ([rc6-2026-12-09.md](docs/runs/rc6-2026-12-09.md)), and again
+  on 2026-12-10 ([files-2026-12-10.md](docs/runs/files-2026-12-10.md)).
+- Needs: the public File `isaac-gantry-urdf` (downloaded automatically from Viam's Education organization).
+  To use your own copy, see [Robot files (Files)](#robot-files-files).
+
+### depalletize
+
+<img src="docs/img/depalletize-isaac.jpg" width="480" alt="Isaac Sim view of a UR5e on a pedestal beside a pallet, with brown cartons lined up past the end of a conveyor">
+
+A UR5e on a pedestal unloads twelve cartons from a pallet onto a conveyor. The conveyor does not move; the script
+moves each carton off its far end.
+
+- Config: [depalletize.json](examples/depalletize/depalletize.json) ([raw](https://raw.githubusercontent.com/viam-labs/example-isaac-simulations/main/examples/depalletize/depalletize.json))
+- Script: [depalletize.py](examples/depalletize/depalletize.py)
+- Walkthrough: [examples/depalletize](examples/depalletize/README.md)
+- Status: 12 of 12 cartons on the conveyor on 0.0.7-rc6 ([rc6-2026-12-09.md](docs/runs/rc6-2026-12-09.md)).
+
+### mobile-pick
+
+<img src="docs/img/mobile-pick-isaac.jpg" width="480" alt="Isaac Sim view of a black mobile base with a white Franka arm, between two boxes that are table A and table B">
+
+A mobile manipulator drives to table A, picks up a block, drives to table B and sets it down. The robot is Isaac's
+RidgebackFranka, which the config loads from NVIDIA's asset server.
+
+- Config: [ridgeback-franka.json](examples/mobile-pick/ridgeback-franka.json) ([raw](https://raw.githubusercontent.com/viam-labs/example-isaac-simulations/main/examples/mobile-pick/ridgeback-franka.json))
+- Script: [mobile_pick.py](examples/mobile-pick/mobile_pick.py)
+- Walkthrough: [examples/mobile-pick](examples/mobile-pick/README.md)
+- Status: the block ended on table B on 0.0.7-rc6 ([rc6-2026-12-09.md](docs/runs/rc6-2026-12-09.md)).
+
+### tiago-pick
+
+<img src="docs/img/tiago-pick-isaac.jpg" width="480" alt="Isaac Sim view of the TIAGo++ robot standing between a blue box that is the table and a tan box that is the shelf">
+
+PAL Robotics' TIAGo++ drives to a low table, looks at it with its head camera, picks up a block with its left
+gripper, drives to a shelf and puts the block on it.
+
+- Config: [tiago-pick.json](examples/tiago-pick/tiago-pick.json) ([raw](https://raw.githubusercontent.com/viam-labs/example-isaac-simulations/main/examples/tiago-pick/tiago-pick.json))
+- Script: [tiago_pick.py](examples/tiago-pick/tiago_pick.py)
+- Walkthrough: [examples/tiago-pick](examples/tiago-pick/README.md)
+- Status: the block on the shelf, 3 runs in a row on 0.0.7-rc6 ([rc6-2026-12-09.md](docs/runs/rc6-2026-12-09.md)),
+  and once more on 2026-12-10 ([files-2026-12-10.md](docs/runs/files-2026-12-10.md)). It needs 0.0.7-rc6 or later.
+- Needs: the public File `isaac-tiago-dual-urdf` (downloaded automatically from Viam's Education organization).
+  To use your own copy, see [Robot files (Files)](#robot-files-files).
+
+### aloha-handover
+
+<img src="docs/img/aloha-handover-isaac.jpg" width="480" alt="Isaac Sim view of two white Lite 6 arms standing on a wooden table, a red block between them">
+
+Two arms pass a block across a table: the left arm sets it down in the middle, and the right arm picks it up from
+there. Two Lite 6 arms stand in for the ALOHA.
+
+- Config: [aloha-handover.json](examples/aloha-handover/aloha-handover.json) ([raw](https://raw.githubusercontent.com/viam-labs/example-isaac-simulations/main/examples/aloha-handover/aloha-handover.json))
+- Script: [aloha_handover.py](examples/aloha-handover/aloha_handover.py)
+- Walkthrough: [examples/aloha-handover](examples/aloha-handover/README.md)
+- Status: the block made it across on 0.0.7-rc6 ([rc6-2026-12-09.md](docs/runs/rc6-2026-12-09.md)).
+
+### vision-pick
+
+A UR5e with a wrist camera sorts eight red and blue blocks into three bins. It finds the blocks with vision
+services, not from known poses, and the script scores what it saw against the blocks' true poses. No picture yet.
+
+- Config: [vision-pick.json](examples/vision-pick/vision-pick.json) ([raw](https://raw.githubusercontent.com/viam-labs/example-isaac-simulations/main/examples/vision-pick/vision-pick.json))
+- Script: [vision_pick.py](examples/vision-pick/vision_pick.py) (`--vision shapes` is the default; `--vision pointcloud` is the other mode)
+- Walkthrough: [examples/vision-pick](examples/vision-pick/README.md)
+- Status: `--vision shapes` put 8 of 8 blocks in the right bin on 0.0.7-rc6 ([rc6-2026-12-09.md](docs/runs/rc6-2026-12-09.md)).
+  `--vision pointcloud` is less reliable: 6 of 8, then 8 of 8, on 0.0.7-rc5 ([rc5-2026-12-07.md](docs/runs/rc5-2026-12-07.md)).
+- Needs: four extra registry modules, which the config installs (`devrel:shape-finder`, `viam:detections-to-segments`,
+  `viam:obstacles-pointcloud`, `viam-labs:grasp-pose`). The first boot is slower.
+
+## Experimental cells
+
+These cells run, but they do not finish the task every time.
+
+### rail-tending
+
+A UR5e on a 2.6 m floor rail moves parts from a parts table through machine A, then machine B, to an outfeed. No
+picture: the one we have shows an older version of this cell.
+
+- Config: [rail-tending.json](examples/rail-tending/rail-tending.json) ([raw](https://raw.githubusercontent.com/viam-labs/example-isaac-simulations/main/examples/rail-tending/rail-tending.json))
+- Script: [rail_tending.py](examples/rail-tending/rail_tending.py)
+- Walkthrough: [examples/rail-tending](examples/rail-tending/README.md)
+- Status: 4 of 4 parts on 2026-12-10 ([files-2026-12-10.md](docs/runs/files-2026-12-10.md)). 2 of 4 twice on
+  2026-12-09, same build ([rc6-2026-12-09.md](docs/runs/rc6-2026-12-09.md)). Tracked in
+  [issue #1](https://github.com/viam-labs/example-isaac-simulations/issues/1).
+- Needs: the public File `isaac-floor-rail-urdf` (downloaded automatically from Viam's Education organization).
+  To use your own copy, see [Robot files (Files)](#robot-files-files).
+
+### mobile-nav
+
+<img src="docs/img/mobile-nav-isaac.jpg" width="480" alt="Isaac Sim view from above of a small wheeled robot in a walled pen with a blue box and a red box">
+
+A small wheeled robot maps a walled pen with a lidar, then navigates to a goal. SLAM's heading after the mapping
+lap varies from run to run, and the robot reaches the goal only when that error is small.
+
+- Config: [rover-nav.json](examples/mobile-nav/rover-nav.json) ([raw](https://raw.githubusercontent.com/viam-labs/example-isaac-simulations/main/examples/mobile-nav/rover-nav.json)),
+  and [rover-lidar.json](examples/mobile-nav/rover-lidar.json) without navigation
+- Script: [rover_nav.py](examples/mobile-nav/rover_nav.py)
+- Walkthrough: [examples/mobile-nav](examples/mobile-nav/README.md)
+- Status: on the pinned build SLAM did not localize (0.0.7-rc5 and rc6, [rc6-2026-12-09.md](docs/runs/rc6-2026-12-09.md)).
+  On 0.0.7-rc4 it passed 1 run in 3 ([rc5-2026-12-07.md](docs/runs/rc5-2026-12-07.md), baseline column).
+- Needs: the registry module `viam-labs:nav-stack` 1.3.1, which the config installs.
 
 ## Quick start
 
-1. Create a machine in the [Viam app](https://app.viam.com).
-2. Get the cell's JSON: for example `examples/pick/lite6-pick.json`. For gantry-sort and rail-tending outside
-   the Education organization, first do [Robot files (assets)](#robot-files-assets), which gives you a config that
-   points at your organization's packages. Open the machine's CONFIGURE tab, click **JSON** at the top of the left
-   sidebar, replace the contents with the cell's JSON and click Save.
-3. Start the simulation. A new machine: in the setup wizard choose to simulate the machine, then use the
-   simulation's start button. A machine that has run a simulation before: use the start button in the machine's
-   header. While it starts the header shows **PROVISIONING**; while it runs, the header offers the simulation's
-   stop button. The first boot takes about 1 to 2 minutes; vision-pick's takes longer because it also downloads
-   four vision modules.
-4. Open the 3D SCENE tab. The arm, the gripper, the tables and bins (drawn as obstacles) and the blocks (from the
-   world state store) appear.
-5. Control the cell from the CONTROL tab (arm joints, gripper, cameras), or run the cell's script. Each cell's
-   README has its run command; the general form is:
+Before you start: your Viam organization needs the simulation sandbox enabled (it bills that organization per
+minute). If the machine page offers no way to simulate a machine, ask your Viam contact to enable it. To run the
+scripts you also need this repository cloned, Python 3.11 or later and [uv](https://docs.astral.sh/uv/). The configs
+need nothing else.
+
+1. Create a machine in the [Viam app](https://app.viam.com). Use a new, empty machine: pasting a config replaces
+   the machine's whole config.
+2. Get the cell's JSON from its **Config** link in the gallery. On GitHub, click **Copy raw file**. Or fetch it:
 
    ```sh
+   curl -L https://raw.githubusercontent.com/viam-labs/example-isaac-simulations/main/examples/pick/lite6-pick.json
+   ```
+3. Open the machine's CONFIGURE tab, click **JSON** at the top of the left sidebar, replace the contents with the
+   cell's JSON and click Save.
+4. Start the simulation. A new machine: in the setup banner choose to simulate the machine, then use the
+   simulation's start button. A machine that has run a simulation before: use the start button in the machine's
+   header. While it starts the header shows **PROVISIONING**. The first boot takes about 1 to 2 minutes;
+   vision-pick takes longer because it also downloads four modules.
+5. Open the 3D SCENE tab. You see the arm, the gripper, the tables and bins (drawn as grey obstacles) and the
+   blocks. The CONTROL tab has the arm joints, the gripper and the cameras.
+6. Run the cell's script:
+
+   ```sh
+   git clone https://github.com/viam-labs/example-isaac-simulations && cd example-isaac-simulations
    uv sync
    uv run python examples/<cell>/<script>.py <address> <api key id> <api key>
    ```
 
-   On the machine's CONNECT tab, **SDK code sample** shows the machine address, and **API keys** lists the key
-   ID and key (create one there if the list is empty). The script waits for the
-   simulation to finish booting, so you can start it right after step 3.
+   On the machine's CONNECT tab, **SDK code sample** shows the machine address, and **API keys** lists the key ID
+   and key (create one there if the list is empty). The script waits for the simulation to finish booting, so you
+   can start it right after step 4. Each cell's walkthrough has its exact command.
+7. Stop the simulation when you finish, with the stop button in the machine's header. It bills per minute while it
+   runs. More in [docs/sandbox.md](docs/sandbox.md).
 
-If you edit `sim-world`'s attributes (its props) or change an arm's `asset` after the simulation has started, stop
-and start the simulation: the module only builds the stage at boot.
+If you change the world's attributes (its props) or an arm's asset after the simulation has started, stop and start
+the simulation. The module builds the stage at boot.
 
-## How a cell is built
+## Robot files (Files)
 
-- `sim-world` (`viam-labs:isaac-sim:world`) owns the Isaac stage. Its `props` list holds the blocks, the
-  tables and the bins. Its `world_state_store` attribute names the `world-state` service.
-- `pick-arm`, `pick-gripper`, `scene-cam` and `wrist-cam` use the module's `arm`, `gripper` and `camera` models.
-  Each names the world with `"world": "sim-world"`. Arms are `lite6` or `ur5e`; grippers are `lite6_gripper` or
-  `robotiq_2f_85`. `wrist-cam` is a depth camera that rides the arm's flange.
-- Tables and bins are `rdk:builtin:obstacle` components, so the motion planner avoids them and the 3D scene draws
-  them. The same shapes also exist as fixed props in `sim-world`, so that Isaac's physics and cameras see them.
-  Props that an obstacle already draws have `"world_state": false` so they are not drawn twice.
-- `world-state` is an `rdk:builtin:builtin` world state store. The world publishes prop poses to it, so the blocks
-  move in the 3D scene when the simulation moves them.
-- The scripts plan with the builtin motion service (`MotionClient.from_robot(robot, "builtin")`), as they would
-  for a real arm.
-- `vision-pick` adds four registry modules for perception: `devrel:shape-finder` 0.2.1,
-  `viam:detections-to-segments` 1.4.0, `viam:obstacles-pointcloud` 0.2.1 and `viam-labs:grasp-pose` 0.1.0.
+Three cells load their robot from a URDF in [`assets/`](assets/): the gantry, the floor rail and TIAGo. Isaac's URDF
+importer reads local files only, so each URDF reaches the machine as a File, an archive package that you can see
+under Fleet > Files in the Viam app. The three Files are public, in Viam's Education organization. The configs
+download them automatically, so they work from any organization as they are.
 
-## Robot files (assets)
-
-The gantry (gantry-sort) and the rail (rail-tending) are URDFs in [`assets/`](assets/). The module's URDF importer
-reads local files only, so each reaches the machine as an archive package named in the config's `packages`. The
-configs name these versions, in the Education organization (`e497f37c-0f94-45d3-9ed8-abee2497fc07`), which
-other organizations cannot read:
-
-| Asset folder | Package | Version | Used by |
+| Asset folder | File | Version | Used by |
 |---|---|---|---|
-| `assets/gantry` | `isaac-example-gantry` | 0.0.3 | gantry-sort |
-| `assets/rail-ur5e` | `isaac-example-rail-ur5e` | 0.0.1 | rail-tending |
+| `assets/gantry` | `isaac-gantry-urdf` | 0.0.3 | gantry-sort |
+| `assets/rail` | `isaac-floor-rail-urdf` | 0.0.1 | rail-tending |
+| `assets/tiago` | `isaac-tiago-dual-urdf` | 0.0.4 | tiago-pick |
 
-Outside the Education organization, once per asset:
-
-1. Install the [`viam` CLI](https://docs.viam.com/dev/tools/cli/) and log in (`viam login`).
-2. Find your organization ID: in the Viam app, the organization's settings page, or `viam organizations list`.
-3. Upload the exact version from the table (this packs the folder and runs `viam packages upload`):
-
-   ```sh
-   uv run python scripts/upload_assets.py gantry 0.0.3 --org-id <your org id>
-   uv run python scripts/upload_assets.py rail-ur5e 0.0.1 --org-id <your org id>
-   ```
-
-4. Regenerate the configs so they point at your organization, then paste the regenerated JSON:
-
-   ```sh
-   ISAAC_EXAMPLES_ASSET_ORG=<your org id> uv run python scripts/build_configs.py
-   ```
-
-   (`build_configs.py --check` ignores the variable and compares against the Education organization.)
-
-If you skip this, the config's package cannot be downloaded: the module cannot find the URDF, and the gantry or
-the rail-and-UR5e arm fails to build. The other cells are unaffected.
-
-`asset()` and `asset_path()` in `scripts/build_configs.py` are the only places that name the packages.
-Maintainers: after uploading a new version, set it in `ASSETS` there and regenerate.
-
-## Keeping machines and the repo in step (maintainers)
-
-For maintainers of the Education organization's machines. `examples/machines.json` lists those machines and which
-config each runs. `uv run python scripts/machines.py check` compares each machine's saved config with its file
-here (cells whose keys are missing are skipped with a note); `scripts/machines.py push <cell>` saves the repo's
-config to the machine. API keys come from a gitignored `.env`; [`.env.example`](.env.example) lists the
-`<ENV>_KEY_ID` / `<ENV>_KEY` names (no values).
-
-## Editing configs
-
-Every `examples/*/*.json` is generated by `scripts/build_configs.py`, so a table and the fixed props behind it
-cannot drift apart. Edit the script, then regenerate:
+To change the robot file or keep your own versions, upload your own copy and regenerate the config (needs the `viam` CLI, logged in):
 
 ```sh
-uv run python scripts/build_configs.py          # write the configs
-uv run python scripts/build_configs.py --check  # fail if a file is stale
+uv run python scripts/upload_assets.py gantry 0.0.3 --org-id <your org id>
+ISAAC_EXAMPLES_ASSET_ORG=<your org id> uv run python scripts/build_configs.py
 ```
 
-Tests run offline: `uv run --group dev pytest -q`. They check that the configs parse and are up to date, that
-the module version is pinned, that every fixed prop matches its obstacle, and that component names match
-MuJoCo's. Run logs from the sandbox are in [docs/runs](docs/runs/).
+Paste the regenerated JSON from `examples/<cell>/`. You do not need this to run the cells. The full procedure, the app route for single-file URDFs and how a
+config names a File are in [docs/files.md](docs/files.md).
+
+## Build your own sim
+
+1. Copy the closest config. [lite6-pick.json](examples/pick/lite6-pick.json) is the smallest;
+   [ridgeback-franka.json](examples/mobile-pick/ridgeback-franka.json) is a mobile manipulator.
+2. Change the robot: set an arm's `asset` (`lite6`, `ur3e`, `ur5e`, `ur10`, `ur10e`, `ur16e`, `ur20`, `franka` or `uf850_g2`), or
+   point `usd_path` at your own USD or URDF.
+3. Add props (things that move) and obstacles (things that stay), and cameras.
+4. Paste the config into a machine, start the simulation, and test it with a script or the CONTROL tab.
+5. Stop the simulation.
+
+How a cell is put together:
+
+- `sim-world` (`viam-labs:isaac-sim:world`) owns the Isaac stage. Its `props` list holds the blocks, tables and
+  bins. Its `world_state_store` attribute names the `world-state` service, which draws props in the 3D scene.
+- Every other `viam-labs:isaac-sim` component has `"world": "sim-world"`.
+- The scripts plan with the builtin motion service, as they would for a real arm.
+
+Isaac's physics and Viam's motion planner each keep their own list of what is in the world:
+
+| Thing | Isaac physics and cameras | 3D scene | Motion planner |
+|---|---|---|---|
+| Prop in `sim-world` | yes | yes, through the world state store | no, unless your script passes it as an obstacle |
+| `rdk:builtin:obstacle` | no | yes | yes |
+| Fixed prop with `"world_state": false` | yes | no | no |
+| `viam-labs:isaac-sim:obstacle` (module README) | yes | yes | yes |
+
+In this repo a table or bin is an obstacle plus a matching fixed prop, so physics and the planner both see it.
+`scripts/build_configs.py` writes both from one description. The `viam-labs:isaac-sim:obstacle` model does both from
+one definition, per the module's README; no cell here uses it yet.
+
+Building with Claude? [CLAUDE.md](CLAUDE.md) holds the steps, the facts that cost time, and the checks a new cell
+must pass. For the Viam Sim Jam you submit a module and a machine JSON, and everything runs in simulation.
+
+More: [differences from the MuJoCo cells](docs/differences-from-mujoco.md) (also the glossary),
+[the sandbox](docs/sandbox.md), [maintainers](docs/maintainers.md), and the
+[module's README](https://github.com/viam-modules/viam-isaac-sim#readme) for every attribute.
 
 ## Limits
 
-- Changing the world's attributes (props) or swapping an arm's asset needs a simulation restart.
-- The idle stop and billing are in [docs/sandbox.md](docs/sandbox.md).
-- There is no gantry, conveyor, Husky or ALOHA in `viam-labs:isaac-sim` yet (TIAGo++ ships as a URDF in this repo).
-  Each cell's README says what stands in. The force-torque sensor, suction gripper, spawner, photo-eye, scale and
-  range sensor arrived in 0.0.7-rc6; the cells don't use them yet.
-- Starting simulations can return "rate limit exceeded". On 2026-12-03 a second start in the same organization kept
-  returning it until the running simulation was stopped; on 2026-12-02 about three ran at once before it appeared.
-- Tables and bins draw as grey obstacles in the 3D scene.
+- One simulation at a time per organization. A second start has returned "rate limit exceeded" until the first was
+  stopped.
+- Changing the world's attributes or an arm's asset needs a simulation restart. When in doubt, restart.
+- A simulation bills per minute and stops after 60 minutes unless an arm moved. Stop it yourself. Details in
+  [docs/sandbox.md](docs/sandbox.md).
+- gantry-sort, rail-tending and tiago-pick download a public File from Viam's Education organization when the
+  machine starts; see [Robot files (Files)](#robot-files-files).
+- The module has no conveyor belt yet, so `conveyor-pick` and `parcel-sort` are not ported. Other module features
+  that arrived in 0.0.7 (suction gripper, force-torque sensor, range sensor) are not used by these cells yet.
+- Tables and bins draw grey in the 3D scene.
 
-The full list is in [docs/differences-from-mujoco.md](docs/differences-from-mujoco.md).
+The gaps we found in the module are in [docs/upstream-issues.md](docs/upstream-issues.md).
 
 ## License
 

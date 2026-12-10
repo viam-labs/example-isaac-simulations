@@ -4,10 +4,16 @@ PAL Robotics' TIAGo++ drives to a low table, looks at it with its head camera, p
 gripper, drives to a shelf and puts the block on it. It is the Isaac counterpart of the MuJoCo
 [tiago-pick](https://github.com/viam-labs/viam-mujoco-sim/tree/main/examples/tiago-pick) cell.
 
+<img src="../../docs/img/tiago-pick-isaac.jpg" width="480" alt="TIAGo++ standing between a blue box (the table) and a tan box (the shelf) on Isaac Sim's grid floor">
+
 - [`tiago-pick.json`](tiago-pick.json): the cell.
 - [`tiago_pick.py`](tiago_pick.py): the task script.
 - [`assets/tiago`](../../assets/tiago/): the robot, one URDF converted from the same mujoco_menagerie model
-  (Apache-2.0, PAL Robotics), shipped as the archive package `isaac-example-tiago`.
+  (Apache-2.0, PAL Robotics), shipped as the File `isaac-tiago-dual-urdf` (0.0.4). It holds everything in `assets/tiago/`: `tiago.urdf`, `meshes/`, `LICENSE`, `README.md` and `make_urdf.py`; the
+  config's `usd_path` is `${packages.archive.isaac-tiago-dual-urdf}/tiago.urdf`. The File is public, so the config works from any
+  organization. To use your own copy, upload it with `uv run python scripts/upload_assets.py tiago 0.0.4 --org-id <your org id>` (not the
+  app's Create files: it keeps a dropped folder's top folder in the path) and regenerate the config with `ISAAC_EXAMPLES_ASSET_ORG`; see the main README's
+  [Robot files (Files)](../../README.md#robot-files-files).
 
 ## How this cell differs from MuJoCo's
 
@@ -37,11 +43,11 @@ driving its own joints, as in rail-tending:
 - A plan that RDK's IK ends a rounding error past a joint limit (-120.0007 against -120.00067 degrees) is refused
   before the arm moves; the script plans again, up to 3 times.
 
-It needs a module with
-[viam-isaac-sim's stage-kinematics fix](../../docs/upstream-issues.md) (a joint frame pitched 90 degrees lost its
-yaw in the served URDF, so the frame system put the left arm's end 350 mm from where Isaac had it). On
-0.0.7-rc5 the cell is expected to fail (not run end to end there): the spike on rc5 put the planner's arm
-350 mm from the simulated one.
+It needs `viam-labs:isaac-sim` 0.0.7-rc6 or later (the config pins 0.0.7-rc6). It relies on the module's
+stage-kinematics fix (viam-isaac-sim#79, in rc6; see [docs/upstream-issues.md](../../docs/upstream-issues.md)): before
+it, a joint frame pitched 90 degrees lost its yaw in the served URDF and the frame system put the left arm's end
+350 mm from where Isaac had it. Runs: the block on the shelf 3 runs in a row on rc6
+([summary](../../docs/runs/rc6-2026-12-09.md)), and once more on 2026-12-10 ([summary](../../docs/runs/files-2026-12-10.md)).
 
 ## Run
 
