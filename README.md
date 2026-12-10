@@ -265,14 +265,10 @@ More: [differences from the MuJoCo cells](docs/differences-from-mujoco.md) (also
 
 ## Limits
 
-- One simulation at a time per organization. A second start has returned "rate limit exceeded" until the first was
-  stopped.
 - Changing the world's attributes or an arm's asset needs a simulation restart. When in doubt, restart.
-- A simulation bills per minute and stops after 60 minutes unless an arm moved. Stop it yourself. Details in
-  [docs/sandbox.md](docs/sandbox.md).
 - gantry-sort, rail-tending and tiago-pick download a public File from Viam's Education organization when the
   machine starts; see [Robot files (Files)](#robot-files-files).
-- The module has no conveyor belt yet, so `conveyor-pick` and `parcel-sort` are not ported. Other module features
+- The module has no conveyor belt yet, so `conveyor-pick` and `parcel-sort` are in progress. Other module features
   that arrived in 0.0.7 (suction gripper, force-torque sensor, range sensor) are not used by these cells yet.
 - Tables and bins draw grey in the 3D scene.
 
