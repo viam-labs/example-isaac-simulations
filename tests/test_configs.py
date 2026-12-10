@@ -156,7 +156,7 @@ def test_asset_org_env_var():
     code = "import build_configs as b; print(b.asset('gantry')['package'])"
     env = {**__import__("os").environ, "ISAAC_EXAMPLES_ASSET_ORG": "my-org-id"}
     out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, cwd=ROOT / "scripts", env=env)
-    assert out.stdout.strip() == "my-org-id/isaac-example-gantry", out.stdout + out.stderr
+    assert out.stdout.strip() == "my-org-id/isaac-gantry-urdf", out.stdout + out.stderr
     # --check ignores the variable and compares against the default organization
     check = subprocess.run([sys.executable, str(ROOT / "scripts" / "build_configs.py"), "--check"],
                            capture_output=True, text=True, cwd=ROOT, env=env)

@@ -583,7 +583,7 @@
       },
       "attributes": {
         "world": "sim-world",
-        "usd_path": "${packages.archive.isaac-example-rail}/rail.urdf",
+        "usd_path": "${packages.archive.isaac-floor-rail-urdf}/rail.urdf",
         "prim_path": "/World/rail",
         "urdf_fix_base": true,
         "joint_names": [
@@ -669,8 +669,8 @@
   ],
   "packages": [
     {
-      "name": "isaac-example-rail",
-      "package": "e497f37c-0f94-45d3-9ed8-abee2497fc07/isaac-example-rail",
+      "name": "isaac-floor-rail-urdf",
+      "package": "e497f37c-0f94-45d3-9ed8-abee2497fc07/isaac-floor-rail-urdf",
       "type": "archive",
       "version": "0.0.1"
     }

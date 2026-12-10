@@ -8,10 +8,11 @@ of the MuJoCo [gantry-sort](https://github.com/viam-labs/viam-mujoco-sim/tree/ma
 
 ## Before you paste the config
 
-`gantry-sort.json` names the gantry's URDF as version 0.0.3 of a package in the Education organization
-(`e497f37c-0f94-45d3-9ed8-abee2497fc07/isaac-example-gantry`), which other organizations cannot read. Outside
-that organization: upload, regenerate with the env var, paste. The exact commands are in the main README's
-[Robot files (assets)](../../README.md#robot-files-assets) section:
+`gantry-sort.json` names the gantry's URDF as version 0.0.3 of the File `isaac-gantry-urdf` in the Education
+organization (`e497f37c-0f94-45d3-9ed8-abee2497fc07/isaac-gantry-urdf`), which other organizations cannot read. The
+File holds `gantry.urdf` only. Outside that organization: upload your own copy (the Files page's "Create files" in
+the app, or the script below), regenerate with the env var, paste. The details are in the main README's
+[Robot files (Files)](../../README.md#robot-files-files) section:
 
 ```sh
 uv run python scripts/upload_assets.py gantry 0.0.3 --org-id <your org id>
@@ -30,9 +31,9 @@ If you skip the upload the gantry cannot be built.
   are the axis positions in mm. The frame is the same as MuJoCo's: the corner at (-500, -400, 1050) mm.
 - The gripper is `hand`, two fingers in the same URDF, driven by the module's `joint_names` gripper. MuJoCo's is
   `cup`, an ePick. The hand grips a block's upper half (grip point 20 mm below its top).
-- The URDF reaches the machine as the archive package `isaac-example-gantry` in the Education organization (the
-  module's URDF importer reads local files only). The config names it in `packages` and points `usd_path` at
-  `${packages.archive.isaac-example-gantry}/gantry.urdf` (the `archive` part is required: a bare
+- The URDF reaches the machine as the File `isaac-gantry-urdf` (the module's URDF importer reads local files
+  only). The config names it in `packages` and points `usd_path` at
+  `${packages.archive.isaac-gantry-urdf}/gantry.urdf` (the `archive` part is required: a bare
   `${packages.NAME}` means an ML model package).
 
 ## Run

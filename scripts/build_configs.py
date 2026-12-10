@@ -298,25 +298,32 @@ def vision_pick() -> dict:
 # ---------------------------------------------------------------- gantry-sort
 
 # Robot files the module must read from the machine's disk (its URDF importer reads local files only) ship
-# from assets/<name>/ as archive packages. Every config names them through asset() and asset_path(), so moving
-# them to another delivery (for example a public file registry item) is a change here only.
+# from assets/<folder>/ as archive packages, which the Viam app lists as Files (Fleet > Files). Every config names
+# them through asset() and asset_path(), so moving them to another delivery is a change here only.
 # scripts/upload_assets.py uploads a new version: bump it here after uploading.
 DEFAULT_ASSET_ORG = "e497f37c-0f94-45d3-9ed8-abee2497fc07"  # Education
-# ISAAC_EXAMPLES_ASSET_ORG=<org id> regenerates the configs to read the assets from your own organization's
-# packages (see "Robot files (assets)" in the README). --check ignores it and compares against the default.
+# ISAAC_EXAMPLES_ASSET_ORG=<org id> regenerates the configs to read the Files from your own organization
+# (see "Robot files (Files)" in the README). --check ignores it and compares against the default.
 ASSET_ORG = os.environ.get("ISAAC_EXAMPLES_ASSET_ORG") or DEFAULT_ASSET_ORG
-ASSETS = {"gantry": "0.0.3", "rail-ur5e": "0.0.1", "rail": "0.0.1", "tiago": "0.0.4"}  # assets/<name>/ -> package isaac-example-<name> version
+# assets/<folder>/ -> (File name, version). The names say "isaac" because the URDFs are written for Isaac's
+# URDF importer.
+ASSETS = {
+    "gantry": ("isaac-gantry-urdf", "0.0.3"),
+    "rail": ("isaac-floor-rail-urdf", "0.0.1"),
+    "tiago": ("isaac-tiago-dual-urdf", "0.0.4"),
+}
 
 
 def asset(name: str) -> dict:
-    """The packages entry that puts assets/<name>/ on the machine."""
-    return {"name": f"isaac-example-{name}", "package": f"{ASSET_ORG}/isaac-example-{name}", "type": "archive",
-            "version": ASSETS[name]}
+    """The packages entry that puts assets/<name>/ on the machine. Its `name` is the File's name, so the
+    ${packages.archive.<name>} placeholder in asset_path() matches it."""
+    file_name, version = ASSETS[name]
+    return {"name": file_name, "package": f"{ASSET_ORG}/{file_name}", "type": "archive", "version": version}
 
 
 def asset_path(name: str, file: str) -> str:
     # the archive type is required: a bare ${packages.NAME} means an ml_model package
-    return "${packages.archive.isaac-example-%s}/%s" % (name, file)
+    return "${packages.archive.%s}/%s" % (ASSETS[name][0], file)
 
 
 # MuJoCo's gantry model and ePick have no counterpart in viam-labs:isaac-sim 0.0.7-rc4. The gantry here is
@@ -605,11 +612,10 @@ def rover_cell(nav: bool) -> dict:
 
 # ---------------------------------------------------------------- rail-tending
 
-# MuJoCo's rail is a gantry component carrying a UR5e. viam-labs:isaac-sim cannot mount a known arm on
-# another articulation, so assets/rail-ur5e/rail_ur5e.urdf holds both: a 2.6 m prismatic rail and a UR5e
-# built from its DH parameters out of primitive shapes. One arm component (`rail`) loads it and drives the
-# rail joint; `arm` drives the six UR joints of the same articulation; the 2F-85 preset attaches to its
-# wrist_3_link. The rail's API is arm (joint position in mm), not gantry.
+# MuJoCo's rail is a gantry component carrying a UR5e. assets/rail/rail.urdf is the 2.6 m prismatic rail alone;
+# one arm component (`rail`) loads it and drives the rail joint, and a known `ur5e` is mounted on its carriage
+# (viam-isaac-sim#66). This replaced an earlier combined rail-and-UR5e URDF (assets/rail-ur5e/, no longer
+# uploaded or used). The rail's API is arm (joint position in mm), not gantry.
 RAIL_PRIM = "/World/rail"
 UR_JOINTS = ["shoulder_pan_joint", "shoulder_lift_joint", "elbow_joint", "wrist_1_joint", "wrist_2_joint", "wrist_3_joint"]
 PART_GREY = (0.75, 0.75, 0.8)

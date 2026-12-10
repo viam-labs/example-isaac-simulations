@@ -45,15 +45,15 @@ Starting, stopping and billing: [docs/sandbox.md](docs/sandbox.md).
   organization.
 - To run the scripts: this repository cloned, Python 3.11 or later, and [uv](https://docs.astral.sh/uv/)
   (`curl -LsSf https://astral.sh/uv/install.sh | sh`).
-- For gantry-sort and rail-tending outside the Education organization: upload each cell's URDF to your
-  organization once and regenerate its config; see [Robot files (assets)](#robot-files-assets). The other cells
+- For gantry-sort, rail-tending and tiago-pick outside the Education organization: upload each cell's File to your
+  organization once and regenerate its config; see [Robot files (Files)](#robot-files-files). The other cells
   need no upload.
 
 ## Quick start
 
 1. Create a machine in the [Viam app](https://app.viam.com).
-2. Get the cell's JSON: for example `examples/pick/lite6-pick.json`. For gantry-sort and rail-tending outside
-   the Education organization, first do [Robot files (assets)](#robot-files-assets), which gives you a config that
+2. Get the cell's JSON: for example `examples/pick/lite6-pick.json`. For gantry-sort, rail-tending and tiago-pick outside
+   the Education organization, first do [Robot files (Files)](#robot-files-files), which gives you a config that
    points at your organization's packages. Open the machine's CONFIGURE tab, click **JSON** at the top of the left
    sidebar, replace the contents with the cell's JSON and click Save.
 3. Start the simulation. A new machine: in the setup wizard choose to simulate the machine, then use the
@@ -95,30 +95,38 @@ and start the simulation: the module only builds the stage at boot.
 - `vision-pick` adds four registry modules for perception: `devrel:shape-finder` 0.2.1,
   `viam:detections-to-segments` 1.4.0, `viam:obstacles-pointcloud` 0.2.1 and `viam-labs:grasp-pose` 0.1.0.
 
-## Robot files (assets)
+## Robot files (Files)
 
-The gantry (gantry-sort) and the rail (rail-tending) are URDFs in [`assets/`](assets/). The module's URDF importer
-reads local files only, so each reaches the machine as an archive package named in the config's `packages`. The
-configs name these versions, in the Education organization (`e497f37c-0f94-45d3-9ed8-abee2497fc07`), which
-other organizations cannot read:
+The gantry (gantry-sort), the floor rail (rail-tending) and TIAGo (tiago-pick) are URDFs in [`assets/`](assets/),
+written for Isaac's URDF importer. The importer reads local files only, so each reaches the machine as a File: an
+archive package that the Viam app lists under Fleet > Files, with a name and versions. The machine downloads the
+File and unpacks it into a folder. The configs use these Files in the Education organization
+(`e497f37c-0f94-45d3-9ed8-abee2497fc07`), which other organizations cannot read:
 
-| Asset folder | Package | Version | Used by |
+| Asset folder | File | Version | Used by |
 |---|---|---|---|
-| `assets/gantry` | `isaac-example-gantry` | 0.0.3 | gantry-sort |
-| `assets/rail-ur5e` | `isaac-example-rail-ur5e` | 0.0.1 | rail-tending |
+| `assets/gantry` | `isaac-gantry-urdf` | 0.0.3 | gantry-sort |
+| `assets/rail` | `isaac-floor-rail-urdf` | 0.0.1 | rail-tending |
+| `assets/tiago` | `isaac-tiago-dual-urdf` | 0.0.4 | tiago-pick |
 
-Outside the Education organization, once per asset:
+A config names a File twice. Its `packages` entry has `"name": "isaac-gantry-urdf"`, `"type": "archive"`, the
+`"package"` (`<org id>/isaac-gantry-urdf`) and the version. The arm's `usd_path` then points into the unpacked
+folder with `${packages.archive.isaac-gantry-urdf}/gantry.urdf` (the `archive` part is required: a bare
+`${packages.NAME}` means an ML model package). The entry's `name` must equal the File's name for the placeholder to
+resolve.
 
-1. Install the [`viam` CLI](https://docs.viam.com/dev/tools/cli/) and log in (`viam login`).
-2. Find your organization ID: in the Viam app, the organization's settings page, or `viam organizations list`.
-3. Upload the exact version from the table (this packs the folder and runs `viam packages upload`):
+Outside the Education organization, upload your own copy of each File you need, then regenerate the configs:
+
+1. Upload. Either in the Viam app (Fleet > Files > Create files: select the files inside the asset folder, not the
+   folder, name the File as in the table and give it the version), or with the [`viam` CLI](https://docs.viam.com/dev/tools/cli/)
+   logged in (`viam login`; `viam organizations list` shows your organization ID):
 
    ```sh
    uv run python scripts/upload_assets.py gantry 0.0.3 --org-id <your org id>
-   uv run python scripts/upload_assets.py rail-ur5e 0.0.1 --org-id <your org id>
    ```
 
-4. Regenerate the configs so they point at your organization, then paste the regenerated JSON:
+   The script takes `gantry`, `rail` or `tiago` and creates or updates the File of that name.
+2. Regenerate the configs so they point at your organization, then paste the regenerated JSON:
 
    ```sh
    ISAAC_EXAMPLES_ASSET_ORG=<your org id> uv run python scripts/build_configs.py
@@ -126,10 +134,10 @@ Outside the Education organization, once per asset:
 
    (`build_configs.py --check` ignores the variable and compares against the Education organization.)
 
-If you skip this, the config's package cannot be downloaded: the module cannot find the URDF, and the gantry or
-the rail-and-UR5e arm fails to build. The other cells are unaffected.
+If you skip this, the config's package cannot be downloaded: the module cannot find the URDF, and that cell fails
+to build. The other cells are unaffected.
 
-`asset()` and `asset_path()` in `scripts/build_configs.py` are the only places that name the packages.
+`ASSETS`, `asset()` and `asset_path()` in `scripts/build_configs.py` are the only places that name the Files.
 Maintainers: after uploading a new version, set it in `ASSETS` there and regenerate.
 
 ## Keeping machines and the repo in step (maintainers)
