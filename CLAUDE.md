@@ -79,7 +79,8 @@ Restarts. Changing these needs a simulation restart: world attributes including 
 `max_joint_deg_s`. Restart when in doubt.
 
 What each side sees. Props are in physics, in camera images and in the world state store (so the 3D scene), but not
-in the frame system. The motion planner does not see them unless your script passes them as `WorldState` obstacles.
+in the frame system. The motion planner does not see them unless your script passes them as `WorldState` obstacles
+(`common/world_state.py` builds that from the store; see the README's "Plan around moved props").
 For example depalletize, gantry-sort, vision-pick, mobile-pick and tiago-pick do this. Obstacles: in this repo use the generator's mirrored pattern, an
 `rdk:builtin:obstacle` plus a fixed prop with `"world_state": false`. For a standalone sim,
 `viam-labs:isaac-sim:obstacle` does both from one definition (frame parent `world`; box, sphere or capsule; `color`;

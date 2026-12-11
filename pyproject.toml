@@ -5,7 +5,7 @@ description = "Isaac Sim example cells for the Viam simulation sandbox"
 requires-python = ">=3.11"
 dependencies = [
     "numpy>=2.4.6",
-    "viam-sdk>=0.84",
+    "viam-sdk>=0.85.2",
 ]
 
 [dependency-groups]
