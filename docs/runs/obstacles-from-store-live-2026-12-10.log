@@ -10,9 +10,12 @@ set_prop_pose red_2 -> (0,-0.18,0.43) m; 1.5 s later the helper centre was (-0.0
 get_prop_pose x 1000 (-0.0007,-180.0015,429.9998): difference 3e-5 mm.
 Planner accepted the helper's WorldState with all 8 props. A hand-built duplicate label fails with
 "cannot specify multiple geometries with the same name: dup"; a label equal to a config obstacle component ("table") fails the same way.
-Routing: INCONCLUSIVE on this cell. GetGeometries on the `gantry` arm and the `hand` gripper returns nothing, so the
-planner has no moving collision body and ignores every world obstacle (config obstacles included). With the helper's
-WorldState, a hand-built box WorldState and no WorldState the arm took the same straight path through red_2 and pushed it.
+Routing: INCONCLUSIVE on this cell. GetGeometries on the `gantry` arm and the `hand` gripper returns nothing.
+(Correction, same day: GetGeometries is empty for every isaac-sim arm, including pick-arm, which does plan around
+obstacles; arm link geometry comes through GetKinematics, which was not read on `gantry`. What is established: the
+hand's fingers have no planning geometry, since tool0 is a leaf link.) With the helper's WorldState, a hand-built box
+WorldState and no WorldState the hand took the same straight path through red_2 at finger height and pushed it.
+A separate run with a 200x200 wall obstacle also returned True; that run was not logged here.
 
 == pick (lite6 config) ==
 pick-gripper GetGeometries: box 110x80x84. pick-arm GetGeometries is empty, but GetKinematics has per-link collision

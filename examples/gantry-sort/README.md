@@ -37,7 +37,9 @@ uv run python examples/gantry-sort/gantry_sort.py <address> <api key id> <api ke
 For each block the script reads its pose (the world's `get_prop_pose`), goes over it at carry height, down, grabs and
 checks the hand holds it, up, over a free quarter of its bin, down, lets go and goes up. Then it reports any block not
 in its bin. Through the motion service the other blocks are obstacles and a held block rides on the hand as a
-transform; the table and bins are obstacle components the planner already sees.
+transform; the table and bins are obstacle components the planner already sees. The hand's fingers have no planning
+geometry, so the planner cannot keep the fingers themselves off a block; the script's moves stay at carry height
+until they are over their target.
 
 ## What you should see
 
