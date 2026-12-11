@@ -62,7 +62,7 @@ sliding joints, loaded as an arm.
 
 - Config: [gantry-sort.json](examples/gantry-sort/gantry-sort.json) ([raw](https://raw.githubusercontent.com/viam-labs/example-isaac-simulations/main/examples/gantry-sort/gantry-sort.json))
 - Script: [gantry_sort.py](examples/gantry-sort/gantry_sort.py) (add `--direct` to skip the motion service)
-- Planning: the gantry and hand report no collision geometry, so the motion planner here ignores obstacles. See
+- Planning: the hand's fingers have no planning geometry, so the planner cannot keep them off a block. See
   [Plan around moved props](#plan-around-moved-props).
 - Walkthrough: [examples/gantry-sort](examples/gantry-sort/README.md)
 - Status: 8 of 8 blocks in their bins on 0.0.7-rc6 ([rc6-2026-12-09.md](docs/runs/rc6-2026-12-09.md)), and again
@@ -293,9 +293,9 @@ Which cells have something to plan around: `pick` publishes only `pick_block`, s
   gripper through `pick_block` with the helper's `WorldState` lifted the arm about 23 mm over the block and left it
   in place; without it the arm pushed the block about 95 mm. On `gantry-sort` the store read, exclusion and pose
   accuracy checks passed.
-- `gantry-sort`'s `gantry` arm and `hand` gripper report no collision geometry, so the planner there ignores every
-  obstacle, config obstacles and `world_state` alike. Do not expect `motion.move` to route around anything on that
-  cell.
+- On `gantry-sort` the hand's fingers have no planning geometry (the hand's `tool0` is a leaf link). In the live
+  test, a `motion.move` that drove the hand through a 60 mm block at finger height pushed the block instead of
+  routing around it, with or without the helper's `WorldState`. The gantry's own links were not checked.
 - The helper takes every world-frame box, sphere and capsule in the store, including shapes another tool drew
   there. Meshes and transforms whose parent is not `world` are skipped with a warning.
 - A store keeps its transforms after the sim stops, so props from an earlier run stay obstacles until removed.
