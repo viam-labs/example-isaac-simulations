@@ -17,6 +17,7 @@ your own? See [Build your own sim](#build-your-own-sim) and [CLAUDE.md](CLAUDE.m
 - [Quick start](#quick-start)
 - [Robot files (Files)](#robot-files-files)
 - [Build your own sim](#build-your-own-sim)
+- [Plan around moved props](#plan-around-moved-props)
 - [Limits](#limits)
 - [License](#license)
 
@@ -61,6 +62,8 @@ sliding joints, loaded as an arm.
 
 - Config: [gantry-sort.json](examples/gantry-sort/gantry-sort.json) ([raw](https://raw.githubusercontent.com/viam-labs/example-isaac-simulations/main/examples/gantry-sort/gantry-sort.json))
 - Script: [gantry_sort.py](examples/gantry-sort/gantry_sort.py) (add `--direct` to skip the motion service)
+- Planning: the gantry and hand report no collision geometry, so the motion planner here ignores obstacles. See
+  [Plan around moved props](#plan-around-moved-props).
 - Walkthrough: [examples/gantry-sort](examples/gantry-sort/README.md)
 - Status: 8 of 8 blocks in their bins on 0.0.7-rc6 ([rc6-2026-12-09.md](docs/runs/rc6-2026-12-09.md)), and again
   on 2026-12-10 ([files-2026-12-10.md](docs/runs/files-2026-12-10.md)).
@@ -247,7 +250,7 @@ Isaac's physics and Viam's motion planner each keep their own list of what is in
 
 | Thing | Isaac physics and cameras | 3D scene | Motion planner |
 |---|---|---|---|
-| Prop in `sim-world` | yes | yes, through the world state store | no, unless your script passes it as an obstacle |
+| Prop in `sim-world` | yes | yes, through the world state store | no, unless your script passes it as an obstacle ([how](#plan-around-moved-props)) |
 | `rdk:builtin:obstacle` | no | yes | yes |
 | Fixed prop with `"world_state": false` | yes | no | no |
 | `viam-labs:isaac-sim:obstacle` (module README) | yes | yes | yes |
