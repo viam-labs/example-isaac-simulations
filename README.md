@@ -272,7 +272,8 @@ that argument:
 ```python
 from common.world_state import obstacles_from_store
 
-ws = await obstacles_from_store(robot, "world-state", exclude=("pick_block",))
+# vision-pick: plan around every block except the one being picked
+ws = await obstacles_from_store(robot, "world-state", exclude=("red_1",))
 await motion.move(component_name="pick-gripper", destination=dest, world_state=ws)
 ```
 
@@ -282,7 +283,16 @@ Every config in `examples/` has this, with the store named `world-state`. The mo
 `world_state_store`; pass that name if your machine uses it. A machine with no store (a config of your own) must
 add the service. Each prop must also be published: `"world_state": false` leaves it out.
 
-- Unit tested only, not yet run against a live sim.
+Which cells have something to plan around: `pick` publishes only `pick_block`, so excluding it leaves an empty
+`WorldState`. `vision-pick`, `gantry-sort`, `rail-tending` and `depalletize` publish several props.
+
+- Live-tested on 2026-12-10 ([run log](docs/runs/obstacles-from-store-live-2026-12-10.log)). On `pick`, moving the
+  gripper through `pick_block` with the helper's `WorldState` lifted the arm about 23 mm over the block and left it
+  in place; without it the arm pushed the block about 95 mm. On `gantry-sort` the store read, exclusion and pose
+  accuracy checks passed.
+- `gantry-sort`'s `gantry` arm and `hand` gripper report no collision geometry, so the planner there ignores every
+  obstacle, config obstacles and `world_state` alike. Do not expect `motion.move` to route around anything on that
+  cell.
 - The helper takes every world-frame box, sphere and capsule in the store, including shapes another tool drew
   there. Meshes and transforms whose parent is not `world` are skipped with a warning.
 - A store keeps its transforms after the sim stops, so props from an earlier run stay obstacles until removed.
@@ -291,9 +301,13 @@ add the service. Each prop must also be published: `"world_state": false` leaves
 - Exclude the pick target, or the grasp move fails. Exclude a held prop too: its obstacle stays at the pose it had
   when you built the `WorldState`, while the prop moves with the gripper. `allows` (gripper frame, prop label) in a
   `CollisionSpecification` is an untested alternative for the approach only.
-- A prop's name must differ from every frame name and geometry label on the machine (an `rdk:builtin:obstacle`
-  such as `table` included), or the planner rejects the plan for a duplicate name. The helper renames a store
-  label that equals a resource name on the robot, with a warning, and cannot see other geometry labels.
+- Obstacle labels must be unique, and the planner rejects a label equal to a frame name that carries geometry,
+  to `<name>_origin`, or to `<component>:<link>`. A bare geometry label such as `floor` is fine. The helper
+  renames a store label that matches one of these (read from the resource names and the frame system config), with
+  a warning; for example a prop named `table` becomes `table_store`. It cannot see labels of obstacles you add
+  yourself: pass them as `extra_labels`.
+- `exclude` takes a list or tuple. A bare string raises `TypeError`. A failed store read raises instead of
+  returning fewer obstacles; use the optional `timeout=` (seconds) to bound each store call.
 
 ## Limits
 

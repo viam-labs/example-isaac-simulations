@@ -11,6 +11,7 @@ from types import SimpleNamespace
 
 import pytest
 from google.protobuf.json_format import MessageToDict, ParseDict
+from grpclib import GRPCError, Status
 from viam.errors import ResourceNotFoundError
 from viam.proto.common import Capsule, Geometry, Mesh, Pose, PoseInFrame, RectangularPrism, Sphere, Transform, Vector3, WorldState
 
@@ -147,33 +148,205 @@ def test_world_state_round_trips_through_proto_json():
 
 
 class FakeStore:
-    def __init__(self, items):
+    """items: uuid -> Transform, or an exception raised by get_transform. `gone` are uuids that vanish from
+    the listing after the first list_uuids call."""
+
+    def __init__(self, items, gone=(), list_error=None):
         self.items = items
+        self.gone = set(gone)
+        self.list_error = list_error
+        self.lists = 0
+        self.timeouts = []
 
-    async def list_uuids(self):
-        return list(self.items)
+    async def list_uuids(self, timeout=None):
+        self.timeouts.append(timeout)
+        if self.list_error:
+            raise self.list_error
+        self.lists += 1
+        return [u for u in self.items if self.lists == 1 or u not in self.gone]
 
-    async def get_transform(self, uuid):
+    async def get_transform(self, uuid, timeout=None):
+        self.timeouts.append(timeout)
         v = self.items[uuid]
-        if isinstance(v, Exception):
+        if isinstance(v, BaseException):
             raise v
         return v
 
 
-def fake_robot(*names, store_names=()):
+def fake_robot(*names, store_names=(), frames=None):
     res = [SimpleNamespace(name=n, subtype="arm") for n in names]
     res += [SimpleNamespace(name=n, subtype="world_state_store") for n in store_names]
-    return SimpleNamespace(resource_names=res)
+
+    async def get_frame_system_config():
+        if frames is None:
+            raise RuntimeError("no frame system")
+        return frames
+
+    return SimpleNamespace(resource_names=res, get_frame_system_config=get_frame_system_config)
 
 
-def test_obstacles_from_store_reads_and_tolerates_vanished_uuid(monkeypatch, caplog):
-    store = FakeStore({b"1": tf("a", uuid=b"1"), b"2": RuntimeError("gone"), b"3": tf("table", uuid=b"3")})
-    monkeypatch.setattr(ws.WorldStateStoreClient, "from_robot", staticmethod(lambda robot, name: store))
-    robot = fake_robot("pick-arm", "table", store_names=["world-state"])
+def run(store, monkeypatch, robot=None, *args, **kwargs):
+    monkeypatch.setattr(ws.WorldStateStoreClient, "from_robot", staticmethod(lambda r, n: store))
+    return asyncio.run(ws.obstacles_from_store(robot or fake_robot(store_names=["world-state"]), "world-state", *args, **kwargs))
+
+
+def labels(state):
+    return sorted(g.label for g in geoms(state))
+
+
+def test_vanished_uuid_is_skipped_only_when_relisting_confirms(monkeypatch, caplog):
+    store = FakeStore({b"1": tf("a", uuid=b"1"), b"2": GRPCError(Status.NOT_FOUND, "transform not found"), b"3": tf("c", uuid=b"3")}, gone={b"2"})
     with caplog.at_level(logging.WARNING):
-        out = asyncio.run(ws.obstacles_from_store(robot, "world-state", exclude=()))
-    assert sorted(g.label for g in geoms(out)) == ["a", "table_store"]
+        out = run(store, monkeypatch)
+    assert labels(out) == ["a", "c"]
     assert "left the store" in caplog.text
+
+
+def test_unavailable_store_raises_not_empty_world_state(monkeypatch):
+    err = GRPCError(Status.UNAVAILABLE, "connection lost")
+    store = FakeStore({b"1": tf("a", uuid=b"1"), b"2": err})  # the uuid is still listed: a real error
+    with pytest.raises(RuntimeError, match="no WorldState built"):
+        run(store, monkeypatch)
+
+
+def test_timeout_on_read_raises(monkeypatch):
+    store = FakeStore({b"1": asyncio.TimeoutError()})
+    with pytest.raises(RuntimeError, match="no WorldState built"):
+        run(store, monkeypatch)
+
+
+def test_failed_read_and_failed_relist_raises(monkeypatch):
+    class Flaky(FakeStore):
+        async def list_uuids(self, timeout=None):
+            self.lists += 1
+            if self.lists > 1:
+                raise GRPCError(Status.UNAVAILABLE, "down")
+            return list(self.items)
+
+    with pytest.raises(RuntimeError, match="could not list it again"):
+        run(Flaky({b"1": GRPCError(Status.NOT_FOUND, "x")}), monkeypatch)
+
+
+def test_cancelled_error_is_never_swallowed(monkeypatch):
+    store = FakeStore({b"1": tf("a", uuid=b"1"), b"2": asyncio.CancelledError()})
+    with pytest.raises(asyncio.CancelledError):
+        run(store, monkeypatch)
+
+
+def test_list_uuids_error_is_wrapped(monkeypatch):
+    store = FakeStore({}, list_error=GRPCError(Status.UNAVAILABLE, "down"))
+    with pytest.raises(RuntimeError, match="could not list world state store 'world-state'"):
+        run(store, monkeypatch)
+
+
+def test_timeout_is_passed_to_every_call(monkeypatch):
+    store = FakeStore({b"1": tf("a", uuid=b"1")})
+    run(store, monkeypatch, timeout=3.5)
+    assert store.timeouts and set(store.timeouts) == {3.5}
+
+
+def test_exclude_and_extra_labels_through_obstacles_from_store(monkeypatch):
+    store = FakeStore({b"1": tf("pick_block", uuid=b"1"), b"2": tf("a", uuid=b"2"), b"3": tf("shelf", uuid=b"3")})
+    out = run(store, monkeypatch, None, exclude=("pick_block",), extra_labels=["shelf"])
+    assert labels(out) == ["a", "shelf_2"]
+
+
+def test_exclude_matches_frame_name_when_label_differs():
+    t = tf("blk", geo=box("other_label"))
+    assert not geoms(ws.obstacles_from_transforms([t], exclude=("blk",)))
+    assert not geoms(ws.obstacles_from_transforms([t], exclude=("other_label",)))
+
+
+def test_label_falls_back_to_frame_name():
+    t = tf("blk", geo=box(""))
+    assert [g.label for g in geoms(ws.obstacles_from_transforms([t]))] == ["blk"]
+
+
+def test_bare_string_exclude_is_a_type_error(monkeypatch):
+    with pytest.raises(TypeError, match="not the string"):
+        ws.obstacles_from_transforms([tf()], exclude="blk")
+    with pytest.raises(TypeError, match="not the string"):
+        run(FakeStore({}), monkeypatch, None, exclude="blk")
+
+
+def test_zero_orientation_vector_gives_finite_centre():
+    g = box(center=Pose(x=100, o_z=1))
+    (got,) = geoms(ws.obstacles_from_transforms([tf(pose=Pose(x=5), geo=g)]))
+    assert math.isfinite(got.center.x) and abs(got.center.x - 105) < 1e-9
+
+
+def test_zero_orientation_vector_with_theta_rotates_about_z():
+    g = box(center=Pose(x=100, o_z=1))
+    (got,) = geoms(ws.obstacles_from_transforms([tf(pose=Pose(theta=90), geo=g)]))
+    assert abs(got.center.x) < 1e-9 and abs(got.center.y - 100) < 1e-9
+
+
+def test_centre_offset_in_z_only_is_applied():
+    g = box(center=Pose(z=40, o_z=1))
+    (got,) = geoms(ws.obstacles_from_transforms([tf(pose=Pose(z=10, o_z=1), geo=g)]))
+    assert got.center.z == 50
+
+
+def test_rotated_centre_warns(caplog):
+    g = box(center=Pose(o_z=1, theta=30))
+    with caplog.at_level(logging.WARNING):
+        ws.obstacles_from_transforms([tf(geo=g)])
+    assert "rotated centre" in caplog.text
+
+
+def test_unsupported_geometry_kind_skipped(caplog):
+    t = tf("x", geo=Geometry(label="x", center=Pose(o_z=1)))
+    with caplog.at_level(logging.WARNING):
+        out = ws.obstacles_from_transforms([t])
+    assert not geoms(out) and "no box, sphere or capsule" in caplog.text
+
+
+def test_everything_excluded_says_so_not_sim_down(caplog):
+    with caplog.at_level(logging.WARNING):
+        ws.obstacles_from_transforms([tf("pick_block")], exclude=("pick_block",))
+    assert "all props excluded" in caplog.text and "is the sim running" not in caplog.text
+
+
+def test_reserved_label_also_blocks_a_plain_duplicate():
+    # a prop named "t_store" must not collide with the renamed "t" (which is renamed to "t_store_2")
+    out = ws.obstacles_from_transforms([tf("t"), tf("t_store", uuid=b"2")], reserved={"t"})
+    assert labels(out) == ["t_store", "t_store_2"]
+
+
+def frame_part(name, links=()):
+    from google.protobuf.struct_pb2 import Struct
+    from viam.proto.robot import FrameSystemConfig
+
+    k = Struct()
+    if links:
+        k.update({"links": [{"id": i} for i in links]})
+    return FrameSystemConfig(frame=Transform(reference_frame=name), kinematics=k)
+
+
+def test_reserved_names_include_origin_and_link_names():
+    robot = fake_robot("pick-arm", frames=[frame_part("pick-arm", ["base", "wrist"]), frame_part("table", ["table"])])
+    names = asyncio.run(ws._reserved_names(robot))
+    assert {"pick-arm", "pick-arm:base", "pick-arm:wrist", "pick-arm_origin", "table:table", "table_origin"} <= names
+    assert "floor" not in names and "base" not in names
+
+
+def test_reserved_names_fall_back_softly(caplog):
+    robot = fake_robot("pick-arm")  # get_frame_system_config raises
+    with caplog.at_level(logging.WARNING):
+        names = asyncio.run(ws._reserved_names(robot))
+    assert names == {"pick-arm", "pick-arm_origin"} and "frame system config" in caplog.text
+
+
+def test_store_label_equal_to_origin_name_is_renamed(monkeypatch):
+    store = FakeStore({b"1": tf("cam_origin", uuid=b"1")})
+    out = run(store, monkeypatch, fake_robot("cam", store_names=["world-state"]))
+    assert labels(out) == ["cam_origin_store"]
+
+
+def test_obstacles_from_store_reads_and_renames_table(monkeypatch):
+    store = FakeStore({b"1": tf("a", uuid=b"1"), b"3": tf("table", uuid=b"3")})
+    out = run(store, monkeypatch, fake_robot("pick-arm", "table", store_names=["world-state"]))
+    assert labels(out) == ["a", "table_store"]
 
 
 def test_missing_store_error_names_stores_present(monkeypatch):
@@ -186,3 +359,25 @@ def test_missing_store_error_names_stores_present(monkeypatch):
         asyncio.run(ws.obstacles_from_store(robot, "world-state"))
     msg = str(e.value)
     assert "world-state" in msg and "world_state_store" in msg and "rdk:builtin:builtin" in msg
+    assert "stores present: ['world_state_store']" in msg
+
+
+def test_missing_store_none_present(monkeypatch):
+    def boom(robot, name):
+        raise ResourceNotFoundError("world_state_store", name)
+
+    monkeypatch.setattr(ws.WorldStateStoreClient, "from_robot", staticmethod(boom))
+    with pytest.raises(RuntimeError, match="stores present: none"):
+        asyncio.run(ws.obstacles_from_store(fake_robot("pick-arm"), "x"))
+
+
+def test_rename_avoids_another_reserved_name():
+    out = ws.obstacles_from_transforms([tf("t")], reserved={"t", "t_store"})
+    assert labels(out) == ["t_store_2"]
+
+
+def test_default_store_name_is_world_state(monkeypatch):
+    seen = []
+    monkeypatch.setattr(ws.WorldStateStoreClient, "from_robot", staticmethod(lambda r, n: seen.append(n) or FakeStore({})))
+    asyncio.run(ws.obstacles_from_store(fake_robot()))
+    assert seen == ["world-state"]

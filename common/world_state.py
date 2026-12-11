@@ -25,10 +25,9 @@ ignored by the planner for that move, which is not a way to handle held props. A
 approach only is a `CollisionSpecification` that `allows` (gripper frame, prop label); the arm's other links
 then still avoid the prop.
 
-Names. Geometry labels must be unique across the whole plan. A prop whose name equals a resource or frame name
-on the robot (for example a prop named like an `rdk:builtin:obstacle`) is renamed `<name>_store` with a
-warning; the helper cannot see other geometry labels, so keep prop names different from every frame name and
-geometry label on the machine.
+Names. Geometry labels must be unique across the whole plan. A prop whose name equals a frame name, `<name>_origin`
+or `<component>:<link>` on the robot (read from the resource names and the frame system config) is renamed
+`<name>_store` with a warning. A bare geometry label such as `floor` does not clash.
 
 The store keeps transforms after the sim stops, so props from an earlier run stay obstacles. Poses lag the sim
 by up to 1 / `world_state_sync_hz` seconds; wait after moving a prop, then build the WorldState.
@@ -37,7 +36,9 @@ Poses. A stored pose is already in the world frame, in mm, with an orientation v
 a `Pose` holds. The stored geometry `center` is an offset in the prop's own frame (non-zero for any prop that
 has a `collider` centre or a bounding box that is not centred on its origin, not a rare case). The obstacle's
 centre is pose position + R(pose orientation) * offset, using viam-sdk's spatialmath; the orientation passes
-through unchanged. Not run against a live sim: unit tested only.
+through unchanged. Within 0.81 degrees of straight up or down the SDK and RDK differ in how they decode the
+orientation vector, so a centre offset can be off by up to about 3 mm per 100 mm of offset there.
+Live-tested on `pick` and `gantry-sort` (docs/runs/obstacles-from-store-live-2026-12-10.log).
 """
 
 from __future__ import annotations
@@ -66,7 +67,9 @@ def _world_center(pose: Pose, center: Pose) -> Pose:
     obstacle keeps the stored pose's orientation and only the offset needs rotating into the world."""
     x, y, z = pose.x, pose.y, pose.z
     if _has_offset(center):
-        off = Quaternion.from_pose(pose).rotate_vector(Vector3(center.x, center.y, center.z))
+        # RDK reads an all-zero orientation vector as +Z; the SDK would return NaN
+        q_pose = pose if (pose.o_x or pose.o_y or pose.o_z) else Pose(o_z=1, theta=pose.theta)
+        off = Quaternion.from_pose(q_pose).rotate_vector(Vector3(center.x, center.y, center.z))
         x, y, z = x + off.x, y + off.y, z + off.z
     if center.theta or center.o_x or center.o_y:
         LOGGER.warning("a stored geometry has a rotated centre; its rotation is ignored")
@@ -90,6 +93,8 @@ def obstacles_from_transforms(
 ) -> WorldState:
     """The pure core: store transforms to a WorldState of world-frame obstacles. `reserved` are resource and
     frame names on the robot; a label equal to one is renamed `<label>_store`."""
+    if isinstance(exclude, str):
+        raise TypeError(f"exclude must be a list or tuple of names, not the string {exclude!r}; write exclude=({exclude!r},)")
     exclude_set = set(exclude)
     reserved_set = set(reserved)
     taken = set(extra_labels)
@@ -127,7 +132,10 @@ def obstacles_from_transforms(
     for name in exclude_set - set(seen_names) - {t.reference_frame for t in ordered}:
         LOGGER.warning("exclude name %r matched nothing in the store; labels present: %s", name, sorted(set(seen_names)))
     if not out:
-        LOGGER.warning("no obstacles from the store; is the sim running and the world state store configured?")
+        if ordered:
+            LOGGER.warning("all props excluded: the store has %d entries and none became an obstacle", len(ordered))
+        else:
+            LOGGER.warning("no obstacles from the store; is the sim running and the world state store configured?")
         return WorldState()
     return WorldState(obstacles=[GeometriesInFrame(reference_frame=WORLD_FRAME, geometries=out)])
 
@@ -136,16 +144,41 @@ def _store_names(robot) -> list[str]:
     return sorted(n.name for n in robot.resource_names if n.subtype == "world_state_store")
 
 
+async def _reserved_names(robot) -> set[str]:
+    """Names an obstacle label may not equal (rdk motionplan collisionSpecifications): a frame that carries
+    geometry, `<name>_origin` (a component with `frame.geometry`), and `<name>:<link>` (the geometries of an arm
+    or an rdk:builtin:obstacle). A bare geometry label such as `floor` is not one."""
+    names = {n.name for n in robot.resource_names}
+    try:
+        for part in await robot.get_frame_system_config():
+            name = part.frame.reference_frame
+            names.add(name)
+            fields = part.kinematics.fields
+            for link in fields["links"].list_value.values if "links" in fields else ():
+                names.add(f"{name}:{link.struct_value.fields['id'].string_value}")
+    except Exception as e:  # a refinement; resource names cover the common case
+        LOGGER.warning("could not read the frame system config (%s); checking labels against resource names only", type(e).__name__)
+    return names | {f"{n}_origin" for n in names if ":" not in n}
+
+
 async def obstacles_from_store(
     robot,
     store_name: str = DEFAULT_STORE_NAME,
     exclude: Sequence[str] = (),
     *,
     extra_labels: Iterable[str] = (),
+    timeout: float | None = None,
 ) -> WorldState:
     """Read the world state store `store_name` and return a WorldState of obstacles for `motion.move`.
-    `exclude` names props to leave out (the pick target and the held prop). `extra_labels` are labels of
-    obstacles you add yourself, so a store label that matches one is renamed."""
+    `exclude` names props to leave out (the pick target and the held prop); give a list or tuple, not a bare
+    string. `extra_labels` are labels of obstacles you add yourself, so a store label that matches one is
+    renamed. `timeout` (seconds, optional) applies to each store call.
+
+    A read that fails raises, so a plan is never built on a partial store. The one exception is a transform that
+    left the store between listing and reading (the sim removes and re-adds transforms): it is skipped only if
+    a fresh listing no longer has its uuid."""
+    if isinstance(exclude, str):
+        raise TypeError(f"exclude must be a list or tuple of names, not the string {exclude!r}; write exclude=({exclude!r},)")
     try:
         store = WorldStateStoreClient.from_robot(robot, store_name)
     except ResourceNotFoundError:
@@ -155,13 +188,26 @@ async def obstacles_from_store(
             "This repo's configs name it 'world-state'; the module's default name is 'world_state_store'. "
             "Add a service with api rdk:service:world_state_store and model rdk:builtin:builtin."
         ) from None
-    uuids = await store.list_uuids()
-    results = await asyncio.gather(*(store.get_transform(u) for u in uuids), return_exceptions=True)
+    try:
+        uuids = await store.list_uuids(timeout=timeout)
+    except Exception as e:
+        raise RuntimeError(f"could not list world state store {store_name!r}: {e}") from e
+    results = await asyncio.gather(*(store.get_transform(u, timeout=timeout) for u in uuids), return_exceptions=True)
     transforms = []
+    current: set[bytes] | None = None
     for u, r in zip(uuids, results):
-        if isinstance(r, BaseException):
-            LOGGER.warning("transform %s left the store while reading; skipped (%s)", u.hex(), type(r).__name__)
+        if not isinstance(r, BaseException):
+            transforms.append(r)
             continue
-        transforms.append(r)
-    reserved = {n.name for n in robot.resource_names}
+        if not isinstance(r, Exception):
+            raise r  # CancelledError, KeyboardInterrupt: never swallowed
+        if current is None:
+            try:
+                current = set(await store.list_uuids(timeout=timeout))
+            except Exception as e:
+                raise RuntimeError(f"could not read transform {u.hex()} from store {store_name!r}, and could not list it again; no WorldState built") from e
+        if u in current:
+            raise RuntimeError(f"could not read transform {u.hex()} from store {store_name!r}; no WorldState built") from r
+        LOGGER.warning("transform %s left the store while reading; skipped", u.hex())
+    reserved = await _reserved_names(robot)
     return obstacles_from_transforms(transforms, exclude, reserved=reserved, extra_labels=extra_labels)
